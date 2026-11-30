@@ -919,7 +919,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="mx-auto max-w-[1320px] px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <span>Estudar Inteligência Artificial · estudiar.com.br · Trilha aberta de 32 semanas (Apache 2.0)</span>
+          <span>Estudar Inteligência Artificial · estudiar.cloud · Trilha aberta de 32 semanas (Apache 2.0)</span>
           <a
             href="https://github.com/NetoRibeiro/applied-ai-architecture"
             target="_blank"
