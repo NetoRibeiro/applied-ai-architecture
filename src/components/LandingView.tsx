@@ -128,11 +128,16 @@ export default function LandingView({
         <div className="lg:col-span-7 flex flex-col justify-between bg-white border border-slate-200 rounded-xl p-8 sm:p-10">
           <div className="space-y-5">
             <p className="text-xs font-medium text-slate-500 tabular-nums">
-              Trilha aberta de Arquitetura de IA · {totalWeeks} semanas · {phases.length || 4} ciclos integradores
+              estudiar.com.br · Trilha aberta de Arquitetura de IA · {totalWeeks} semanas · {phases.length || 7} fases
             </p>
-            <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#0F172A] leading-[1.12] [text-wrap:balance]">
-              Estude com método semanal e salve seu LogBook na nuvem
-            </h1>
+            <div className="space-y-2.5">
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#0F172A] leading-[1.08] [text-wrap:balance]">
+                Estudar Inteligência Artificial
+              </h1>
+              <p className="text-lg sm:text-xl font-semibold text-[#14213D] leading-snug [text-wrap:balance]">
+                Estude com método semanal e salve seu LogBook na nuvem
+              </p>
+            </div>
             <p className="text-base leading-relaxed text-slate-600 max-w-2xl">
               Ler teoria ou rodar notebooks soltos não constrói critério de arquitetura. Esta
               plataforma organiza sua jornada em ciclos práticos, simuladores de trade-off e um
