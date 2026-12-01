@@ -638,9 +638,23 @@ export async function adminSetPrivacyRequestStatus(
  */
 export async function deleteOwnAccount(user: User): Promise<void> {
   const firestore = getReadyDb();
+  const uid = user.uid;
+
+  // Conta suspensa não se apaga sozinha (as regras também bloqueiam): apagar
+  // e entrar de novo anularia a suspensão. A exclusão vira pedido ao admin.
+  const profileSnap = await getDoc(doc(firestore, 'users', uid));
+  const current = profileSnap.exists() ? (profileSnap.data() as UserProfile) : null;
+  if (current?.status === 'revoked') {
+    throw new Error(
+      'Contas suspensas não podem ser excluídas por aqui. Faça um pedido de exclusão na página de Privacidade.',
+    );
+  }
+  if (current?.role === 'admin') {
+    throw new Error('Contas de administrador precisam ser rebaixadas antes de serem excluídas.');
+  }
+
   await reauthenticateWithPopup(user, googleProvider);
 
-  const uid = user.uid;
   for (const sub of ['weekLogs', 'logEntries', 'drafts'] as const) {
     const snap = await getDocs(
       query(collection(firestore, 'users', uid, sub), where('ownerUid', '==', uid)),

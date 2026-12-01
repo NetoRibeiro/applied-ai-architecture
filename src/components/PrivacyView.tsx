@@ -189,7 +189,9 @@ export default function PrivacyView({
             >
               Conta
             </button>
-            . Para os outros pedidos, use o formulário abaixo.
+
+            . Se sua conta estiver suspensa, peça a exclusão pelo formulário abaixo, que um
+            administrador atende. Para os outros pedidos, use o mesmo formulário.
           </p>
         </Section>
 

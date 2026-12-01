@@ -467,7 +467,10 @@ export default function AccessControlView({
               <h2 className="text-base font-semibold text-tinta">Pedidos de privacidade</h2>
               <p className="text-xs text-slate-500 mt-0.5">
                 Pedidos de acesso, correção ou exclusão enviados pela página de Privacidade (LGPD,
-                art. 18). Responda pelo e-mail de cada pessoa e marque como concluído.
+                art. 18). Responda pelo e-mail de cada pessoa e marque como concluído. Para atender
+                uma exclusão, apague no Firebase Console o documento <code>users/{'{uid}'}</code> com
+                as subcoleções e o usuário em Authentication: as regras não deixam admins apagarem
+                o conteúdo de outra pessoa pelo site.
               </p>
             </div>
             <span className="text-xs font-medium text-amber-700">
@@ -527,6 +530,19 @@ export default function AccessControlView({
             <p className="text-sm text-slate-600">
               Contas de administrador não podem ser excluídas por aqui, para o site não ficar sem
               admin. Peça a outro admin que mude seu papel para Estudante e depois exclua a conta.
+            </p>
+          ) : profile?.status === 'revoked' ? (
+            <p className="text-sm text-slate-600">
+              Sua conta está suspensa, então a exclusão é feita por um administrador. Faça um pedido
+              do tipo <strong>Quero que meus dados sejam apagados</strong> na página de{' '}
+              <button
+                type="button"
+                onClick={onOpenPrivacy}
+                className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
+              >
+                Privacidade
+              </button>
+              .
             </p>
           ) : (
             <div className="border border-red-200 bg-red-50/60 rounded-lg p-4 space-y-3">

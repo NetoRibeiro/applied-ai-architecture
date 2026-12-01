@@ -257,9 +257,12 @@ service cloud.firestore {
         );
       // Admins não podem ser apagados: primeiro rebaixe para student.
       // A própria pessoa pode apagar o perfil (botão "Excluir minha conta"),
-      // em qualquer status; um admin precisa antes ser rebaixado por outro.
+      // exceto se estiver suspensa: apagar e entrar de novo anularia a
+      // suspensão. Contas suspensas pedem a exclusão pelo formulário de
+      // privacidade, e um admin apaga. Admins precisam ser rebaixados antes.
       allow delete: if isValidId(userId) && existing().role != 'admin' &&
-        ((isAdmin() && userId != request.auth.uid) || isOwner(userId));
+        ((isAdmin() && userId != request.auth.uid) ||
+         (isOwner(userId) && existing().status != 'revoked'));
 
       // Subcollection: Weekly 6-step logs
       match /weekLogs/{weekId} {
