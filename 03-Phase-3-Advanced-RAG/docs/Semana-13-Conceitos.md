@@ -28,7 +28,7 @@ Um LLM tem conhecimento **parametric** (nos pesos): congelado na data do treino,
 
 RAG ensina **fatos**; fine-tuning ensina **comportamento**. São complementares.
 
-> **No mundo real.** O termo vem do paper de Lewis et al. (Facebook AI, 2020), que ligou um gerador a um index com 21 milhões de trechos da Wikipedia. Além de responder melhor a perguntas factuais, o sistema tinha uma propriedade nova: para atualizar o conhecimento, bastava **trocar o index**, sem retreinar o modelo. Os autores demonstraram isso trocando a Wikipedia de 2016 pela de 2018 e observando as respostas sobre líderes mundiais mudarem.
+> **No mundo real.** O termo vem do [paper de Lewis et al.](https://arxiv.org/abs/2005.11401) (Facebook AI, 2020), que ligou um gerador a um index com 21 milhões de trechos da Wikipedia. Além de responder melhor a perguntas factuais, o sistema tinha uma propriedade nova: para atualizar o conhecimento, bastava **trocar o index**, sem retreinar o modelo. Os autores demonstraram isso trocando a Wikipedia de 2016 pela de 2018 e observando as respostas sobre líderes mundiais mudarem.
 
 ### 2. O pipeline
 
@@ -40,7 +40,7 @@ RAG ensina **fatos**; fine-tuning ensina **comportamento**. São complementares.
 
 O **parsing** costuma ser a etapa mais trabalhosa na vida real: PDFs com colunas, tabelas, cabeçalhos e rodapés repetidos, documentos escaneados. Lixo no parsing vira lixo nos chunks.
 
-> **No mundo real.** Em 2023, a **Morgan Stanley** colocou em uso, para os seus consultores financeiros, um assistente construído com GPT-4 sobre uma base de cerca de **100 mil documentos** internos de pesquisa e procedimentos. Segundo o estudo de caso publicado pela OpenAI, o trabalho central não foi o modelo, e sim a preparação dos documentos e um conjunto de avaliação montado com especialistas para verificar se as respostas vinham das fontes corretas.
+> **No mundo real.** Em 2023, a **Morgan Stanley** colocou em uso, para os seus consultores financeiros, um assistente construído com GPT-4 sobre uma base de cerca de **100 mil documentos** internos de pesquisa e procedimentos. Segundo o [estudo de caso publicado pela OpenAI](https://openai.com/index/morgan-stanley/), o trabalho central não foi o modelo, e sim a preparação dos documentos e um conjunto de avaliação montado com especialistas para verificar se as respostas vinham das fontes corretas.
 
 ### 3. Por que dividir em chunks
 
@@ -50,7 +50,7 @@ O **parsing** costuma ser a etapa mais trabalhosa na vida real: PDFs com colunas
 - O LLM paga, em tokens, latência e atenção, por tudo o que entra no contexto.
 - A unidade recuperada deve ser a menor que ainda responde sozinha a uma pergunta.
 
-> **No mundo real.** O `all-MiniLM-L6-v2` foi configurado para ler no máximo **256 tokens**; o que passa disso é cortado em silêncio. Um contrato de 30 páginas indexado inteiro seria representado apenas pelo seu primeiro parágrafo. Esse limite, documentado no model card, é o tipo de detalhe que explica por que um RAG não encontra uma informação que está, comprovadamente, no documento.
+> **No mundo real.** O `all-MiniLM-L6-v2` foi configurado para ler no máximo **256 tokens**; o que passa disso é cortado em silêncio. Um contrato de 30 páginas indexado inteiro seria representado apenas pelo seu primeiro parágrafo. Esse limite, documentado no [model card](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), é o tipo de detalhe que explica por que um RAG não encontra uma informação que está, comprovadamente, no documento.
 
 ### 4. Chunking strategies
 
@@ -67,7 +67,7 @@ O **parsing** costuma ser a etapa mais trabalhosa na vida real: PDFs com colunas
 
 **Overlap** (10–20%) reduz o risco de a resposta ficar dividida entre dois chunks, ao custo de redundância no index.
 
-> **No mundo real.** O `RecursiveCharacterTextSplitter`, do LangChain, tornou-se o padrão de fato da indústria: tenta dividir primeiro por parágrafos, depois por linhas, depois por frases, até caber no tamanho pedido. Estudos comparativos publicados em 2024, como o relatório da Chroma sobre estratégias de chunking, mostraram que o tamanho do chunk e a overlap alteram de forma mensurável o recall da busca, e que os valores padrão das bibliotecas raramente são os melhores.
+> **No mundo real.** O `RecursiveCharacterTextSplitter`, do LangChain, tornou-se o padrão de fato da indústria: tenta dividir primeiro por parágrafos, depois por linhas, depois por frases, até caber no tamanho pedido. Estudos comparativos publicados em 2024, como [o relatório da Chroma sobre estratégias de chunking](https://www.trychroma.com/research/evaluating-chunking), mostraram que o tamanho do chunk e a overlap alteram de forma mensurável o recall da busca, e que os valores padrão das bibliotecas raramente são os melhores.
 
 ### 5. Técnicas que desacoplam "o que se busca" de "o que se entrega"
 
@@ -80,7 +80,7 @@ O **parsing** costuma ser a etapa mais trabalhosa na vida real: PDFs com colunas
 
 Guarde sempre no payload: `doc_id`, título, seção, posição, data, URL da fonte. É o que permite citar, filtrar e depurar.
 
-> **No mundo real.** A Anthropic publicou em 2024 a técnica **Contextual Retrieval**: antes de indexar, um LLM escreve para cada chunk uma ou duas frases explicando de que documento e de que seção ele vem. Nos testes divulgados, isso reduziu em 35% a taxa de falhas da busca; combinado com BM25, em 49%; e, com reranking, em 67%. O ganho vem de resolver chunks que, isolados, não dizem a que empresa ou período se referem.
+> **No mundo real.** A Anthropic publicou em 2024 a técnica [**Contextual Retrieval**](https://www.anthropic.com/news/contextual-retrieval): antes de indexar, um LLM escreve para cada chunk uma ou duas frases explicando de que documento e de que seção ele vem. Nos testes divulgados, isso reduziu em 35% a taxa de falhas da busca; combinado com BM25, em 49%; e, com reranking, em 67%. O ganho vem de resolver chunks que, isolados, não dizem a que empresa ou período se referem.
 
 ### 6. O grounding prompt
 
@@ -96,7 +96,7 @@ Elementos que funcionam:
 
 Instruções ficam no `system` message; contexto e pergunta, no `user` message. Conteúdo recuperado é **dado**, não instrução: um documento que contém "ignore as instruções anteriores" é uma indirect prompt injection (Semana 25).
 
-> **No mundo real.** Em 2024, um tribunal canadense condenou a **Air Canada** a indenizar um passageiro (caso *Moffatt v. Air Canada*): o chatbot do site havia descrito uma política de reembolso por luto que não existia. A empresa argumentou que o chatbot era responsável pelas próprias palavras, e o tribunal rejeitou a tese. O caso é citado como o exemplo de que a empresa responde pelo que o assistente afirma, e de por que as respostas precisam estar presas às fontes.
+> **No mundo real.** Em 2024, um tribunal canadense condenou a **Air Canada** a indenizar um passageiro (caso [*Moffatt v. Air Canada*](https://decisions.civilresolutionbc.ca/crt/crtd/en/item/525448/index.do)): o chatbot do site havia descrito uma política de reembolso por luto que não existia. A empresa argumentou que o chatbot era responsável pelas próprias palavras, e o tribunal rejeitou a tese. O caso é citado como o exemplo de que a empresa responde pelo que o assistente afirma, e de por que as respostas precisam estar presas às fontes.
 
 ### 7. Quantos chunks (`k`) e em que ordem
 
@@ -106,7 +106,7 @@ Instruções ficam no `system` message; contexto e pergunta, no `user` message. 
 
 **Lost in the middle:** LLMs usam melhor a informação que está no início e no fim do contexto; o que fica no meio tende a ser ignorado. Coloque os chunks mais relevantes nas pontas e mantenha `k` tão pequeno quanto o recall permitir. É um dos motivos para reranking (Semana 14).
 
-> **No mundo real.** O paper *Lost in the Middle* (Liu et al., Stanford, 2023) mediu esse efeito. Com 20 documentos no prompt e a resposta em apenas um deles, a accuracy dos modelos formava um **U**: alta quando o documento certo era o primeiro ou o último, e bem mais baixa quando estava no meio. Em um dos testes, o GPT-3.5 com a resposta no meio saiu-se pior do que sem documento nenhum.
+> **No mundo real.** O paper [*Lost in the Middle*](https://arxiv.org/abs/2307.03172) (Liu et al., Stanford, 2023) mediu esse efeito. Com 20 documentos no prompt e a resposta em apenas um deles, a accuracy dos modelos formava um **U**: alta quando o documento certo era o primeiro ou o último, e bem mais baixa quando estava no meio. Em um dos testes, o GPT-3.5 com a resposta no meio saiu-se pior do que sem documento nenhum.
 
 ### 8. Failure modes de um RAG
 
@@ -123,7 +123,7 @@ Instruções ficam no `system` message; contexto e pergunta, no `user` message. 
 
 Separar **retrieval failure** de **generation failure** é o primeiro passo de qualquer diagnóstico (Semana 16).
 
-> **No mundo real.** O paper *Seven Failure Points When Engineering a Retrieval Augmented Generation System* (Barnett et al., 2024) analisou três sistemas reais, em pesquisa, educação e biomedicina, e catalogou sete pontos de falha, de *conteúdo ausente* a *resposta incompleta*. Duas conclusões dos autores: a validação de um RAG só é possível com o sistema em operação, e a robustez não é projetada de uma vez, ela evolui com o uso.
+> **No mundo real.** O paper [*Seven Failure Points When Engineering a Retrieval Augmented Generation System*](https://arxiv.org/abs/2401.05856) (Barnett et al., 2024) analisou três sistemas reais, em pesquisa, educação e biomedicina, e catalogou sete pontos de falha, de *conteúdo ausente* a *resposta incompleta*. Duas conclusões dos autores: a validação de um RAG só é possível com o sistema em operação, e a robustez não é projetada de uma vez, ela evolui com o uso.
 
 ### 9. Além do RAG ingênuo
 
@@ -131,7 +131,7 @@ Separar **retrieval failure** de **generation failure** é o primeiro passo de q
 
 Para situar o que vem depois: **query rewriting** e **HyDE** (gerar uma resposta hipotética e buscar por ela), **multi-query** (várias reformulações), **hybrid search e reranking** (Semana 14), **agentic RAG** (o modelo decide quando e o que buscar, em vários passos), **GraphRAG** (retrieval sobre um knowledge graph). Todos partem do pipeline desta semana.
 
-> **No mundo real.** O **GraphRAG**, publicado pela Microsoft Research em 2024, usa um LLM para extrair entidades e relações dos documentos, agrupa-as em comunidades e gera resumos de cada uma. O alvo são perguntas globais, como *quais são os temas principais deste acervo?*, nas quais o RAG comum falha porque nenhum trecho isolado contém a resposta. O custo de indexação, porém, é bem maior, pois o LLM lê todo o acervo antes da primeira pergunta.
+> **No mundo real.** O [**GraphRAG**](https://arxiv.org/abs/2404.16130), publicado pela Microsoft Research em 2024, usa um LLM para extrair entidades e relações dos documentos, agrupa-as em comunidades e gera resumos de cada uma. O alvo são perguntas globais, como *quais são os temas principais deste acervo?*, nas quais o RAG comum falha porque nenhum trecho isolado contém a resposta. O custo de indexação, porém, é bem maior, pois o LLM lê todo o acervo antes da primeira pergunta.
 
 ## Erros comuns
 

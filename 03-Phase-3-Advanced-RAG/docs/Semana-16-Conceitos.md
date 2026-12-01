@@ -30,7 +30,7 @@ Com ground truth disponível, somam-se:
 
 As três primeiras são **reference-free** (não precisam de gabarito e servem para monitorar produção); as três últimas são **reference-based** (precisam do golden set).
 
-> **No mundo real.** A formulação vem de duas ferramentas abertas de 2023: o **TruLens**, que cunhou o nome *RAG triad*, e o **RAGAS** (Es et al., 2023), que propôs métricas calculadas por um LLM sem exigir gabarito humano para cada pergunta. O paper do RAGAS validou as métricas comparando-as com julgamentos humanos em perguntas sobre páginas da Wikipedia, e a concordância mais alta foi justamente em faithfulness.
+> **No mundo real.** A formulação vem de duas ferramentas abertas de 2023: o **TruLens**, que cunhou o nome *RAG triad*, e o **RAGAS** ([Es et al., 2023](https://arxiv.org/abs/2309.15217)), que propôs métricas calculadas por um LLM sem exigir gabarito humano para cada pergunta. O paper do RAGAS validou as métricas comparando-as com julgamentos humanos em perguntas sobre páginas da Wikipedia, e a concordância mais alta foi justamente em faithfulness.
 
 ### 2. Volta à Semana 1
 
@@ -59,7 +59,7 @@ Cuidados com LLM judges:
 
 **Frameworks:** RAGAS, DeepEval, TruLens e as evals do Phoenix e do LangSmith empacotam essas métricas. Nesta semana você as implementa para entender o que os frameworks calculam; em um projeto real, use-os.
 
-> **No mundo real.** O **FActScore** (Min et al., 2023) aplicou esse método a biografias geradas por LLMs, conferindo cada afirmação contra a Wikipedia. O ChatGPT da época atingiu apenas **58%** de afirmações sustentadas, e a taxa caía ainda mais para pessoas menos conhecidas. O estudo também mostrou que um avaliador automático reproduzia o julgamento humano com erro inferior a 2%, o que viabilizou a medição em escala.
+> **No mundo real.** O **FActScore** ([Min et al., 2023](https://arxiv.org/abs/2305.14251)) aplicou esse método a biografias geradas por LLMs, conferindo cada afirmação contra a Wikipedia. O ChatGPT da época atingiu apenas **58%** de afirmações sustentadas, e a taxa caía ainda mais para pessoas menos conhecidas. O estudo também mostrou que um avaliador automático reproduzia o julgamento humano com erro inferior a 2%, o que viabilizou a medição em escala.
 
 ### 4. Answer correctness
 
@@ -73,7 +73,7 @@ Em ordem crescente de qualidade e custo:
 
 No notebook usamos similarity como triagem; saiba o limite dela.
 
-> **No mundo real.** O estudo *Evaluating Open-Domain Question Answering in the Era of Large Language Models* (Kamalloo et al., 2023) reavaliou manualmente respostas a perguntas do Natural Questions. A métrica tradicional de coincidência exata de texto subestimava muito os LLMs: uma grande parte das respostas marcadas como erradas estava correta, só que escrita de outra forma ou mais completa que o gabarito. Com avaliação humana, a ordem dos sistemas mudou.
+> **No mundo real.** O estudo [*Evaluating Open-Domain Question Answering in the Era of Large Language Models*](https://arxiv.org/abs/2305.06984) (Kamalloo et al., 2023) reavaliou manualmente respostas a perguntas do Natural Questions. A métrica tradicional de coincidência exata de texto subestimava muito os LLMs: uma grande parte das respostas marcadas como erradas estava correta, só que escrita de outra forma ou mais completa que o gabarito. Com avaliação humana, a ordem dos sistemas mudou.
 
 ### 5. Abstention
 
@@ -86,7 +86,7 @@ Duas taxas, que puxam em direções opostas:
 
 O prompt de grounding e o `k` deslocam o equilíbrio. Medir só uma delas leva a otimizar na direção errada.
 
-> **No mundo real.** O dataset **SQuAD 2.0** (Rajpurkar et al., Stanford, 2018) acrescentou ao original mais de 50 mil perguntas **sem resposta** no texto, escritas para parecer respondíveis. Um sistema que obtinha 86% de F1 na versão anterior caiu para 66% na nova: os modelos sabiam achar respostas, mas não sabiam reconhecer a ausência delas. Saber se abster passou a ser tratado como uma capacidade a medir separadamente.
+> **No mundo real.** O dataset **SQuAD 2.0** ([Rajpurkar et al., Stanford, 2018](https://arxiv.org/abs/1806.03822)) acrescentou ao original mais de 50 mil perguntas **sem resposta** no texto, escritas para parecer respondíveis. Um sistema que obtinha 86% de F1 na versão anterior caiu para 66% na nova: os modelos sabiam achar respostas, mas não sabiam reconhecer a ausência delas. Saber se abster passou a ser tratado como uma capacidade a medir separadamente.
 
 ### 6. O golden set
 
@@ -98,7 +98,7 @@ O prompt de grounding e o `k` deslocam o equilíbrio. Medir só uma delas leva a
 - Versione junto com o código. Cada bug de produção vira um caso novo (é um regression test).
 - **Synthetic test sets:** um LLM pode gerar perguntas a partir dos chunks. Útil para começar e para volume; as perguntas tendem a ser mais fáceis e mais parecidas com o texto do que as reais. Revise uma amostra.
 
-> **No mundo real.** O Google mantém, segundo suas próprias publicações, cerca de 16 mil avaliadores externos que julgam resultados de busca seguindo um manual público de mais de 150 páginas, as *Search Quality Rater Guidelines*. Esses julgamentos não alteram resultados diretamente: servem de gabarito para avaliar mudanças no algoritmo antes do lançamento. É o mesmo papel do golden set, em escala industrial.
+> **No mundo real.** O Google mantém, [segundo suas próprias publicações](https://www.google.com/search/howsearchworks/how-search-works/rigorous-testing/), cerca de 16 mil avaliadores externos que julgam resultados de busca seguindo um manual público de mais de 150 páginas, as *Search Quality Rater Guidelines*. Esses julgamentos não alteram resultados diretamente: servem de gabarito para avaliar mudanças no algoritmo antes do lançamento. É o mesmo papel do golden set, em escala industrial.
 
 ### 7. Component-wise vs. end-to-end
 
@@ -113,7 +113,7 @@ Avalie o retriever isoladamente (Recall@K, NDCG; Semana 15), o generator isolada
 
 Classificar cada erro em uma dessas células transforma "o RAG está ruim" em uma lista de trabalho priorizada.
 
-> **No mundo real.** O benchmark **RGB** (Chen et al., 2023) separou as capacidades que um LLM precisa ter dentro de um RAG e testou cada uma isoladamente: resistir a trechos irrelevantes, recusar-se quando nenhum trecho contém a resposta, combinar informações de vários trechos e lidar com trechos que contêm erros. Os modelos avaliados mostraram fraquezas distintas em cada item, algo invisível em uma nota única.
+> **No mundo real.** O benchmark **RGB** ([Chen et al., 2023](https://arxiv.org/abs/2309.01431)) separou as capacidades que um LLM precisa ter dentro de um RAG e testou cada uma isoladamente: resistir a trechos irrelevantes, recusar-se quando nenhum trecho contém a resposta, combinar informações de vários trechos e lidar com trechos que contêm erros. Os modelos avaliados mostraram fraquezas distintas em cada item, algo invisível em uma nota única.
 
 ### 8. Comparando configurações
 
@@ -121,7 +121,7 @@ Classificar cada erro em uma dessas células transforma "o RAG está ruim" em um
 
 Mude **uma variável por vez** (chunk size, `k`, reranker, prompt, modelo) e compare no mesmo golden set. Com 50 a 200 casos, diferenças pequenas são ruído: use o bootstrap da Semana 15. Registre cada execução (configuração, métricas, versão do golden set) como um experimento rastreável (Semana 24).
 
-> **No mundo real.** O uso de bootstrap para comparar sistemas de linguagem foi popularizado por Koehn (2004), em tradução automática: ele mostrou que, com poucas centenas de frases de teste, diferenças pequenas na métrica BLEU frequentemente não eram significativas, e propôs reamostrar o conjunto de teste para estimar a confiança. O mesmo procedimento se aplica diretamente a um golden set de RAG.
+> **No mundo real.** O uso de bootstrap para comparar sistemas de linguagem foi popularizado por [Koehn (2004)](https://aclanthology.org/W04-3250/), em tradução automática: ele mostrou que, com poucas centenas de frases de teste, diferenças pequenas na métrica BLEU frequentemente não eram significativas, e propôs reamostrar o conjunto de teste para estimar a confiança. O mesmo procedimento se aplica diretamente a um golden set de RAG.
 
 ### 9. Continuous evaluation
 
@@ -131,7 +131,7 @@ Mude **uma variável por vez** (chunk size, `k`, reranker, prompt, modelo) e com
 - **Online:** uma amostra do tráfego de produção é avaliada com as métricas reference-free, além dos sinais do usuário (thumbs up/down, reformulação da pergunta, escalonamento para humano).
 - O loop: traces de produção → revisão de erros → novos casos no golden set → correção → reavaliação. A Semana 25 trata da observabilidade que alimenta esse ciclo.
 
-> **No mundo real.** O estudo *How Is ChatGPT's Behavior Changing over Time?* (Chen, Zaharia e Zou, 2023) comparou as versões de março e de junho de 2023 do GPT-4 nas mesmas tarefas. Em uma delas, identificar números primos, a accuracy caiu de 84% para 51%, sem aviso aos usuários da API. O estudo é o argumento mais citado para fixar a versão do modelo e manter testes de regressão próprios.
+> **No mundo real.** O estudo [*How Is ChatGPT's Behavior Changing over Time?*](https://arxiv.org/abs/2307.09009) (Chen, Zaharia e Zou, 2023) comparou as versões de março e de junho de 2023 do GPT-4 nas mesmas tarefas. Em uma delas, identificar números primos, a accuracy caiu de 84% para 51%, sem aviso aos usuários da API. O estudo é o argumento mais citado para fixar a versão do modelo e manter testes de regressão próprios.
 
 ## Erros comuns
 

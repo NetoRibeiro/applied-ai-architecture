@@ -27,7 +27,7 @@ Precision e recall (Semana 1) tratam o resultado como um conjunto. Em busca, a *
 
 O ground truth são os **relevance judgments** (qrels): para cada query, quais documentos são relevantes e, opcionalmente, em que grau.
 
-> **No mundo real.** Um estudo de rastreamento ocular de Joachims et al. (Cornell, 2005) com resultados do Google mostrou que os usuários olham e clicam de forma desproporcional nos primeiros resultados. Quando os pesquisadores inverteram a ordem em segredo, pondo os piores resultados no topo, as pessoas continuaram clicando nos primeiros. A posição influencia o clique quase tanto quanto a relevância, fenômeno conhecido como **position bias**.
+> **No mundo real.** Um estudo de rastreamento ocular de [Joachims et al.](https://doi.org/10.1145/1076034.1076063) (Cornell, 2005) com resultados do Google mostrou que os usuários olham e clicam de forma desproporcional nos primeiros resultados. Quando os pesquisadores inverteram a ordem em segredo, pondo os piores resultados no topo, as pessoas continuaram clicando nos primeiros. A posição influencia o clique quase tanto quanto a relevância, fenômeno conhecido como **position bias**.
 
 ### 2. Precision@K e Recall@K
 
@@ -41,7 +41,7 @@ Recall@K é a métrica do **retrieval stage**: se o documento certo não está e
 
 Cuidado com o teto: se uma query tem 20 relevantes, o Recall@5 máximo é 0,25; se tem 1 relevante, a Precision@10 máxima é 0,1. Compare sempre com o máximo atingível.
 
-> **No mundo real.** O paper do **DPR** reporta justamente essa métrica: no Natural Questions, o trecho com a resposta estava entre os 20 primeiros em 78,4% das perguntas e entre os 100 primeiros em 85,4%. A diferença mostra o trade-off de engenharia: buscar 100 trechos em vez de 20 recupera mais respostas, mas multiplica por cinco o que as etapas seguintes precisam processar.
+> **No mundo real.** O [paper do **DPR**](https://arxiv.org/abs/2004.04906) reporta justamente essa métrica: no Natural Questions, o trecho com a resposta estava entre os 20 primeiros em 78,4% das perguntas e entre os 100 primeiros em 85,4%. A diferença mostra o trade-off de engenharia: buscar 100 trechos em vez de 20 recupera mais respostas, mas multiplica por cinco o que as etapas seguintes precisam processar.
 
 ### 3. MRR (Mean Reciprocal Rank)
 
@@ -53,7 +53,7 @@ Exemplo: três queries com o primeiro relevante nas posições 1, 4 e "não enco
 
 Indicado quando existe **uma** resposta certa: factoid QA, navigational queries, autocomplete. Ignora tudo o que vem depois do primeiro acerto. A queda é brusca no topo: da posição 1 para a 2, perde-se metade.
 
-> **No mundo real.** O MRR foi introduzido na trilha de *question answering* do **TREC-8** (1999) e é a métrica oficial do leaderboard de passage ranking do **MS MARCO** (MRR@10), construído com perguntas reais do Bing, cada uma com, tipicamente, um único trecho marcado como relevante. Como só há uma resposta marcada por pergunta, medir a posição do primeiro acerto é a escolha natural.
+> **No mundo real.** O MRR foi introduzido na trilha de *question answering* do [**TREC-8**](https://trec.nist.gov/pubs/trec8/papers/qa_report.pdf) (1999) e é a métrica oficial do leaderboard de passage ranking do **MS MARCO** (MRR@10), construído com perguntas reais do Bing, cada uma com, tipicamente, um único trecho marcado como relevante. Como só há uma resposta marcada por pergunta, medir a posição do primeiro acerto é a escolha natural.
 
 ### 4. MAP (Mean Average Precision)
 
@@ -61,7 +61,7 @@ Indicado quando existe **uma** resposta certa: factoid QA, navigational queries,
 
 Para cada query, a **Average Precision** é a média das Precision@k calculadas em cada posição `k` onde há um documento relevante. O MAP é a média entre queries. Considera todos os relevantes e a ordem, mas só com relevância binária. Era o padrão em IR acadêmico antes do NDCG.
 
-> **No mundo real.** O MAP foi por décadas a métrica principal das avaliações do **TREC**, a série de conferências do NIST que desde 1992 padroniza a avaliação de sistemas de busca. A ferramenta `trec_eval`, usada até hoje em pesquisa, o calcula por padrão. É adequado a cenários como busca jurídica ou de patentes, em que o usuário quer encontrar todos os documentos pertinentes, não apenas um.
+> **No mundo real.** O MAP foi por décadas a métrica principal das avaliações do **TREC**, a série de conferências do NIST que desde 1992 padroniza a avaliação de sistemas de busca. A [ferramenta](https://github.com/usnistgov/trec_eval) `trec_eval`, usada até hoje em pesquisa, o calcula por padrão. É adequado a cenários como busca jurídica ou de patentes, em que o usuário quer encontrar todos os documentos pertinentes, não apenas um.
 
 ### 5. NDCG (Normalized Discounted Cumulative Gain)
 
@@ -82,7 +82,7 @@ Duas convenções de gain, e é obrigatório dizer qual se usa:
 - **Linear:** `rel` (é a do `sklearn.metrics.ndcg_score`).
 - **Exponential:** `2^rel − 1`, que premia muito mais os graus altos (comum em web search e learning-to-rank).
 
-> **No mundo real.** Proposto por Järvelin e Kekäläinen (2002), o NDCG é a métrica principal do benchmark **BEIR** (nDCG@10) e do leaderboard de retrieval do MTEB. Também foi a métrica dos grandes desafios de ranking com dados de buscadores comerciais, como o do Yahoo! em 2010, cujos julgamentos tinham cinco graus de relevância, de *ruim* a *perfeito*, atribuídos por avaliadores profissionais.
+> **No mundo real.** Proposto por [Järvelin e Kekäläinen (2002)](https://doi.org/10.1145/582415.582418), o NDCG é a métrica principal do benchmark **BEIR** (nDCG@10) e do leaderboard de retrieval do MTEB. Também foi a métrica dos grandes desafios de ranking com dados de buscadores comerciais, como o do Yahoo! em 2010, cujos julgamentos tinham cinco graus de relevância, de *ruim* a *perfeito*, atribuídos por avaliadores profissionais.
 
 ### 6. Qual métrica para qual sistema
 
@@ -98,7 +98,7 @@ Duas convenções de gain, e é obrigatório dizer qual se usa:
 
 O `K` não é arbitrário: deve refletir o que o consumidor vê. Dez resultados em uma página web; 3 a 5 chunks no contexto de um LLM.
 
-> **No mundo real.** O **Netflix Prize** (2006–2009) premiava a redução do erro na previsão de notas (RMSE). Anos depois, a Netflix escreveu em seu blog técnico que deixou de tratar a recomendação como previsão de nota e passou a tratá-la como problema de ranking: o que importa é quais títulos aparecem nas primeiras posições de cada fileira, e isso se mede com métricas de ranking, não com RMSE. A métrica escolhida define o produto que se constrói.
+> **No mundo real.** O **Netflix Prize** (2006–2009) premiava a redução do erro na previsão de notas (RMSE). Anos depois, a Netflix [escreveu em seu blog técnico](https://netflixtechblog.com/netflix-recommendations-beyond-the-5-stars-part-1-55838468f429) que deixou de tratar a recomendação como previsão de nota e passou a tratá-la como problema de ranking: o que importa é quais títulos aparecem nas primeiras posições de cada fileira, e isso se mede com métricas de ranking, não com RMSE. A métrica escolhida define o produto que se constrói.
 
 ### 7. De onde vêm os relevance labels
 
@@ -109,7 +109,7 @@ O `K` não é arbitrário: deve refletir o que o consumidor vê. Dez resultados 
 - **LLM-as-a-judge:** barato e escalável; exige validação contra uma amostra anotada por humanos e uma rubrica clara.
 - **Pooling:** como é impossível julgar o corpus inteiro, julgam-se os top resultados de vários sistemas. Documentos nunca recuperados por nenhum sistema ficam sem julgamento e são tratados como irrelevantes, o que prejudica sistemas novos que encontram documentos diferentes.
 
-> **No mundo real.** O **TREC** resolve a incompletude com **pooling**: só os primeiros resultados de cada sistema participante são julgados por humanos. Já o **MS MARCO** tem em média cerca de um trecho marcado como relevante por pergunta, embora existam outros corretos. Um estudo de 2021 (Arabzadeh et al.) mostrou que, com frequência, avaliadores preferiam o primeiro resultado dos melhores sistemas ao trecho marcado como correto: o sistema era punido por acertar.
+> **No mundo real.** O **TREC** resolve a incompletude com **pooling**: só os primeiros resultados de cada sistema participante são julgados por humanos. Já o **MS MARCO** tem em média cerca de um trecho marcado como relevante por pergunta, embora existam outros corretos. Um estudo de 2021 ([Arabzadeh et al.](https://arxiv.org/abs/2109.00062)) mostrou que, com frequência, avaliadores preferiam o primeiro resultado dos melhores sistemas ao trecho marcado como correto: o sistema era punido por acertar.
 
 ### 8. Statistical significance
 
@@ -121,7 +121,7 @@ O **paired bootstrap** reamostra as queries com reposição milhares de vezes e 
 
 Reporte sempre o intervalo, não só a média. E olhe a distribuição: uma média igual pode esconder um sistema que melhorou 30 queries e destruiu 5.
 
-> **No mundo real.** As avaliações do **TREC** usam tradicionalmente conjuntos de 50 consultas, número apoiado em estudos de Voorhees e Buckley sobre a estabilidade das comparações. Smucker, Allan e Carterette (2007) compararam testes de significância em dados do TREC e recomendaram o teste de randomização, o bootstrap e o teste t pareado, desaconselhando testes mais fracos. A prática consolidada é sempre comparar os sistemas **pergunta a pergunta**.
+> **No mundo real.** As avaliações do **TREC** usam tradicionalmente conjuntos de 50 consultas, número apoiado em estudos de Voorhees e Buckley sobre a estabilidade das comparações. [Smucker, Allan e Carterette (2007)](https://doi.org/10.1145/1321440.1321528) compararam testes de significância em dados do TREC e recomendaram o teste de randomização, o bootstrap e o teste t pareado, desaconselhando testes mais fracos. A prática consolidada é sempre comparar os sistemas **pergunta a pergunta**.
 
 ### 9. Offline vs. online
 
@@ -129,7 +129,7 @@ Reporte sempre o intervalo, não só a média. E olhe a distribuição: uma méd
 
 Uma melhora de NDCG offline é uma **hipótese**. A confirmação vem de um experimento com usuários (Fase 6): click-through rate, time to success, query reformulation rate, abandonment, conversão. Offline e online divergem quando os labels estão desatualizados, quando o position bias contaminou os dados, ou quando a métrica offline não capta o que o usuário valoriza. **Interleaving** (misturar os resultados de dois rankers na mesma página) é uma forma sensível de comparar online com pouco tráfego.
 
-> **No mundo real.** A Netflix descreveu em seu blog técnico (2017) o uso de **interleaving**: em vez de mostrar o ranking A a um grupo e o B a outro, misturam-se os dois na mesma tela e observa-se de qual vêm os títulos assistidos. Segundo a empresa, o método identifica o melhor algoritmo com mais de **cem vezes menos usuários** do que um A/B test tradicional, o que permite testar muito mais ideias antes do A/B definitivo.
+> **No mundo real.** A Netflix [descreveu em seu blog técnico](https://netflixtechblog.com/interleaving-in-online-experiments-at-netflix-a04ee392ec55) (2017) o uso de **interleaving**: em vez de mostrar o ranking A a um grupo e o B a outro, misturam-se os dois na mesma tela e observa-se de qual vêm os títulos assistidos. Segundo a empresa, o método identifica o melhor algoritmo com mais de **cem vezes menos usuários** do que um A/B test tradicional, o que permite testar muito mais ideias antes do A/B definitivo.
 
 ### 10. Error analysis
 
@@ -137,7 +137,7 @@ Uma melhora de NDCG offline é uma **hipótese**. A confirmação vem de um expe
 
 Métricas agregadas dizem **quanto**; a análise por query diz **por quê**. Segmente por tipo de query (head vs. tail, com código vs. em linguagem natural, curta vs. longa) e leia as piores. É dessa leitura que saem as melhorias.
 
-> **No mundo real.** No benchmark **BEIR**, a análise dos erros revelou um viés dos próprios dados: como os documentos relevantes de vários datasets haviam sido encontrados originalmente com buscas por palavras, sistemas lexicais levavam vantagem, e modelos densos eram penalizados por achar documentos corretos que ninguém havia rotulado. Só a leitura dos casos, não a métrica agregada, mostrou que parte da diferença era defeito do gabarito.
+> **No mundo real.** No benchmark [**BEIR**](https://arxiv.org/abs/2104.08663), a análise dos erros revelou um viés dos próprios dados: como os documentos relevantes de vários datasets haviam sido encontrados originalmente com buscas por palavras, sistemas lexicais levavam vantagem, e modelos densos eram penalizados por achar documentos corretos que ninguém havia rotulado. Só a leitura dos casos, não a métrica agregada, mostrou que parte da diferença era defeito do gabarito.
 
 ## Erros comuns
 

@@ -24,7 +24,7 @@ Avaliar um LLM é, no fundo, um problema de classificação com classes desbalan
 
 Quando usar o quê em dados tabulares: `OneHotEncoder` para baixa cardinalidade; `OrdinalEncoder` só quando a ordem é real (baixo/médio/alto); target encoding ou embeddings para alta cardinalidade, com cuidado redobrado com leakage.
 
-> **No mundo real.** Na competição Kaggle **Rossmann Store Sales** (2015), o objetivo era prever as vendas diárias de 1.115 farmácias na Alemanha. Em vez de one-hot para loja, dia da semana e estado, Guo e Berkhahn treinaram **entity embeddings** para cada variável categórica e ficaram em 3º lugar com pouca engenharia manual de features. O resultado mais citado do paper (*Entity Embeddings of Categorical Variables*): os embeddings aprendidos para os estados alemães, quando desenhados em duas dimensões, reproduzem aproximadamente o mapa da Alemanha. Ninguém informou a geografia ao modelo; ela emergiu do padrão de vendas.
+> **No mundo real.** Na competição Kaggle **Rossmann Store Sales** (2015), o objetivo era prever as vendas diárias de 1.115 farmácias na Alemanha. Em vez de one-hot para loja, dia da semana e estado, Guo e Berkhahn treinaram **entity embeddings** para cada variável categórica e ficaram em 3º lugar com pouca engenharia manual de features. O resultado mais citado do paper ([*Entity Embeddings of Categorical Variables*](https://arxiv.org/abs/1604.06737)): os embeddings aprendidos para os estados alemães, quando desenhados em duas dimensões, reproduzem aproximadamente o mapa da Alemanha. Ninguém informou a geografia ao modelo; ela emergiu do padrão de vendas.
 
 ### 2. Feature scaling
 
@@ -38,7 +38,7 @@ Por que importa: em modelos treinados por gradiente, features em escalas muito d
 
 Em Deep Learning a mesma ideia reaparece dentro da rede, como `LayerNorm` e `BatchNorm`.
 
-> **No mundo real.** O dataset **Wine** (178 vinhos italianos, 13 medidas químicas), incluído no scikit-learn, tem uma coluna, `proline`, com valores na casa das centenas até cerca de 1.680, enquanto outras, como `hue`, ficam em torno de 1. O exemplo oficial *Importance of Feature Scaling* mostra o efeito: sem scaling, o PCA produz um primeiro componente que é praticamente só `proline`, e um classificador treinado sobre ele vai mal; com `StandardScaler`, as três variedades de vinho se separam com clareza e a accuracy sobe de forma expressiva. Mesmos dados, mesmo modelo; só mudou a régua.
+> **No mundo real.** O dataset **Wine** (178 vinhos italianos, 13 medidas químicas), incluído no scikit-learn, tem uma coluna, `proline`, com valores na casa das centenas até cerca de 1.680, enquanto outras, como `hue`, ficam em torno de 1. O exemplo oficial [*Importance of Feature Scaling*](https://scikit-learn.org/stable/auto_examples/preprocessing/plot_scaling_importance.html) mostra o efeito: sem scaling, o PCA produz um primeiro componente que é praticamente só `proline`, e um classificador treinado sobre ele vai mal; com `StandardScaler`, as três variedades de vinho se separam com clareza e a accuracy sobe de forma expressiva. Mesmos dados, mesmo modelo; só mudou a régua.
 
 ### 3. Data leakage e o papel do `Pipeline`
 
@@ -55,7 +55,7 @@ A correção é a ordem: split primeiro, `fit` só no treino, `transform` no tes
 
 Sintoma típico: métricas offline excelentes que desabam em produção. Você verá o mesmo problema em fine-tuning (Semana 17), com exemplos quase idênticos em train e test.
 
-> **No mundo real.** Na **KDD Cup 2008**, a tarefa era detectar câncer de mama em dados de mamografia da Siemens. A equipe vencedora (IBM Research) descobriu que o **número de identificação do paciente** previa a doença: na faixa de IDs de 0 a 20.000, 36% dos pacientes tinham câncer; na faixa de 100.000 a 500.000, apenas 1%. A explicação provável é que os dados vinham de instituições diferentes, algumas de triagem e outras de tratamento, cada uma com sua faixa de IDs. O ID não tem relação médica com a doença e não ajudaria com um paciente novo. O caso é analisado em *Leakage in Data Mining* (Kaufman, Rosset e Perlich).
+> **No mundo real.** Na **KDD Cup 2008**, a tarefa era detectar câncer de mama em dados de mamografia da Siemens. A equipe vencedora (IBM Research) descobriu que o **número de identificação do paciente** previa a doença: na faixa de IDs de 0 a 20.000, 36% dos pacientes tinham câncer; na faixa de 100.000 a 500.000, apenas 1%. A explicação provável é que os dados vinham de instituições diferentes, algumas de triagem e outras de tratamento, cada uma com sua faixa de IDs. O ID não tem relação médica com a doença e não ajudaria com um paciente novo. O caso é analisado em [*Leakage in Data Mining*](https://doi.org/10.1145/2020408.2020496) (Kaufman, Rosset e Perlich).
 
 ### 4. The accuracy paradox
 
@@ -65,7 +65,7 @@ Com 0,5% de fraudes, o modelo que responde sempre "não é fraude" atinge 99,5% 
 
 **Ponte GenAI:** um assistente que responde certo 95 vezes e inventa uma cláusula contratual 5 vezes tem 95% de "accuracy" e é impossível de colocar em produção. A pergunta certa não é "quantas acertou", é "quais errou e quanto custa cada erro".
 
-> **No mundo real.** O dataset público **Credit Card Fraud Detection** (Kaggle, do grupo de ML da Université Libre de Bruxelles) contém 284.807 transações reais de cartões europeus em dois dias de setembro de 2013. Apenas **492 são fraudes: 0,172%**. Um modelo que responde "não é fraude" para tudo atinge **99,83% de accuracy** e deixa passar as 492. Por isso a própria descrição do dataset recomenda avaliar pela área sob a Precision-Recall curve, e não por accuracy.
+> **No mundo real.** O dataset público [**Credit Card Fraud Detection**](https://www.kaggle.com/datasets/mlg-ulb/creditcardfraud) (Kaggle, do grupo de ML da Université Libre de Bruxelles) contém 284.807 transações reais de cartões europeus em dois dias de setembro de 2013. Apenas **492 são fraudes: 0,172%**. Um modelo que responde "não é fraude" para tudo atinge **99,83% de accuracy** e deixa passar as 492. Por isso a própria descrição do dataset recomenda avaliar pela área sob a Precision-Recall curve, e não por accuracy.
 
 ### 5. Confusion matrix e as métricas derivadas
 
@@ -93,7 +93,7 @@ No `classification_report`, repare em três linhas: as métricas **por classe** 
 
 **Regra do arquiteto:** escolha a métrica pelo erro mais caro. FP caro (jurisprudência inventada para um advogado) pede precision. FN caro (vazamento de dados) pede recall.
 
-> **No mundo real.** O dataset **Breast Cancer Wisconsin (Diagnostic)**, incluído no scikit-learn, tem 569 biópsias reais com 30 medidas de núcleos celulares: 212 malignas e 357 benignas. Um classificador simples passa de 95% de accuracy, mas o número que um médico olha é outro: quantos dos 212 tumores malignos foram classificados como benignos (false negatives). Dois modelos com a mesma accuracy podem diferir justamente aí, um errando para o lado do alarme falso (biópsia extra) e outro para o lado da omissão (câncer não tratado). É um bom dataset para repetir o lab desta semana.
+> **No mundo real.** O dataset [**Breast Cancer Wisconsin (Diagnostic)**](https://archive.ics.uci.edu/dataset/17/breast+cancer+wisconsin+diagnostic), incluído no scikit-learn, tem 569 biópsias reais com 30 medidas de núcleos celulares: 212 malignas e 357 benignas. Um classificador simples passa de 95% de accuracy, mas o número que um médico olha é outro: quantos dos 212 tumores malignos foram classificados como benignos (false negatives). Dois modelos com a mesma accuracy podem diferir justamente aí, um errando para o lado do alarme falso (biópsia extra) e outro para o lado da omissão (câncer não tratado). É um bom dataset para repetir o lab desta semana.
 
 ### 6. Decision threshold, PR curve e ROC curve
 
@@ -106,7 +106,7 @@ No `classification_report`, repare em três linhas: as métricas **por classe** 
 
 Em classes muito desbalanceadas a ROC engana: como TN é enorme, o false positive rate fica minúsculo mesmo com milhares de false positives, e a curva parece ótima. A PR curve não usa TN e mostra o problema. Use PR quando a classe positiva é rara e é a que importa.
 
-> **No mundo real.** Em 2016, o Google publicou no JAMA (Gulshan et al.) um modelo treinado em 128.175 imagens de retina para detectar retinopatia diabética. O **mesmo modelo** foi reportado com dois thresholds, no conjunto de validação EyePACS-1. No ponto de alta especificidade: sensitivity (recall) de 90,3% e specificity de 98,1%, adequado para confirmar casos com poucos alarmes falsos. No ponto de alta sensibilidade: sensitivity de 97,5% e specificity de 93,4%, adequado para triagem, quando perder um doente é o pior erro. Nada foi retreinado entre um e outro; mudou só a nota de corte.
+> **No mundo real.** Em 2016, o Google publicou no JAMA ([Gulshan et al.](https://doi.org/10.1001/jama.2016.17216)) um modelo treinado em 128.175 imagens de retina para detectar retinopatia diabética. O **mesmo modelo** foi reportado com dois thresholds, no conjunto de validação EyePACS-1. No ponto de alta especificidade: sensitivity (recall) de 90,3% e specificity de 98,1%, adequado para confirmar casos com poucos alarmes falsos. No ponto de alta sensibilidade: sensitivity de 97,5% e specificity de 93,4%, adequado para triagem, quando perder um doente é o pior erro. Nada foi retreinado entre um e outro; mudou só a nota de corte.
 
 ### 7. Cost-sensitive learning
 
@@ -120,7 +120,7 @@ Três alavancas para lidar com desbalanceamento, da mais barata para a mais inva
 
 **Calibration:** um modelo é calibrado quando, entre os casos em que ele diz 0,8, cerca de 80% são positivos. Thresholds baseados em custo só fazem sentido com probabilidades calibradas (`CalibratedClassifierCV`, reliability diagram).
 
-> **No mundo real.** A **KDD Cup 1998** usou dados reais de uma organização de veteranos dos EUA: cerca de 95 mil pessoas que poderiam receber uma carta pedindo doação. Enviar cada carta custava **US$ 0,68**; só cerca de 5% respondiam, com doações de valores variados. Um classificador que maximiza accuracy conclui "ninguém doa" e não envia nada. A formulação correta, usada nos trabalhos de Zadrozny e Elkan sobre esse dataset, é enviar a carta quando `probabilidade de doar × valor esperado da doação > 0,68`. A decisão depende de probabilidades calibradas e de custos, não de acertar a classe.
+> **No mundo real.** A **KDD Cup 1998** usou dados reais de uma organização de veteranos dos EUA: cerca de 95 mil pessoas que poderiam receber uma carta pedindo doação. Enviar cada carta custava **US$ 0,68**; só cerca de 5% respondiam, com doações de valores variados. Um classificador que maximiza accuracy conclui "ninguém doa" e não envia nada. A formulação correta, usada nos trabalhos de [Zadrozny e Elkan](https://doi.org/10.1145/502512.502540) sobre esse dataset, é enviar a carta quando `probabilidade de doar × valor esperado da doação > 0,68`. A decisão depende de probabilidades calibradas e de custos, não de acertar a classe.
 
 ## Erros comuns
 

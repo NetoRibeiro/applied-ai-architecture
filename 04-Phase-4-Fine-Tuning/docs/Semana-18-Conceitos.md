@@ -20,7 +20,7 @@ Ajustar todos os pesos de um modelo de 7B exige memória para pesos, gradients e
 
 **PEFT (Parameter-Efficient Fine-Tuning)** é a família de técnicas que congela o base model e treina um número pequeno de parâmetros novos. LoRA é a mais usada.
 
-> **No mundo real.** O paper do **LoRA** (Hu et al., Microsoft, 2021) dá a dimensão do problema com o GPT-3 de 175 bilhões de parâmetros: cada versão ajustada por full fine-tuning gerava um checkpoint de cerca de **350 GB**. Com LoRA, o que se guarda por tarefa cai para cerca de **35 MB**, dez mil vezes menos. Para quem oferece modelos personalizados a muitos clientes, é a diferença entre um serviço inviável e um viável.
+> **No mundo real.** O paper do **LoRA** ([Hu et al., Microsoft, 2021](https://arxiv.org/abs/2106.09685)) dá a dimensão do problema com o GPT-3 de 175 bilhões de parâmetros: cada versão ajustada por full fine-tuning gerava um checkpoint de cerca de **350 GB**. Com LoRA, o que se guarda por tarefa cai para cerca de **35 MB**, dez mil vezes menos. Para quem oferece modelos personalizados a muitos clientes, é a diferença entre um serviço inviável e um viável.
 
 ### 2. Rank de uma matriz
 
@@ -30,7 +30,7 @@ O **rank** é o número de direções independentes que uma matriz contém. Uma 
 
 A **SVD (Singular Value Decomposition)**, `W = U Σ Vᵀ`, ordena as direções por importância: os singular values em `Σ` dizem quanta "energia" há em cada uma. Manter só os `r` maiores dá a melhor aproximação de rank `r` possível (teorema de Eckart–Young). Muitas matrizes do mundo real têm poucos singular values grandes: são **aproximadamente low-rank**.
 
-> **No mundo real.** O trabalho clássico **Eigenfaces** (Turk e Pentland, MIT, 1991) mostrou isso com fotos de rostos: cada imagem tinha dezenas de milhares de pixels, mas podia ser descrita com boa fidelidade pela combinação de poucas dezenas de rostos-base. A variação real entre rostos ocupava um espaço de dimensão muito menor do que o número de pixels. É a mesma ideia de baixa dimensão efetiva que o LoRA explora nos ajustes de um modelo.
+> **No mundo real.** O trabalho clássico **Eigenfaces** ([Turk e Pentland, MIT, 1991](https://doi.org/10.1162/jocn.1991.3.1.71)) mostrou isso com fotos de rostos: cada imagem tinha dezenas de milhares de pixels, mas podia ser descrita com boa fidelidade pela combinação de poucas dezenas de rostos-base. A variação real entre rostos ocupava um espaço de dimensão muito menor do que o número de pixels. É a mesma ideia de baixa dimensão efetiva que o LoRA explora nos ajustes de um modelo.
 
 ### 3. A hipótese do LoRA
 
@@ -47,7 +47,7 @@ Os pesos de um modelo pré-treinado **não** são low-rank. A hipótese é sobre
 
 No forward: `h = W x + (α / r) · B (A x)`. Só `A` e `B` recebem gradiente.
 
-> **No mundo real.** A base empírica é o paper *Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning* (Aghajanyan et al., Facebook, 2020). Os autores mostraram que um modelo RoBERTa atingia 90% do desempenho do fine-tuning completo na tarefa MRPC treinando apenas **200 parâmetros**, projetados aleatoriamente sobre os milhões do modelo. Se tão poucos graus de liberdade bastam, o ajuste não precisa mexer em tudo.
+> **No mundo real.** A base empírica é o paper [*Intrinsic Dimensionality Explains the Effectiveness of Language Model Fine-Tuning*](https://arxiv.org/abs/2012.13255) (Aghajanyan et al., Facebook, 2020). Os autores mostraram que um modelo RoBERTa atingia 90% do desempenho do fine-tuning completo na tarefa MRPC treinando apenas **200 parâmetros**, projetados aleatoriamente sobre os milhões do modelo. Se tão poucos graus de liberdade bastam, o ajuste não precisa mexer em tudo.
 
 ### 4. A economia
 
@@ -82,7 +82,7 @@ Sobre `r`: há retorno decrescente. Dobrar `r` dobra os parâmetros e raramente 
 
 Sobre `target_modules`: o paper original mostrou que adaptar mais matrizes com `r` menor costuma ser melhor que adaptar poucas com `r` grande. Os nomes dependem da arquitetura: inspecione `model.named_modules()`.
 
-> **No mundo real.** O paper do LoRA testou esses ajustes no GPT-3. Dois resultados orientam a prática até hoje: ranks muito baixos, de 1 a 8, já davam resultados competitivos nas tarefas avaliadas; e, com o mesmo número de parâmetros, era melhor aplicar um rank pequeno a **duas** matrizes da attention (query e value) do que um rank grande a uma só. Espalhar o ajuste vale mais que concentrá-lo.
+> **No mundo real.** O [paper do LoRA](https://arxiv.org/abs/2106.09685) testou esses ajustes no GPT-3. Dois resultados orientam a prática até hoje: ranks muito baixos, de 1 a 8, já davam resultados competitivos nas tarefas avaliadas; e, com o mesmo número de parâmetros, era melhor aplicar um rank pequeno a **duas** matrizes da attention (query e value) do que um rank grande a uma só. Espalhar o ajuste vale mais que concentrá-lo.
 
 ### 6. Merging
 
@@ -92,7 +92,7 @@ Depois do treino, calcula-se `W' = W + (α / r) B A` uma única vez e descarta-s
 
 Alternativa: manter o adapter separado e carregá-lo em runtime, o que permite trocar de especialização sem recarregar o base model. Servidores como o vLLM suportam vários LoRA adapters sobre o mesmo modelo.
 
-> **No mundo real.** Essa propriedade é um dos argumentos centrais do paper do LoRA contra a técnica anterior, os **adapter layers**: como estes acrescentavam camadas ao modelo, a latência de inference aumentava, e o paper mediu acréscimos de até 20% ou 30% em cenários de batch pequeno. O LoRA, uma vez somado aos pesos, tem latência adicional igual a zero, o que foi decisivo para a sua adoção em produção.
+> **No mundo real.** Essa propriedade é um dos argumentos centrais do [paper do LoRA](https://arxiv.org/abs/2106.09685) contra a técnica anterior, os **adapter layers**: como estes acrescentavam camadas ao modelo, a latência de inference aumentava, e o paper mediu acréscimos de até 20% ou 30% em cenários de batch pequeno. O LoRA, uma vez somado aos pesos, tem latência adicional igual a zero, o que foi decisivo para a sua adoção em produção.
 
 ### 7. Limitações
 
@@ -103,7 +103,7 @@ Alternativa: manter o adapter separado e carregá-lo em runtime, o que permite t
 - Não reduz o custo do forward pass no treino, só o do backward e do optimizer.
 - A interação entre vários adapters combinados não é garantida.
 
-> **No mundo real.** O paper *LoRA Learns Less and Forgets Less* (Biderman et al., 2024) comparou os dois métodos em programação e matemática, com conjuntos de dados grandes. Com os ranks usuais, o LoRA ficou consistentemente abaixo do full fine-tuning no domínio novo. Por outro lado, manteve melhor o desempenho do modelo em tarefas fora desse domínio. O título resume o trade-off: aprende menos e esquece menos.
+> **No mundo real.** O paper [*LoRA Learns Less and Forgets Less*](https://arxiv.org/abs/2405.09673) (Biderman et al., 2024) comparou os dois métodos em programação e matemática, com conjuntos de dados grandes. Com os ranks usuais, o LoRA ficou consistentemente abaixo do full fine-tuning no domínio novo. Por outro lado, manteve melhor o desempenho do modelo em tarefas fora desse domínio. O título resume o trade-off: aprende menos e esquece menos.
 
 ### 8. Variantes que você vai encontrar
 
@@ -116,7 +116,7 @@ Alternativa: manter o adapter separado e carregá-lo em runtime, o que permite t
 - **LoRA+:** learning rates diferentes para `A` e `B`.
 - Outras técnicas PEFT, hoje menos usadas: **adapters** (layers pequenas inseridas em série, com latência extra), **prefix tuning** e **prompt tuning** (vetores treináveis no input), **IA³** (vetores de escala).
 
-> **No mundo real.** O **DoRA** (Liu et al., NVIDIA, 2024) reportou ganhos consistentes sobre o LoRA com o mesmo número de parâmetros, em tarefas de linguagem e de visão, e foi aceito com destaque no ICML 2024. A biblioteca `peft`, da Hugging Face, incorporou-o como uma opção de uma linha (`use_dora=True`), assim como o rsLoRA. Na prática, experimentar uma variante custa trocar um parâmetro de configuração.
+> **No mundo real.** O **DoRA** ([Liu et al., NVIDIA, 2024](https://arxiv.org/abs/2402.09353)) reportou ganhos consistentes sobre o LoRA com o mesmo número de parâmetros, em tarefas de linguagem e de visão, e foi aceito com destaque no ICML 2024. A biblioteca `peft`, da Hugging Face, incorporou-o como uma opção de uma linha (`use_dora=True`), assim como o rsLoRA. Na prática, experimentar uma variante custa trocar um parâmetro de configuração.
 
 ### 9. O que o notebook demonstra
 

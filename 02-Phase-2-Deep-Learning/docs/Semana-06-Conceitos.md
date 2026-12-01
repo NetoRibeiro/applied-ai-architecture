@@ -36,7 +36,7 @@ Consequências práticas:
 
 Nesta semana usamos character-level para manter tudo visível.
 
-> **No mundo real.** O **GPT-2** usa um vocabulário de 50.257 tokens, criado com **Byte-Pair Encoding** a partir do seu corpus de treino. A regra prática divulgada pela OpenAI para o inglês é que 1 token equivale a cerca de 4 caracteres, ou 100 tokens a cerca de 75 palavras. Em português a conta piora, porque o vocabulário foi montado com predominância de inglês: a mesma frase traduzida costuma consumir mais tokens. Dá para verificar com a biblioteca `tiktoken`.
+> **No mundo real.** O **GPT-2** usa um vocabulário de 50.257 tokens, criado com **Byte-Pair Encoding** a partir do seu corpus de treino. A [regra prática divulgada pela OpenAI](https://help.openai.com/en/articles/4936856-understanding-and-counting-tokens) para o inglês é que 1 token equivale a cerca de 4 caracteres, ou 100 tokens a cerca de 75 palavras. Em português a conta piora, porque o vocabulário foi montado com predominância de inglês: a mesma frase traduzida costuma consumir mais tokens. Dá para verificar com a biblioteca `tiktoken`.
 
 ### 2. Embedding: uma lookup table treinável
 
@@ -48,7 +48,7 @@ As linhas começam aleatórias. O treino as move de modo que tokens usados em co
 
 Atenção à distinção que será importante na Fase 3: a embedding table de um LLM produz **static token embeddings** (um vetor por token, independente do contexto). Os vetores usados em RAG são **contextual sentence embeddings**, a saída de um encoder inteiro depois de várias layers de attention.
 
-> **No mundo real.** No **GPT-2 small**, a tabela de embeddings tem 50.257 linhas (uma por token) e 768 colunas: cerca de **38,6 milhões** de números, quase um terço dos 124 milhões de parâmetros do modelo. Cada vez que você digita um prompt, o primeiro passo é uma simples consulta a essa tabela, token por token. A mesma tabela é reutilizada no fim do modelo para converter o resultado de volta em tokens.
+> **No mundo real.** No [**GPT-2 small**](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf), a tabela de embeddings tem 50.257 linhas (uma por token) e 768 colunas: cerca de **38,6 milhões** de números, quase um terço dos 124 milhões de parâmetros do modelo. Cada vez que você digita um prompt, o primeiro passo é uma simples consulta a essa tabela, token por token. A mesma tabela é reutilizada no fim do modelo para converter o resultado de volta em tokens.
 
 ### 3. Language model
 
@@ -60,7 +60,7 @@ Dado um contexto, produzir uma distribuição de probabilidade sobre o next toke
 
 Um modelo que faz isso é **autoregressive**. O **bigram model** aproxima usando só o token anterior: `P(xₜ | xₜ₋₁)`. Um GPT usa todos os anteriores, via attention. A arquitetura muda; o objetivo é o mesmo.
 
-> **No mundo real.** O **Smart Compose** do Gmail, lançado em 2018, é um language model que sugere o fim da frase enquanto você digita. O Google informou que o recurso poupa os usuários de digitar mais de um bilhão de caracteres por semana. O desafio de engenharia descrito pela equipe não foi só a qualidade: a sugestão precisa aparecer em menos de 100 milissegundos, ou chega depois de a pessoa já ter digitado a palavra.
+> **No mundo real.** O [**Smart Compose**](https://arxiv.org/abs/1906.00080) do Gmail, lançado em 2018, é um language model que sugere o fim da frase enquanto você digita. O Google informou que o recurso poupa os usuários de digitar mais de um bilhão de caracteres por semana. O desafio de engenharia descrito pela equipe não foi só a qualidade: a sugestão precisa aparecer em menos de 100 milissegundos, ou chega depois de a pessoa já ter digitado a palavra.
 
 ### 4. Loss e perplexity
 
@@ -72,7 +72,7 @@ Um modelo que faz isso é **autoregressive**. O **bigram model** aproxima usando
 
 Perplexity só é comparável entre modelos com o **mesmo tokenizer** e o mesmo dataset de avaliação. Um modelo com tokens maiores terá perplexity por token mais alta sem ser pior.
 
-> **No mundo real.** O paper do **GPT-2** (2019) usou perplexity para mostrar que o modelo generalizava: sem nenhum treino específico, ele bateu o melhor resultado então publicado em vários benchmarks clássicos de modelagem de linguagem. No Penn Treebank, por exemplo, a perplexity caiu da faixa de 47 para a de 35. Foi um dos primeiros sinais de que um único modelo grande, treinado em texto genérico, podia superar modelos feitos sob medida.
+> **No mundo real.** O [paper do **GPT-2**](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf) (2019) usou perplexity para mostrar que o modelo generalizava: sem nenhum treino específico, ele bateu o melhor resultado então publicado em vários benchmarks clássicos de modelagem de linguagem. No Penn Treebank, por exemplo, a perplexity caiu da faixa de 47 para a de 35. Foi um dos primeiros sinais de que um único modelo grande, treinado em texto genérico, podia superar modelos feitos sob medida.
 
 ### 5. O formato do dado de treino
 
@@ -82,7 +82,7 @@ De um texto longo, sorteiam-se janelas de `T` tokens (`block_size` ou context le
 
 Shapes: `x` e `y` são `(B, T)`; os logits são `(B, T, V)`. Para a `F.cross_entropy`, achata-se para `(B·T, V)` e `(B·T,)`.
 
-> **No mundo real.** O **GPT-2** foi treinado no WebText, cerca de 8 milhões de páginas (40 GB de texto) coletadas a partir de links bem avaliados no Reddit, em janelas de até 1.024 tokens. Nenhum humano anotou esse material: a tarefa "preveja o próximo token" extrai o exercício do próprio texto. Essa forma de aprender, chamada **self-supervised learning**, é o que tornou viável treinar com a internet inteira.
+> **No mundo real.** O **GPT-2** foi treinado no [WebText](https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf), cerca de 8 milhões de páginas (40 GB de texto) coletadas a partir de links bem avaliados no Reddit, em janelas de até 1.024 tokens. Nenhum humano anotou esse material: a tarefa "preveja o próximo token" extrai o exercício do próprio texto. Essa forma de aprender, chamada **self-supervised learning**, é o que tornou viável treinar com a internet inteira.
 
 ### 6. Generation: decoding autoregressivo
 
@@ -106,7 +106,7 @@ A matriz `V × V` treinada converge para as frequências condicionais do corpus:
 
 O limite do bigram é o contexto de um token: ele não tem como manter concordância, fechar aspas ou lembrar o assunto. Estender o contexto por contagem (n-grams) explode combinatorialmente. A solução é a attention, na próxima semana.
 
-> **No mundo real.** A série *makemore*, de Andrej Karpathy, treina exatamente esse modelo em um arquivo com cerca de 32 mil nomes próprios em inglês e gera nomes novos que soam plausíveis. O exercício mostra que a tabela aprendida por gradient descent é praticamente idêntica à obtida simplesmente **contando** os pares de letras no arquivo. A partir daí, a série vai acrescentando contexto passo a passo até chegar ao Transformer, o mesmo caminho desta fase.
+> **No mundo real.** A série [*makemore*](https://github.com/karpathy/makemore), de Andrej Karpathy, treina exatamente esse modelo em um arquivo com cerca de 32 mil nomes próprios em inglês e gera nomes novos que soam plausíveis. O exercício mostra que a tabela aprendida por gradient descent é praticamente idêntica à obtida simplesmente **contando** os pares de letras no arquivo. A partir daí, a série vai acrescentando contexto passo a passo até chegar ao Transformer, o mesmo caminho desta fase.
 
 ## Erros comuns
 

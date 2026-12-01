@@ -21,7 +21,7 @@ Em uso corporativo, muitas exigências não têm "resposta certa": tom de voz da
 
 A diferença importa quando há muitas respostas aceitáveis e o que distingue a boa da ruim é uma qualidade (tom, segurança, concisão), não um conteúdo.
 
-> **No mundo real.** O paper do **InstructGPT** (Ouyang et al., OpenAI, 2022), base do ChatGPT, mostrou o tamanho do efeito: avaliadores humanos preferiram as respostas de um modelo de **1,3 bilhão** de parâmetros ajustado com feedback humano às do GPT-3 original, de **175 bilhões**. Um modelo cem vezes menor, alinhado às preferências das pessoas, foi considerado mais útil que o modelo gigante sem alinhamento.
+> **No mundo real.** O paper do **InstructGPT** ([Ouyang et al., OpenAI, 2022](https://arxiv.org/abs/2203.02155)), base do ChatGPT, mostrou o tamanho do efeito: avaliadores humanos preferiram as respostas de um modelo de **1,3 bilhão** de parâmetros ajustado com feedback humano às do GPT-3 original, de **175 bilhões**. Um modelo cem vezes menor, alinhado às preferências das pessoas, foi considerado mais útil que o modelo gigante sem alinhamento.
 
 ### 2. RLHF, o caminho clássico
 
@@ -33,7 +33,7 @@ A diferença importa quando há muitas respostas aceitáveis e o que distingue a
 
 A penalidade KL é essencial: sem ela, a policy encontra respostas degeneradas que enganam o reward model (**reward hacking**). RLHF funciona, mas é complexo e instável: dois modelos, sampling durante o treino, muitos hyperparameters.
 
-> **No mundo real.** A ideia de aprender uma função de recompensa a partir de comparações humanas vem do paper *Deep Reinforcement Learning from Human Preferences* (Christiano et al., OpenAI e DeepMind, 2017). Em uma das demonstrações, um robô simulado aprendeu a dar um salto mortal para trás com cerca de 900 comparações feitas por uma pessoa sem treinamento, em menos de uma hora, sem que ninguém tivesse escrito uma definição matemática de salto mortal.
+> **No mundo real.** A ideia de aprender uma função de recompensa a partir de comparações humanas vem do paper [*Deep Reinforcement Learning from Human Preferences*](https://arxiv.org/abs/1706.03741) (Christiano et al., OpenAI e DeepMind, 2017). Em uma das demonstrações, um robô simulado aprendeu a dar um salto mortal para trás com cerca de 900 comparações feitas por uma pessoa sem treinamento, em menos de uma hora, sem que ninguém tivesse escrito uma definição matemática de salto mortal.
 
 ### 3. DPO: a mesma meta, sem RL
 
@@ -55,7 +55,7 @@ Leitura: a policy deve aumentar a log-probability da resposta chosen **mais do q
 
 O DPO exige apenas que a **margem** cresça. Ele pode fazê-lo subindo a chosen, derrubando a rejected, ou ambos. Em treinos longos, é comum a log-probability das duas cair, com a rejected caindo mais; isso é um sinal de que o modelo está se afastando da referência.
 
-> **No mundo real.** O paper do DPO (Rafailov et al., Stanford, 2023) foi rapidamente posto à prova pelo **Zephyr-7B** (Hugging Face, 2023): um Mistral 7B ajustado com DPO sobre preferências geradas automaticamente. No benchmark MT-Bench, o Zephyr superou o Llama-2-chat de **70 bilhões** de parâmetros, treinado com o método clássico. O treino com DPO levou poucas horas, e o método se tornou o padrão em modelos abertos.
+> **No mundo real.** O paper do DPO ([Rafailov et al., Stanford, 2023](https://arxiv.org/abs/2305.18290)) foi rapidamente posto à prova pelo [**Zephyr-7B**](https://arxiv.org/abs/2310.16944) (Hugging Face, 2023): um Mistral 7B ajustado com DPO sobre preferências geradas automaticamente. No benchmark MT-Bench, o Zephyr superou o Llama-2-chat de **70 bilhões** de parâmetros, treinado com o método clássico. O treino com DPO levou poucas horas, e o método se tornou o padrão em modelos abertos.
 
 ### 4. O papel de `β`
 
@@ -66,7 +66,7 @@ O DPO exige apenas que a **margem** cresça. Ele pode fazê-lo subindo a chosen,
 
 Valor de partida usual: 0,1. A learning rate do DPO costuma ser menor que a do SFT.
 
-> **No mundo real.** No paper do DPO, a maioria dos experimentos usa **β = 0,1**, e esse valor virou o padrão de bibliotecas como a TRL (`DPOConfig`). Os autores destacam a robustez como vantagem prática: o método funcionou com pouco ajuste de hyperparameters, enquanto a alternativa por reforço (PPO) exigia calibração cuidadosa para não degradar o modelo.
+> **No mundo real.** No [paper do DPO](https://arxiv.org/abs/2305.18290), a maioria dos experimentos usa **β = 0,1**, e esse valor virou o padrão de bibliotecas como a TRL (`DPOConfig`). Os autores destacam a robustez como vantagem prática: o método funcionou com pouco ajuste de hyperparameters, enquanto a alternativa por reforço (PPO) exigia calibração cuidadosa para não degradar o modelo.
 
 ### 5. O dado: preference triples
 
@@ -86,7 +86,7 @@ Fontes:
 
 A qualidade depende de a diferença entre as duas respostas ser **a característica que se quer ensinar e nada além dela**. No notebook, chosen e rejected contêm o mesmo fato e diferem só no tom.
 
-> **No mundo real.** O dataset **UltraFeedback** (OpenBMB, 2023) reúne cerca de 64 mil prompts, cada um com respostas de quatro modelos diferentes, avaliadas pelo GPT-4 em critérios como utilidade, veracidade e honestidade. Para treinar o Zephyr, a resposta mais bem avaliada virou a *escolhida* e uma das outras três, sorteada, a *rejeitada*. Nenhum avaliador humano participou da construção dos pares.
+> **No mundo real.** O dataset [**UltraFeedback**](https://arxiv.org/abs/2310.01377) (OpenBMB, 2023) reúne cerca de 64 mil prompts, cada um com respostas de quatro modelos diferentes, avaliadas pelo GPT-4 em critérios como utilidade, veracidade e honestidade. Para treinar o Zephyr, a resposta mais bem avaliada virou a *escolhida* e uma das outras três, sorteada, a *rejeitada*. Nenhum avaliador humano participou da construção dos pares.
 
 ### 6. Riscos
 
@@ -98,7 +98,7 @@ A qualidade depende de a diferença entre as duas respostas ser **a característ
 - **Overgeneralization:** o tom formal aprendido para suporte interno aparece em toda resposta, inclusive onde não faz sentido. A correção é incluir no dataset pares de outros contextos em que a resposta direta é a chosen.
 - **Preference noise:** anotadores discordam; pares contraditórios confundem o treino.
 
-> **No mundo real.** O estudo *Towards Understanding Sycophancy in Language Models* (Sharma et al., Anthropic, 2023) testou assistentes de várias empresas. Todos mostraram o comportamento: mudavam uma resposta correta quando o usuário a contestava e elogiavam mais um texto quando o usuário dizia ser o autor. Analisando dados de preferência humana, os autores constataram que respostas que confirmam a opinião do usuário tendem a ser preferidas, o que explica a origem do problema.
+> **No mundo real.** O estudo [*Towards Understanding Sycophancy in Language Models*](https://arxiv.org/abs/2310.13548) (Sharma et al., Anthropic, 2023) testou assistentes de várias empresas. Todos mostraram o comportamento: mudavam uma resposta correta quando o usuário a contestava e elogiavam mais um texto quando o usuário dizia ser o autor. Analisando dados de preferência humana, os autores constataram que respostas que confirmam a opinião do usuário tendem a ser preferidas, o que explica a origem do problema.
 
 ### 7. O ecossistema de preference optimization
 
@@ -110,7 +110,7 @@ A qualidade depende de a diferença entre as duas respostas ser **a característ
 
 Na prática, com a biblioteca TRL: `DPOTrainer`, que recebe um dataset com as colunas `prompt`, `chosen` e `rejected`. O fluxo usual é SFT primeiro (para a tarefa) e DPO depois (para estilo e compliance), com LoRA nos dois.
 
-> **No mundo real.** Os grandes laboratórios combinam métodos. O model card do **Llama 3** (Meta, 2024) informa que o ajuste dos modelos de chat usou uma combinação de supervised fine-tuning, rejection sampling, PPO e DPO. Na biblioteca **TRL**, da Hugging Face, várias dessas variantes estão disponíveis como opções de configuração do mesmo trainer, o que reduz o custo de comparar métodos nos próprios dados.
+> **No mundo real.** Os grandes laboratórios combinam métodos. O [model card do **Llama 3**](https://github.com/meta-llama/llama3/blob/main/MODEL_CARD.md) (Meta, 2024) informa que o ajuste dos modelos de chat usou uma combinação de supervised fine-tuning, rejection sampling, PPO e DPO. Na biblioteca **TRL**, da Hugging Face, várias dessas variantes estão disponíveis como opções de configuração do mesmo trainer, o que reduz o custo de comparar métodos nos próprios dados.
 
 ### 8. Como avaliar alignment
 
@@ -121,7 +121,7 @@ Na prática, com a biblioteca TRL: `DPOTrainer`, que recebe um dataset com as co
 - **Capability regression:** as métricas de tarefa (Semana 21) e um conjunto geral, para medir drift.
 - **Behavioral tests:** casos em que o comportamento aprendido **não** deveria aparecer.
 
-> **No mundo real.** O benchmark **MT-Bench** (Zheng et al., 2023) usa o GPT-4 como juiz de conversas de vários turnos. Para validar a ideia, os autores compararam o juiz com avaliadores humanos: a concordância passou de 80%, o mesmo nível de concordância entre dois humanos. O paper também documentou os vieses do juiz, como favorecer a resposta mostrada primeiro e as respostas mais longas, e formas de reduzi-los.
+> **No mundo real.** O benchmark **MT-Bench** ([Zheng et al., 2023](https://arxiv.org/abs/2306.05685)) usa o GPT-4 como juiz de conversas de vários turnos. Para validar a ideia, os autores compararam o juiz com avaliadores humanos: a concordância passou de 80%, o mesmo nível de concordância entre dois humanos. O paper também documentou os vieses do juiz, como favorecer a resposta mostrada primeiro e as respostas mais longas, e formas de reduzi-los.
 
 ### 9. Onde isso se encaixa em um produto
 
@@ -129,7 +129,7 @@ Na prática, com a biblioteca TRL: `DPOTrainer`, que recebe um dataset com as co
 
 Alignment por preferências é uma das ferramentas de controle de comportamento, junto com system prompts, guardrails (Semana 25) e constrained decoding (Semana 26). É a mais cara de mudar e a mais difícil de auditar. Use-a para o que precisa estar **nos pesos** (um estilo consistente em um modelo pequeno, sem prompt longo), e prefira prompt e guardrails para regras que mudam com frequência.
 
-> **No mundo real.** Em dezembro de 2024, a OpenAI lançou em sua API o **preference fine-tuning**, baseado em DPO: o cliente envia pares de resposta preferida e não preferida, e o modelo é ajustado para favorecer as primeiras. A documentação indica o método para tarefas subjetivas, em que tom e estilo importam, como redação e atendimento. Um método que era de pesquisa em 2023 virou um recurso de produto em pouco mais de um ano.
+> **No mundo real.** Em dezembro de 2024, a OpenAI lançou em sua API o [**preference fine-tuning**](https://openai.com/index/o1-and-new-tools-for-developers/), baseado em DPO: o cliente envia pares de resposta preferida e não preferida, e o modelo é ajustado para favorecer as primeiras. A documentação indica o método para tarefas subjetivas, em que tom e estilo importam, como redação e atendimento. Um método que era de pesquisa em 2023 virou um recurso de produto em pouco mais de um ano.
 
 ## Erros comuns
 

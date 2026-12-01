@@ -34,7 +34,7 @@ Por que as comparações ingênuas falham:
 
 O DiD estima o **ATT** (Average Treatment effect on the Treated): o efeito em SP, não o que seria em outras cidades.
 
-> **No mundo real.** Em abril de 1992, Nova Jersey elevou o salário mínimo de 4,25 para 5,05 dólares; a vizinha Pensilvânia, não. Card e Krueger (1994) entrevistaram 410 restaurantes de fast-food nos dois lados da divisa, antes e depois. A teoria previa queda de emprego em Nova Jersey; a comparação das mudanças não a encontrou. O estudo mudou o debate econômico e contribuiu para o Nobel de David Card, em 2021.
+> **No mundo real.** Em abril de 1992, Nova Jersey elevou o salário mínimo de 4,25 para 5,05 dólares; a vizinha Pensilvânia, não. [Card e Krueger (1994)](https://www.nber.org/papers/w4509) entrevistaram 410 restaurantes de fast-food nos dois lados da divisa, antes e depois. A teoria previa queda de emprego em Nova Jersey; a comparação das mudanças não a encontrou. O estudo mudou o debate econômico e contribuiu para o Nobel de David Card, em 2021.
 
 ### 2. A hipótese: parallel trends
 
@@ -49,7 +49,7 @@ Sem a intervenção, tratado e controle teriam evoluído em paralelo. Os **níve
 
 Ressalva importante: tendências paralelas no passado não garantem que continuariam paralelas. E um pre-trend test "não significativo" pode ser só falta de power. A hipótese também depende da escala: paralelas em nível não são paralelas em log.
 
-> **No mundo real.** Os estudos sobre a expansão do Medicaid nos EUA em 2014, adotada por alguns estados e recusada por outros, mostram a prática atual. Miller, Johnson e Wherry (2021), ao estimar o efeito sobre a mortalidade de adultos de baixa renda, apresentam um gráfico com os coeficientes de cada ano: nos anos anteriores à expansão, a diferença entre os grupos de estados fica próxima de zero; depois, a mortalidade cai nos estados que expandiram.
+> **No mundo real.** Os estudos sobre a expansão do Medicaid nos EUA em 2014, adotada por alguns estados e recusada por outros, mostram a prática atual. [Miller, Johnson e Wherry (2021)](https://doi.org/10.1093/qje/qjab004), ao estimar o efeito sobre a mortalidade de adultos de baixa renda, apresentam um gráfico com os coeficientes de cada ano: nos anos anteriores à expansão, a diferença entre os grupos de estados fica próxima de zero; depois, a mortalidade cai nos estados que expandiram.
 
 ### 3. DiD como regressão
 
@@ -66,7 +66,7 @@ Em `statsmodels`: `smf.ols("y ~ treated * post", df)`.
 
 Com vários grupos e períodos, usa-se **Two-Way Fixed Effects (TWFE)**: `Y_it = α_i + λ_t + β·D_it + ε_it`, com um efeito fixo por unidade (`α_i`, absorve tudo o que é constante na unidade) e um por período (`λ_t`, absorve choques comuns).
 
-> **No mundo real.** O estudo de Autor (2003) sobre o crescimento do trabalho temporário nos EUA é a referência de como apresentar isso. Para medir o efeito de decisões judiciais estaduais que dificultaram demissões, ele incluiu na regressão termos para os anos anteriores e posteriores a cada decisão. O gráfico resultante, com efeito nulo antes e crescente depois, tornou-se o modelo do **event study** usado hoje em praticamente todo trabalho com DiD.
+> **No mundo real.** O estudo de [Autor (2003)](https://doi.org/10.1086/344122) sobre o crescimento do trabalho temporário nos EUA é a referência de como apresentar isso. Para medir o efeito de decisões judiciais estaduais que dificultaram demissões, ele incluiu na regressão termos para os anos anteriores e posteriores a cada decisão. O gráfico resultante, com efeito nulo antes e crescente depois, tornou-se o modelo do **event study** usado hoje em praticamente todo trabalho com DiD.
 
 ### 4. Standard errors
 
@@ -76,7 +76,7 @@ Observações da mesma unidade ao longo do tempo são correlacionadas (**serial 
 
 Use **cluster-robust standard errors** agrupados na unidade em que o tratamento varia (a loja, a cidade). Com poucos clusters tratados (uma ou duas cidades), mesmo isso é frágil: a inferência por placebo/permutação e o synthetic control (Semana 30) são mais honestos.
 
-> **No mundo real.** O paper *How Much Should We Trust Differences-in-Differences Estimates?* (Bertrand, Duflo e Mullainathan, 2004) fez um teste simples: atribuiu leis fictícias, sorteadas, a estados americanos e estimou o efeito delas sobre salários reais. Com os erros-padrão usuais, as leis inexistentes apareciam como significativas em até **45%** das vezes, quando o esperado era 5%. Desde então, agrupar os erros por unidade é obrigatório.
+> **No mundo real.** O paper [*How Much Should We Trust Differences-in-Differences Estimates?*](https://doi.org/10.1162/003355304772839588) (Bertrand, Duflo e Mullainathan, 2004) fez um teste simples: atribuiu leis fictícias, sorteadas, a estados americanos e estimou o efeito delas sobre salários reais. Com os erros-padrão usuais, as leis inexistentes apareciam como significativas em até **45%** das vezes, quando o esperado era 5%. Desde então, agrupar os erros por unidade é obrigatório.
 
 ### 5. Ameaças à identificação
 
@@ -93,7 +93,7 @@ Use **cluster-robust standard errors** agrupados na unidade em que o tratamento 
 
 A última é comum em empresas: pilotos são lançados na loja ou no time com pior desempenho, que melhoraria de qualquer forma.
 
-> **No mundo real.** Ashenfelter (1978), ao avaliar programas de treinamento profissional, notou que a renda dos participantes **caía** pouco antes de entrarem no programa: as pessoas se inscreviam depois de perder o emprego. Como a renda tenderia a se recuperar de qualquer modo, comparar o antes e o depois exagerava o efeito do treinamento. O fenômeno ficou conhecido como **Ashenfelter's dip** e é o exemplo padrão de seleção por um momento atípico.
+> **No mundo real.** [Ashenfelter (1978)](https://doi.org/10.2307/1924332), ao avaliar programas de treinamento profissional, notou que a renda dos participantes **caía** pouco antes de entrarem no programa: as pessoas se inscreviam depois de perder o emprego. Como a renda tenderia a se recuperar de qualquer modo, comparar o antes e o depois exagerava o efeito do treinamento. O fenômeno ficou conhecido como **Ashenfelter's dip** e é o exemplo padrão de seleção por um momento atípico.
 
 ### 6. Lidando com spillover
 
@@ -106,7 +106,7 @@ A última é comum em empresas: pilotos são lançados na loja ou no time com pi
 
 Quando o spillover é positivo (o controle se beneficia), o impacto total no negócio é **maior** que o DiD: efeito direto mais o ganho indireto no controle. Vale reportar os dois.
 
-> **No mundo real.** No estudo *Worms* (Miguel e Kremer, 2004), escolas do Quênia receberam tratamento contra verminoses em fases sorteadas. Os autores mostraram que o tratamento reduzia a transmissão também para crianças não tratadas da mesma escola e de escolas próximas. Estudos anteriores, que sorteavam crianças dentro da mesma escola, haviam subestimado o benefício, justamente porque o grupo de controle também melhorava.
+> **No mundo real.** No estudo *Worms* ([Miguel e Kremer, 2004](https://doi.org/10.1111/j.1468-0262.2004.00481.x)), escolas do Quênia receberam tratamento contra verminoses em fases sorteadas. Os autores mostraram que o tratamento reduzia a transmissão também para crianças não tratadas da mesma escola e de escolas próximas. Estudos anteriores, que sorteavam crianças dentro da mesma escola, haviam subestimado o benefício, justamente porque o grupo de controle também melhorava.
 
 ### 7. Staggered adoption
 
@@ -116,7 +116,7 @@ Quando unidades adotam o tratamento em datas diferentes e o efeito varia no temp
 
 Estimadores modernos tratam o caso: **Callaway & Sant'Anna**, **Sun & Abraham**, **de Chaisemartin & D'Haultfœuille**, **Borusyak et al.** A ideia comum é comparar cada coorte de adoção apenas com unidades ainda não tratadas (ou nunca tratadas). Saiba que o problema existe antes de aplicar a receita simples a um rollout gradual.
 
-> **No mundo real.** Goodman-Bacon (2021) demonstrou que a estimativa tradicional é uma média ponderada de todas as comparações possíveis entre grupos, incluindo as problemáticas, e ilustrou com as leis de divórcio unilateral adotadas pelos estados americanos em anos distintos. No mesmo ano, Callaway e Sant'Anna publicaram um estimador que usa apenas controles ainda não tratados. Os dois papers mudaram a prática da área e têm implementações abertas em R e Python.
+> **No mundo real.** [Goodman-Bacon (2021)](https://doi.org/10.1016/j.jeconom.2021.03.014) demonstrou que a estimativa tradicional é uma média ponderada de todas as comparações possíveis entre grupos, incluindo as problemáticas, e ilustrou com as leis de divórcio unilateral adotadas pelos estados americanos em anos distintos. No mesmo ano, [Callaway e Sant'Anna](https://doi.org/10.1016/j.jeconom.2020.12.001) publicaram um estimador que usa apenas controles ainda não tratados. Os dois papers mudaram a prática da área e têm implementações abertas em R e Python.
 
 ### 8. Extensões
 
@@ -126,7 +126,7 @@ Estimadores modernos tratam o caso: **Callaway & Sant'Anna**, **Sun & Abraham**,
 - **DiD com covariáveis** e **doubly robust DiD:** tornam parallel trends condicional a características observadas.
 - **Synthetic DiD:** combina DiD com os pesos do synthetic control.
 
-> **No mundo real.** A triple difference foi popularizada por Gruber (1994), ao estudar leis estaduais americanas que obrigaram os planos de saúde a cobrir despesas de maternidade. Ele comparou estados com e sem a lei, antes e depois, e ainda mulheres casadas em idade fértil com trabalhadores não afetados pela lei. A terceira comparação mostrou que o custo do benefício foi repassado aos salários do grupo beneficiado.
+> **No mundo real.** A triple difference foi popularizada por [Gruber (1994)](https://www.jstor.org/stable/2118071), ao estudar leis estaduais americanas que obrigaram os planos de saúde a cobrir despesas de maternidade. Ele comparou estados com e sem a lei, antes e depois, e ainda mulheres casadas em idade fértil com trabalhadores não afetados pela lei. A terceira comparação mostrou que o custo do benefício foi repassado aos salários do grupo beneficiado.
 
 ### 9. Como comunicar
 
@@ -134,7 +134,7 @@ Estimadores modernos tratam o caso: **Callaway & Sant'Anna**, **Sun & Abraham**,
 
 Um resultado de DiD para a diretoria deve conter: a estimativa com intervalo; o gráfico das séries; o resultado do placebo; a hipótese de parallel trends dita com todas as letras; e as ameaças consideradas. "A feature gerou +8, IC [7,6; 8,3], supondo que SP teria seguido a tendência de BH" é uma frase honesta. "A feature gerou +8" não é.
 
-> **No mundo real.** Quando a Academia Sueca explicou ao público o Nobel de Economia de 2021, usou o estudo do salário mínimo de Card e Krueger com um único gráfico: duas linhas, Nova Jersey e Pensilvânia, antes e depois do aumento. O material mostra que um resultado causal sólido pode ser comunicado a quem não é especialista com uma figura e uma frase sobre o que teria acontecido sem a mudança.
+> **No mundo real.** Quando a Academia Sueca [explicou ao público](https://www.nobelprize.org/prizes/economic-sciences/2021/popular-information/) o Nobel de Economia de 2021, usou o estudo do salário mínimo de Card e Krueger com um único gráfico: duas linhas, Nova Jersey e Pensilvânia, antes e depois do aumento. O material mostra que um resultado causal sólido pode ser comunicado a quem não é especialista com uma figura e uma frase sobre o que teria acontecido sem a mudança.
 
 ## Erros comuns
 

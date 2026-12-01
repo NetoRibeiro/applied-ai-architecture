@@ -28,7 +28,7 @@ A análise de dados está deixando de terminar em um gráfico. Cada vez mais, um
 
 A análise continua sendo a mesma; muda a interface.
 
-> **No mundo real.** O paper **SWE-agent** (Yang et al., Princeton, 2024) cunhou o termo *agent-computer interface*. Os autores mostraram que dar ao LLM um terminal comum funcionava mal; ao criar comandos próprios para o agent, como abrir um arquivo mostrando só uma janela de linhas e editar com verificação de sintaxe, a taxa de resolução de problemas reais do GitHub (benchmark SWE-bench) subiu de forma expressiva, com o mesmo modelo.
+> **No mundo real.** O paper [**SWE-agent**](https://arxiv.org/abs/2405.15793) (Yang et al., Princeton, 2024) cunhou o termo *agent-computer interface*. Os autores mostraram que dar ao LLM um terminal comum funcionava mal; ao criar comandos próprios para o agent, como abrir um arquivo mostrando só uma janela de linhas e editar com verificação de sintaxe, a taxa de resolução de problemas reais do GitHub (benchmark SWE-bench) subiu de forma expressiva, com o mesmo modelo.
 
 ### 2. Schemas como contrato
 
@@ -48,7 +48,7 @@ Boas práticas:
 
 **Schema evolution:** agentes e pipelines dependem do contrato. Adicionar campos opcionais é compatível; renomear ou remover exige nova versão.
 
-> **No mundo real.** Quando a OpenAI lançou o **function calling**, em junho de 2023, escolheu o **JSON Schema** para descrever os parâmetros de cada função, o mesmo padrão já usado pela especificação OpenAPI para descrever APIs web. Os demais fornecedores seguiram o mesmo caminho. Na prática, bibliotecas como o **Pydantic** geram o schema a partir de classes Python e validam a resposta do modelo com o mesmo código.
+> **No mundo real.** Quando a OpenAI lançou o [**function calling**](https://openai.com/index/function-calling-and-other-api-updates/), em junho de 2023, escolheu o **JSON Schema** para descrever os parâmetros de cada função, o mesmo padrão já usado pela especificação OpenAPI para descrever APIs web. Os demais fornecedores seguiram o mesmo caminho. Na prática, bibliotecas como o **Pydantic** geram o schema a partir de classes Python e validam a resposta do modelo com o mesmo código.
 
 ### 3. Anatomia de uma tool
 
@@ -62,7 +62,7 @@ Propriedades desejáveis da função: determinística; **idempotent** (chamar du
 
 Granularidade: poucas tools de alto nível, alinhadas a tarefas ("analisar um A/B test"), funcionam melhor do que muitas tools de baixo nível que o agent precisa encadear ("somar", "dividir", "calcular z").
 
-> **No mundo real.** No texto *Building Effective Agents* (2024), a Anthropic conta que, ao construir o seu agent para o SWE-bench, gastou mais tempo otimizando as tools do que o prompt geral. Um exemplo: o modelo errava ao usar caminhos de arquivo relativos depois de mudar de diretório; a correção foi exigir caminhos absolutos na definição da tool, e o erro desapareceu. O conserto estava na interface, não no modelo.
+> **No mundo real.** No texto [*Building Effective Agents*](https://www.anthropic.com/research/building-effective-agents) (2024), a Anthropic conta que, ao construir o seu agent para o SWE-bench, gastou mais tempo otimizando as tools do que o prompt geral. Um exemplo: o modelo errava ao usar caminhos de arquivo relativos depois de mudar de diretório; a correção foi exigir caminhos absolutos na definição da tool, e o erro desapareceu. O conserto estava na interface, não no modelo.
 
 ### 4. Structured errors
 
@@ -76,7 +76,7 @@ Granularidade: poucas tools de alto nível, alinhadas a tarefas ("analisar um A/
 
 Isso permite ao agent se corrigir no passo seguinte. Um stack trace Python, não. Distinga erros **recuperáveis** (argumento inválido: tente de novo) de **não recuperáveis** (sem permissão: pare e informe).
 
-> **No mundo real.** A API da **Stripe** é a referência citada com mais frequência: cada erro traz `type`, `code`, `param` (o campo que causou o problema), uma mensagem legível e um link para a documentação. A mesma ideia foi padronizada pela IETF na **RFC 9457** (*Problem Details for HTTP APIs*). APIs com erros nesse formato, feitas para desenvolvedores humanos, revelaram-se também as mais fáceis de usar por agents.
+> **No mundo real.** A API da [**Stripe**](https://docs.stripe.com/api/errors) é a referência citada com mais frequência: cada erro traz `type`, `code`, `param` (o campo que causou o problema), uma mensagem legível e um link para a documentação. A mesma ideia foi padronizada pela IETF na **RFC 9457** ([*Problem Details for HTTP APIs*](https://www.rfc-editor.org/rfc/rfc9457)). APIs com erros nesse formato, feitas para desenvolvedores humanos, revelaram-se também as mais fáceis de usar por agents.
 
 ### 5. Tool calling
 
@@ -91,7 +91,7 @@ O fluxo padronizado pelas APIs de LLM:
 
 O modelo nunca executa nada: ele pede. Quem executa, e portanto quem é responsável por validar e autorizar, é a aplicação.
 
-> **No mundo real.** O **Berkeley Function-Calling Leaderboard** (BFCL), do projeto Gorilla, avalia os modelos nessa habilidade com milhares de funções reais, em várias linguagens e cenários, incluindo casos em que nenhuma função deve ser chamada. Os resultados mostram diferenças grandes entre modelos e um erro recorrente: chamar uma função quando deveria responder diretamente ou pedir a informação que falta.
+> **No mundo real.** O [**Berkeley Function-Calling Leaderboard**](https://gorilla.cs.berkeley.edu/leaderboard.html) (BFCL), do projeto Gorilla, avalia os modelos nessa habilidade com milhares de funções reais, em várias linguagens e cenários, incluindo casos em que nenhuma função deve ser chamada. Os resultados mostram diferenças grandes entre modelos e um erro recorrente: chamar uma função quando deveria responder diretamente ou pedir a informação que falta.
 
 ### 6. O agent loop
 
@@ -103,7 +103,7 @@ Controles obrigatórios: `max_steps`; timeout e orçamento de tokens; validaçã
 
 **Workflows vs. agents.** Um **workflow** tem o caminho definido no código (prompt chaining, routing, parallelization), com o LLM em passos específicos. Um **agent** decide o caminho. Workflows são mais previsíveis, baratos e testáveis; use agents quando o caminho realmente não pode ser previsto. A maioria dos problemas corporativos é resolvida por workflows.
 
-> **No mundo real.** O benchmark **SWE-bench** (Jimenez et al., 2023) pede que o sistema resolva problemas reais de repositórios Python no GitHub. Na publicação original, o melhor modelo, usado com busca simples e sem loop de ações, resolveu apenas **1,96%** dos casos. Pouco mais de um ano depois, agents que executam, testam e corrigem em ciclo passavam da metade na versão verificada do benchmark. O salto veio do loop e das tools, tanto quanto dos modelos.
+> **No mundo real.** O benchmark **SWE-bench** ([Jimenez et al., 2023](https://arxiv.org/abs/2310.06770)) pede que o sistema resolva problemas reais de repositórios Python no GitHub. Na publicação original, o melhor modelo, usado com busca simples e sem loop de ações, resolveu apenas **1,96%** dos casos. Pouco mais de um ano depois, agents que executam, testam e corrigem em ciclo passavam da metade na versão verificada do benchmark. O salto veio do loop e das tools, tanto quanto dos modelos.
 
 ### 7. Structured output de LLMs
 
@@ -117,7 +117,7 @@ Três níveis de garantia:
 
 Constrained decoding garante a **sintaxe**, não a **semântica**: o JSON é válido, o valor pode estar errado. Fine-tuning (Fase 4) eleva o parse rate e a correção ao mesmo tempo.
 
-> **No mundo real.** A biblioteca aberta **Outlines** (Willard e Louf, 2023) mostrou como fazer isso com eficiência: converte o schema em uma máquina de estados e, a cada passo, anula a probabilidade dos tokens inválidos. O **llama.cpp** oferece o mesmo recurso por meio de gramáticas, e as APIs comerciais o incorporaram em 2024 com o nome de *structured outputs*. A validação com Pydantic continua necessária para as regras que o schema não expressa.
+> **No mundo real.** A biblioteca aberta **Outlines** ([Willard e Louf, 2023](https://arxiv.org/abs/2307.09702)) mostrou como fazer isso com eficiência: converte o schema em uma máquina de estados e, a cada passo, anula a probabilidade dos tokens inválidos. O **llama.cpp** oferece o mesmo recurso por meio de gramáticas, e as APIs comerciais o incorporaram em 2024 com o nome de *structured outputs*. A validação com Pydantic continua necessária para as regras que o schema não expressa.
 
 ### 8. MCP (Model Context Protocol)
 
@@ -125,7 +125,7 @@ Constrained decoding garante a **sintaxe**, não a **semântica**: o JSON é vá
 
 Um protocolo aberto que padroniza como aplicações de LLM descobrem e chamam tools, leem resources e usam prompts de servidores externos. Um time de dados pode expor suas ferramentas analíticas como um **MCP server**, e qualquer cliente compatível (assistentes, IDEs, agents) passa a usá-las sem integração específica. Para um produto analítico agent-first, é o canal de distribuição natural. Trate um MCP server como qualquer API: autenticação, autorização por usuário, rate limiting, auditoria.
 
-> **No mundo real.** O protocolo foi publicado pela Anthropic em novembro de 2024 como padrão aberto. Em 2025, OpenAI e Google anunciaram suporte em seus produtos, e IDEs como VS Code e Cursor passaram a aceitar MCP servers. Surgiram milhares de servidores públicos, para GitHub, bancos de dados, Slack e sistemas de arquivos. O mesmo servidor que você escreve no notebook desta semana pode ser usado por vários clientes diferentes.
+> **No mundo real.** O protocolo foi [publicado pela Anthropic em novembro de 2024](https://www.anthropic.com/news/model-context-protocol) como padrão aberto. Em 2025, OpenAI e Google anunciaram suporte em seus produtos, e IDEs como VS Code e Cursor passaram a aceitar MCP servers. Surgiram milhares de servidores públicos, para GitHub, bancos de dados, Slack e sistemas de arquivos. O mesmo servidor que você escreve no notebook desta semana pode ser usado por vários clientes diferentes.
 
 ### 9. Avaliando ferramentas e agents
 
@@ -138,7 +138,7 @@ Um protocolo aberto que padroniza como aplicações de LLM descobrem e chamam to
 
 Um golden set de tarefas, com o resultado esperado, cumpre aqui o papel que o golden set de perguntas cumpre no RAG.
 
-> **No mundo real.** O benchmark **τ-bench** (Sierra, 2024) simula atendimento ao cliente em varejo e companhias aéreas, com regras de negócio a respeitar, e introduziu a métrica **pass^k**: a taxa de tarefas resolvidas em **todas** as `k` tentativas. Os melhores modelos da época resolviam menos da metade das tarefas em uma tentativa, e a taxa caía para menos de 25% quando se exigiam oito acertos seguidos no domínio de varejo.
+> **No mundo real.** O benchmark [**τ-bench**](https://arxiv.org/abs/2406.12045) (Sierra, 2024) simula atendimento ao cliente em varejo e companhias aéreas, com regras de negócio a respeitar, e introduziu a métrica **pass^k**: a taxa de tarefas resolvidas em **todas** as `k` tentativas. Os melhores modelos da época resolviam menos da metade das tarefas em uma tentativa, e a taxa caía para menos de 25% quando se exigiam oito acertos seguidos no domínio de varejo.
 
 ### 10. AI-powered workflows para Data Science
 
@@ -154,7 +154,7 @@ Tarefas que agents já assumem bem, com revisão humana:
 
 O padrão é sempre o mesmo: **tools determinísticas fazem a conta; o LLM orquestra e redige.** Nunca peça ao LLM para calcular um p-value de cabeça.
 
-> **No mundo real.** O benchmark **MLE-bench** (OpenAI, 2024) reúne 75 competições reais do Kaggle e pede a um agent que faça tudo sozinho: entender o problema, preparar os dados, treinar e enviar as previsões. A melhor configuração testada alcançou resultado equivalente a medalha em cerca de **17%** das competições. É um desempenho notável e, ao mesmo tempo, a medida de quanto julgamento humano ainda é necessário no restante.
+> **No mundo real.** O benchmark [**MLE-bench**](https://arxiv.org/abs/2410.07095) (OpenAI, 2024) reúne 75 competições reais do Kaggle e pede a um agent que faça tudo sozinho: entender o problema, preparar os dados, treinar e enviar as previsões. A melhor configuração testada alcançou resultado equivalente a medalha em cerca de **17%** das competições. É um desempenho notável e, ao mesmo tempo, a medida de quanto julgamento humano ainda é necessário no restante.
 
 ## Erros comuns
 

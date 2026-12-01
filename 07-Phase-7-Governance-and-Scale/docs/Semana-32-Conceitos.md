@@ -27,7 +27,7 @@ Uma medida quantitativa do objetivo do experimento que seja:
 
 Conceitos vizinhos: a **North Star metric** orienta a estratégia da empresa; o OEC é a sua tradução operacional para decisões de experimento.
 
-> **No mundo real.** Kohavi e colegas relatam um caso do **Bing**: um defeito no algoritmo de ranking piorou os resultados da busca. Os usuários, sem achar o que queriam, fizeram mais consultas e clicaram em mais anúncios: as consultas por usuário subiram 10% e a receita por usuário, 30%. Se o critério fosse consultas ou receita de curto prazo, o defeito teria sido aprovado. O OEC do Bing passou a se basear em sessões por usuário.
+> **No mundo real.** [Kohavi e colegas relatam](https://doi.org/10.1145/2339530.2339653) um caso do **Bing**: um defeito no algoritmo de ranking piorou os resultados da busca. Os usuários, sem achar o que queriam, fizeram mais consultas e clicaram em mais anúncios: as consultas por usuário subiram 10% e a receita por usuário, 30%. Se o critério fosse consultas ou receita de curto prazo, o defeito teria sido aprovado. O OEC do Bing passou a se basear em sessões por usuário.
 
 ### 2. A taxonomia de métricas
 
@@ -42,7 +42,7 @@ Conceitos vizinhos: a **North Star metric** orienta a estratégia da empresa; o 
 
 O OEC é construído a partir de driver metrics, validado contra goal metrics e protegido por guardrails.
 
-> **No mundo real.** O framework **HEART**, publicado por pesquisadores do Google (Rodden, Hutchinson e Fu, 2010), organiza as métricas de experiência do usuário em cinco categorias: *Happiness*, *Engagement*, *Adoption*, *Retention* e *Task success*, cada uma desdobrada em objetivos, sinais e métricas. Criado para as equipes de produto do próprio Google, tornou-se uma referência para sair do hábito de medir apenas page views.
+> **No mundo real.** O framework **HEART**, publicado por pesquisadores do Google ([Rodden, Hutchinson e Fu, 2010](https://doi.org/10.1145/1753326.1753687)), organiza as métricas de experiência do usuário em cinco categorias: *Happiness*, *Engagement*, *Adoption*, *Retention* e *Task success*, cada uma desdobrada em objetivos, sinais e métricas. Criado para as equipes de produto do próprio Google, tornou-se uma referência para sair do hábito de medir apenas page views.
 
 ### 3. O misleading proxy
 
@@ -77,7 +77,7 @@ Em GenAI o risco é maior, porque o modelo é um otimizador eficiente: o que est
 
 A hipótese por trás do surrogate index (surrogacy): o tratamento afeta o outcome de longo prazo **apenas através** das métricas de curto prazo incluídas. Se uma mudança afeta a retention por um canal que nenhum proxy capta, o índice erra. É por isso que a validação out-of-sample e os guardrails são obrigatórios.
 
-> **No mundo real.** Na **Amazon**, o OEC inicial do sistema de e-mails promocionais era a receita gerada pelos cliques. Por esse critério, mandar mais e-mails sempre parecia bom. A equipe então incluiu no cálculo o valor perdido com cada cliente que cancelava a inscrição e deixava de receber qualquer oferta futura. Com o novo critério, mais da metade das campanhas, antes consideradas positivas, passou a ter valor negativo, segundo o relato de Kohavi.
+> **No mundo real.** Na **Amazon**, o OEC inicial do sistema de e-mails promocionais era a receita gerada pelos cliques. Por esse critério, mandar mais e-mails sempre parecia bom. A equipe então incluiu no cálculo o valor perdido com cada cliente que cancelava a inscrição e deixava de receber qualquer oferta futura. Com o novo critério, mais da metade das campanhas, antes consideradas positivas, passou a ter valor negativo, segundo o [relato de Kohavi](https://experimentguide.com/).
 
 ### 5. Guardrail metrics
 
@@ -91,7 +91,7 @@ Métricas que não se quer melhorar, só **não piorar**. Um experimento que gan
 
 Como o objetivo é mostrar que **não piorou**, o teste adequado é de **non-inferiority**, com uma margem tolerável definida antes: ausência de diferença significativa em um teste underpowered não prova segurança.
 
-> **No mundo real.** A latência é o guardrail mais conhecido. Experimentos do **Bing**, nos quais o tempo de resposta foi aumentado de propósito, mostraram que cada 100 milissegundos a mais custavam cerca de 0,6% de receita. Com esse número, qualquer nova funcionalidade passou a ser avaliada também pelo atraso que causava: o ganho precisava superar o custo. Um engenheiro que tornasse o servidor 10 ms mais rápido pagava o próprio salário anual.
+> **No mundo real.** A latência é o guardrail mais conhecido. [Experimentos do **Bing**](https://doi.org/10.1145/2487575.2488217), nos quais o tempo de resposta foi aumentado de propósito, mostraram que cada 100 milissegundos a mais custavam cerca de 0,6% de receita. Com esse número, qualquer nova funcionalidade passou a ser avaliada também pelo atraso que causava: o ganho precisava superar o custo. Um engenheiro que tornasse o servidor 10 ms mais rápido pagava o próprio salário anual.
 
 ### 6. A decisão como classificação
 
@@ -99,7 +99,7 @@ Como o objetivo é mostrar que **não piorou**, o teste adequado é de **non-inf
 
 Lançar ou não lançar é uma classificação (Semana 1). Uma métrica de decisão ruim produz false positives (lança o que prejudica) e false negatives (descarta o que ajudaria). Compare métricas pela precision e pelo recall das **decisões** que elas geram, e pelo valor de longo prazo acumulado. É o que o notebook faz, e é o argumento mais convincente para uma diretoria: não "a métrica é teoricamente melhor", e sim "com ela teríamos deixado de lançar 78 mudanças prejudiciais".
 
-> **No mundo real.** Kohavi, Deng e Vermeer (2022) fizeram a conta com taxas de sucesso reais. Quando apenas 8% das ideias testadas são de fato boas, como reportado para a busca do Airbnb, cerca de **26%** dos resultados estatisticamente significativos são falsos positivos, e não os 5% que muitos supõem. A recomendação dos autores é repetir os experimentos de resultado surpreendente ou exigir um critério mais rigoroso.
+> **No mundo real.** [Kohavi, Deng e Vermeer (2022)](https://doi.org/10.1145/3534678.3539160) fizeram a conta com taxas de sucesso reais. Quando apenas 8% das ideias testadas são de fato boas, como reportado para a busca do Airbnb, cerca de **26%** dos resultados estatisticamente significativos são falsos positivos, e não os 5% que muitos supõem. A recomendação dos autores é repetir os experimentos de resultado surpreendente ou exigir um critério mais rigoroso.
 
 ### 7. O efeito de segunda ordem
 
@@ -115,7 +115,7 @@ A métrica não só decide quais experimentos são lançados; ela decide **quais
 
 Um OEC perfeito que nunca atinge significância é inútil. Técnicas: variance reduction (CUPED, Semana 27), winsorization ou capping de outliers, métricas de taxa em vez de totais, e a escolha de componentes com melhor signal-to-noise. Há um tradeoff entre fidelidade ao longo prazo (métricas lentas e ruidosas) e sensibilidade (métricas rápidas e, às vezes, enganosas); o OEC é o ponto de equilíbrio escolhido conscientemente.
 
-> **No mundo real.** Deng e Shi, da Microsoft, descreveram esse processo no paper *Data-Driven Metric Development for Online Controlled Experiments* (2016). Eles usaram o acervo de experimentos anteriores do Bing como gabarito e avaliaram cada métrica candidata por duas propriedades: a direção (ela se move para o lado certo quando a mudança é reconhecidamente boa?) e a sensibilidade (com que frequência ela detecta o efeito?).
+> **No mundo real.** Deng e Shi, da Microsoft, descreveram esse processo no paper [*Data-Driven Metric Development for Online Controlled Experiments*](https://doi.org/10.1145/2939672.2939700) (2016). Eles usaram o acervo de experimentos anteriores do Bing como gabarito e avaliaram cada métrica candidata por duas propriedades: a direção (ela se move para o lado certo quando a mudança é reconhecidamente boa?) e a sensibilidade (com que frequência ela detecta o efeito?).
 
 ### 9. Convencendo a organização
 
@@ -127,7 +127,7 @@ Um OEC perfeito que nunca atinge significância é inútil. Técnicas: variance 
 - Alinhe **incentivos**: se o bônus do time é por cliques, nenhum documento muda o comportamento.
 - Formalize a fórmula e sua validação em um RFC (Semana 31), com revisão periódica.
 
-> **No mundo real.** Na campanha presidencial de Barack Obama em 2008, Dan Siroker testou combinações de imagem e de botão na página de cadastro. A equipe preferia um vídeo; a combinação vencedora foi uma foto de família com o botão *Learn More*, com taxa de cadastro cerca de 40% maior. A campanha estimou em 60 milhões de dólares as doações adicionais. O caso é usado até hoje para mostrar que a intuição de especialistas erra.
+> **No mundo real.** Na campanha presidencial de Barack Obama em 2008, [Dan Siroker](https://www.optimizely.com/field-notes/articles/how-obama-raised-60-million-by-running-a-simple-experiment) testou combinações de imagem e de botão na página de cadastro. A equipe preferia um vídeo; a combinação vencedora foi uma foto de família com o botão *Learn More*, com taxa de cadastro cerca de 40% maior. A campanha estimou em 60 milhões de dólares as doações adicionais. O caso é usado até hoje para mostrar que a intuição de especialistas erra.
 
 ## Erros comuns
 

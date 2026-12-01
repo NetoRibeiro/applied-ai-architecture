@@ -27,7 +27,7 @@ Na prática, a maior parte do esforço de um projeto de fine-tuning é dado. Um 
 
 Fine-tuning ensina **comportamento**, não fatos atualizáveis. A ordem recomendada de investimento: prompt → few-shot → RAG → fine-tuning. Cada degrau só se justifica quando o anterior foi medido e não bastou.
 
-> **No mundo real.** O estudo *Fine-Tuning or Retrieval?* (Ovadia et al., Microsoft, 2023) comparou as duas formas de dar conhecimento novo a LLMs, em temas como anatomia, astronomia e eventos recentes. O RAG superou de forma consistente o fine-tuning feito com os mesmos textos, tanto para conhecimento que o modelo já tinha visto quanto para conhecimento inédito. A conclusão dos autores: para fatos, buscar funciona melhor que treinar.
+> **No mundo real.** O estudo [*Fine-Tuning or Retrieval?*](https://arxiv.org/abs/2312.05934) (Ovadia et al., Microsoft, 2023) comparou as duas formas de dar conhecimento novo a LLMs, em temas como anatomia, astronomia e eventos recentes. O RAG superou de forma consistente o fine-tuning feito com os mesmos textos, tanto para conhecimento que o modelo já tinha visto quanto para conhecimento inédito. A conclusão dos autores: para fatos, buscar funciona melhor que treinar.
 
 ### 2. Formatos de dataset
 
@@ -49,7 +49,7 @@ Regra de ouro: o formato de treino deve ser idêntico ao de inference, incluindo
 
 Por que JSONL e não um JSON único: é streamable, appendable, e uma linha corrompida não invalida o arquivo.
 
-> **No mundo real.** O dataset **Alpaca** (Stanford, 2023) fixou o formato `instruction` / `input` / `output` com 52 mil exemplos e virou modelo para centenas de datasets posteriores. Já as APIs de fine-tuning da OpenAI e a maioria das ferramentas atuais usam arquivos **JSONL** em que cada linha contém uma lista `messages`, no mesmo formato de uma chamada de chat. Converter entre os dois é uma das primeiras tarefas de qualquer projeto.
+> **No mundo real.** O dataset [**Alpaca**](https://crfm.stanford.edu/2023/03/13/alpaca.html) (Stanford, 2023) fixou o formato `instruction` / `input` / `output` com 52 mil exemplos e virou modelo para centenas de datasets posteriores. Já as APIs de fine-tuning da OpenAI e a maioria das ferramentas atuais usam arquivos **JSONL** em que cada linha contém uma lista `messages`, no mesmo formato de uma chamada de chat. Converter entre os dois é uma das primeiras tarefas de qualquer projeto.
 
 ### 3. As etapas do pipeline
 
@@ -64,7 +64,7 @@ Por que JSONL e não um JSON único: é streamable, appendable, e uma linha corr
 7. **Statistics:** class balance e distribuição de token length.
 8. **Dataset card:** origem, tratamento, limitações, versão.
 
-> **No mundo real.** Pouco depois do lançamento do Alpaca, a comunidade notou problemas no dataset original: respostas vazias, instruções impossíveis de cumprir (como comentar uma imagem inexistente), cálculos errados e respostas inventadas. Voluntários publicaram o **alpaca-cleaned**, uma versão corrigida, e modelos treinados nela passaram a se comportar melhor. O episódio mostrou que mesmo um dataset famoso precisa passar por limpeza.
+> **No mundo real.** Pouco depois do lançamento do Alpaca, a comunidade notou problemas no dataset original: respostas vazias, instruções impossíveis de cumprir (como comentar uma imagem inexistente), cálculos errados e respostas inventadas. Voluntários publicaram o [**alpaca-cleaned**](https://github.com/gururise/AlpacaDataCleaned), uma versão corrigida, e modelos treinados nela passaram a se comportar melhor. O episódio mostrou que mesmo um dataset famoso precisa passar por limpeza.
 
 ### 4. Train/test leakage
 
@@ -79,7 +79,7 @@ Se o mesmo chamado, ou uma variação mínima, aparece nos dois conjuntos, o tes
 
 O notebook mostra o problema: mesmo sem duplicatas exatas, a maioria dos exemplos de teste tem um "quase gêmeo" no treino, gerado do mesmo template.
 
-> **No mundo real.** O estudo *Question and Answer Test-Train Overlap in Open-Domain Question Answering Datasets* (Lewis et al., 2020) examinou três benchmarks populares e encontrou que de 60% a 70% das respostas do teste também apareciam no treino, e cerca de 30% das perguntas do teste tinham uma paráfrase quase idêntica no treino. Nos casos sem sobreposição, o desempenho dos modelos despencava: boa parte da nota vinha de memorização.
+> **No mundo real.** O estudo [*Question and Answer Test-Train Overlap in Open-Domain Question Answering Datasets*](https://arxiv.org/abs/2008.02637) (Lewis et al., 2020) examinou três benchmarks populares e encontrou que de 60% a 70% das respostas do teste também apareciam no treino, e cerca de 30% das perguntas do teste tinham uma paráfrase quase idêntica no treino. Nos casos sem sobreposição, o desempenho dos modelos despencava: boa parte da nota vinha de memorização.
 
 ### 5. Quality over quantity
 
@@ -95,7 +95,7 @@ Algumas centenas a poucos milhares de exemplos limpos e consistentes costumam su
 
 Ordens de grandeza: classificação e extração simples, 200 a 1.000 exemplos; mudança de estilo ou formato, 500 a 2.000; tarefas complexas de domínio, alguns milhares. Mais importante que o número é cobrir os casos difíceis e de borda.
 
-> **No mundo real.** O paper **LIMA** (*Less Is More for Alignment*, Zhou et al., Meta, 2023) fez o fine-tuning de um modelo LLaMA de 65 bilhões de parâmetros com apenas **1.000** pares de pergunta e resposta, escolhidos e escritos com cuidado. Em avaliação humana, as respostas do modelo foram consideradas equivalentes ou preferíveis às do GPT-4 em 43% dos casos. Dobrar a quantidade de dados sem aumentar a diversidade e a qualidade não melhorou o resultado.
+> **No mundo real.** O paper **LIMA** ([*Less Is More for Alignment*](https://arxiv.org/abs/2305.11206), Zhou et al., Meta, 2023) fez o fine-tuning de um modelo LLaMA de 65 bilhões de parâmetros com apenas **1.000** pares de pergunta e resposta, escolhidos e escritos com cuidado. Em avaliação humana, as respostas do modelo foram consideradas equivalentes ou preferíveis às do GPT-4 em 43% dos casos. Dobrar a quantidade de dados sem aumentar a diversidade e a qualidade não melhorou o resultado.
 
 ### 6. Token length
 
@@ -105,7 +105,7 @@ O `max_length` define memória (cresce com `T²` na attention) e tempo de treino
 
 No notebook estimamos por `caracteres / 3,5` para não depender de download; em um projeto real, tokenize de verdade.
 
-> **No mundo real.** O script do **Alpaca-LoRA**, um dos repositórios de fine-tuning mais copiados de 2023, vinha com `cutoff_len=256` como padrão, adequado aos exemplos curtos do Alpaca. Muita gente reutilizou o script com dados próprios mais longos, sem alterar o valor, e treinou modelos com as respostas cortadas ao meio. O sintoma típico era um modelo que parava de responder no meio da frase.
+> **No mundo real.** O script do [**Alpaca-LoRA**](https://github.com/tloen/alpaca-lora), um dos repositórios de fine-tuning mais copiados de 2023, vinha com `cutoff_len=256` como padrão, adequado aos exemplos curtos do Alpaca. Muita gente reutilizou o script com dados próprios mais longos, sem alterar o valor, e treinou modelos com as respostas cortadas ao meio. O sintoma típico era um modelo que parava de responder no meio da frase.
 
 ### 7. Structured targets
 
@@ -118,7 +118,7 @@ Quando o output é JSON:
 - Valide 100% dos targets antes de treinar.
 - O mesmo schema será usado na avaliação (Semana 21) e pelo consumidor do output (Semana 26).
 
-> **No mundo real.** Ao lançar o recurso **Structured Outputs** (agosto de 2024), a OpenAI publicou uma avaliação com schemas JSON complexos: o `gpt-4-0613` produzia saídas em conformidade em menos de 40% dos casos; um modelo mais novo, treinado para seguir schemas, chegava a 93%; e só a combinação com **constrained decoding** atingia 100%. O treino melhora muito a aderência ao formato, mas a garantia vem da restrição na geração.
+> **No mundo real.** Ao lançar o recurso [**Structured Outputs**](https://openai.com/index/introducing-structured-outputs-in-the-api/) (agosto de 2024), a OpenAI publicou uma avaliação com schemas JSON complexos: o `gpt-4-0613` produzia saídas em conformidade em menos de 40% dos casos; um modelo mais novo, treinado para seguir schemas, chegava a 93%; e só a combinação com **constrained decoding** atingia 100%. O treino melhora muito a aderência ao formato, mas a garantia vem da restrição na geração.
 
 ### 8. Synthetic data e distillation
 
@@ -131,7 +131,7 @@ LLMs maiores podem gerar ou ampliar datasets: um **teacher model** rotula dados 
 - Não avalie em dados gerados pelo mesmo processo do treino: o test set deve ser real.
 - Verifique os termos de uso do teacher model quanto a treinar outros modelos com seus outputs.
 
-> **No mundo real.** O método **Self-Instruct** (Wang et al., 2022) partiu de 175 tarefas escritas por pessoas e usou um LLM para gerar dezenas de milhares de novas instruções e respostas, filtrando as repetidas. O Alpaca aplicou a mesma ideia com um modelo da OpenAI e produziu seus 52 mil exemplos por menos de 500 dólares. Os próprios autores do Self-Instruct estimaram, por amostragem, que cerca de metade dos exemplos gerados tinha algum defeito.
+> **No mundo real.** O método **Self-Instruct** ([Wang et al., 2022](https://arxiv.org/abs/2212.10560)) partiu de 175 tarefas escritas por pessoas e usou um LLM para gerar dezenas de milhares de novas instruções e respostas, filtrando as repetidas. O Alpaca aplicou a mesma ideia com um modelo da OpenAI e produziu seus 52 mil exemplos por menos de 500 dólares. Os próprios autores do Self-Instruct estimaram, por amostragem, que cerca de metade dos exemplos gerados tinha algum defeito.
 
 ### 9. Versioning
 
@@ -139,7 +139,7 @@ LLMs maiores podem gerar ou ampliar datasets: um **teacher model** rotula dados 
 
 Dataset é código: versione (DVC, Hugging Face Datasets com revisions, Delta Lake, ou ao menos um hash do arquivo). Registre a versão do dataset em cada training run (Semana 24). Sem isso, não é possível explicar por que o modelo de março se comporta diferente do de fevereiro.
 
-> **No mundo real.** No **Hugging Face Hub**, cada dataset é um repositório Git: toda alteração gera um commit com identificador único, e `load_dataset(..., revision="<hash>")` carrega exatamente aquela versão. O caso do Alpaca ilustra a utilidade: existem a versão original e várias versões limpas, com resultados diferentes, e um model card que diz apenas *treinado no Alpaca* não permite saber qual foi usada.
+> **No mundo real.** No **Hugging Face Hub**, [cada dataset é um repositório Git](https://huggingface.co/docs/datasets/loading): toda alteração gera um commit com identificador único, e `load_dataset(..., revision="<hash>")` carrega exatamente aquela versão. O caso do Alpaca ilustra a utilidade: existem a versão original e várias versões limpas, com resultados diferentes, e um model card que diz apenas *treinado no Alpaca* não permite saber qual foi usada.
 
 ## Erros comuns
 

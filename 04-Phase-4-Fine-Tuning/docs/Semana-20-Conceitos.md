@@ -29,7 +29,7 @@ Quantization uniforme (affine): `q = round(x / scale) + zero_point` e, na volta,
 
 Granularidade: as constantes podem ser por tensor, por canal ou por bloco de pesos. Blocos menores erram menos e gastam mais com constantes.
 
-> **No mundo real.** Em março de 2023, poucos dias após o vazamento dos pesos do LLaMA, Georgi Gerganov publicou o **llama.cpp**, que rodava o modelo de 7 bilhões de parâmetros quantizado em 4 bits em um MacBook comum, ocupando cerca de 4 GB. Até então, rodar um LLM exigia uma GPU de servidor. Foi a quantization que abriu caminho para os modelos locais, e o projeto se tornou a base de ferramentas como o Ollama.
+> **No mundo real.** Em março de 2023, poucos dias após o vazamento dos pesos do LLaMA, Georgi Gerganov publicou o [**llama.cpp**](https://github.com/ggml-org/llama.cpp), que rodava o modelo de 7 bilhões de parâmetros quantizado em 4 bits em um MacBook comum, ocupando cerca de 4 GB. Até então, rodar um LLM exigia uma GPU de servidor. Foi a quantization que abriu caminho para os modelos locais, e o projeto se tornou a base de ferramentas como o Ollama.
 
 ### 2. Uniform vs. NF4
 
@@ -40,7 +40,7 @@ Granularidade: as constantes podem ser por tensor, por canal ou por bloco de pes
 
 O notebook implementa as duas e mostra o erro e o histograma de uso dos níveis.
 
-> **No mundo real.** O **NF4** (*4-bit NormalFloat*) foi proposto no paper do QLoRA a partir da observação de que os pesos de redes pré-treinadas seguem aproximadamente uma distribuição normal. Nos experimentos dos autores, o NF4 obteve resultados melhores que os formatos de 4 bits com degraus uniformes em todas as comparações. É a opção `bnb_4bit_quant_type="nf4"` da biblioteca `bitsandbytes`.
+> **No mundo real.** O [**NF4**](https://arxiv.org/abs/2305.14314) (*4-bit NormalFloat*) foi proposto no paper do QLoRA a partir da observação de que os pesos de redes pré-treinadas seguem aproximadamente uma distribuição normal. Nos experimentos dos autores, o NF4 obteve resultados melhores que os formatos de 4 bits com degraus uniformes em todas as comparações. É a opção `bnb_4bit_quant_type="nf4"` da biblioteca `bitsandbytes`.
 
 ### 3. PTQ e QAT
 
@@ -51,7 +51,7 @@ O notebook implementa as duas e mostra o erro e o histograma de uso dos níveis.
 
 O que importa no fim não é o erro em cada peso, e sim o erro na **saída** da layer (`W x`). Métodos como GPTQ e AWQ minimizam esse erro usando dados de calibração, e por isso preservam mais qualidade que o arredondamento simples.
 
-> **No mundo real.** O paper de Jacob et al. (Google, 2018) introduziu o QAT usado no **TensorFlow Lite**, que permitiu rodar modelos de visão como o MobileNet em celulares usando apenas aritmética de inteiros de 8 bits, com perda pequena de accuracy. Em LLMs, o custo de retreinar fez o PTQ predominar: métodos como **GPTQ** e **AWQ** quantizam um modelo de bilhões de parâmetros em poucas horas, usando uma pequena amostra de textos para calibração.
+> **No mundo real.** O paper de [Jacob et al.](https://arxiv.org/abs/1712.05877) (Google, 2018) introduziu o QAT usado no **TensorFlow Lite**, que permitiu rodar modelos de visão como o MobileNet em celulares usando apenas aritmética de inteiros de 8 bits, com perda pequena de accuracy. Em LLMs, o custo de retreinar fez o PTQ predominar: métodos como **GPTQ** e **AWQ** quantizam um modelo de bilhões de parâmetros em poucas horas, usando uma pequena amostra de textos para calibração.
 
 ### 4. Os três ingredientes do QLoRA
 
@@ -65,7 +65,7 @@ O paper também introduz paged optimizers para absorver picos de memória. O res
 
 O gradiente passa **através** dos pesos quantizados (eles participam do forward), mas só `A` e `B` são atualizados. Em certo sentido, o adapter aprende também a compensar o quantization error do base model.
 
-> **No mundo real.** O paper (Dettmers et al., 2023) mostrou o fine-tuning de um modelo de **65 bilhões** de parâmetros em uma única GPU de 48 GB; o full fine-tuning em 16 bits exigiria mais de 780 GB. O modelo resultante, o **Guanaco**, treinado em 24 horas, alcançou 99,3% do desempenho do ChatGPT no benchmark Vicuna. O fine-tuning de modelos grandes deixou de ser exclusivo de quem tinha um cluster.
+> **No mundo real.** O paper ([Dettmers et al., 2023](https://arxiv.org/abs/2305.14314)) mostrou o fine-tuning de um modelo de **65 bilhões** de parâmetros em uma única GPU de 48 GB; o full fine-tuning em 16 bits exigiria mais de 780 GB. O modelo resultante, o **Guanaco**, treinado em 24 horas, alcançou 99,3% do desempenho do ChatGPT no benchmark Vicuna. O fine-tuning de modelos grandes deixou de ser exclusivo de quem tinha um cluster.
 
 ### 5. Configuração típica
 
@@ -82,7 +82,7 @@ model = get_peft_model(model, LoraConfig(...))
 
 `prepare_model_for_kbit_training` congela o base model, converte algumas layers (como as de normalization) para fp32 por estabilidade e habilita gradient checkpointing. `bitsandbytes` exige GPU CUDA.
 
-> **No mundo real.** Os números do paper ajudam a entender cada linha. A **double quantization** economiza em média cerca de 0,37 bit por parâmetro, o que parece pouco e representa aproximadamente 3 GB em um modelo de 65 bilhões de parâmetros. É a diferença entre caber e não caber em uma GPU de 48 GB. Essa configuração (`BitsAndBytesConfig`) é reproduzida quase sem alteração nos notebooks de fine-tuning do Colab.
+> **No mundo real.** Os [números do paper](https://arxiv.org/abs/2305.14314) ajudam a entender cada linha. A **double quantization** economiza em média cerca de 0,37 bit por parâmetro, o que parece pouco e representa aproximadamente 3 GB em um modelo de 65 bilhões de parâmetros. É a diferença entre caber e não caber em uma GPU de 48 GB. Essa configuração (`BitsAndBytesConfig`) é reproduzida quase sem alteração nos notebooks de fine-tuning do Colab.
 
 ### 6. Custos e cuidados
 
@@ -118,7 +118,7 @@ Regras práticas, a serem confirmadas na sua tarefa:
 
 Quantization reduz memória sempre; latência só melhora se o hardware e o runtime tiverem kernels otimizados para o formato.
 
-> **No mundo real.** O **Ollama**, a ferramenta mais popular para rodar LLMs localmente, distribui por padrão versões em 4 bits no formato GGUF: ao baixar um modelo de 7 ou 8 bilhões de parâmetros, o arquivo tem cerca de 4 a 5 GB em vez dos 15 GB originais. Os sufixos no nome dos arquivos, como `Q4_K_M` ou `Q8_0`, indicam o nível de compressão escolhido.
+> **No mundo real.** O [**Ollama**](https://github.com/ollama/ollama), a ferramenta mais popular para rodar LLMs localmente, distribui por padrão versões em 4 bits no formato GGUF: ao baixar um modelo de 7 ou 8 bilhões de parâmetros, o arquivo tem cerca de 4 a 5 GB em vez dos 15 GB originais. Os sufixos no nome dos arquivos, como `Q4_K_M` ou `Q8_0`, indicam o nível de compressão escolhido.
 
 ### 8. Como avaliar o impacto
 
@@ -126,7 +126,7 @@ Quantization reduz memória sempre; latência só melhora se o hardware e o runt
 
 Perplexity em um texto de referência é a triagem; a decisão sai das métricas de tarefa (Semana 21) medidas no modelo quantizado que **será servido**, não no modelo de treino.
 
-> **No mundo real.** O estudo *The Case for 4-bit Precision* (Dettmers e Zettlemoyer, 2022) rodou mais de 35 mil experimentos com várias famílias de modelos e concluiu que, para um orçamento fixo de memória, **4 bits** é quase sempre o ponto ótimo: vale mais usar um modelo maior em 4 bits do que um menor em 8 ou 16. É a regra que orienta a escolha de modelos para hardware limitado.
+> **No mundo real.** O estudo [*The Case for 4-bit Precision*](https://arxiv.org/abs/2212.09720) (Dettmers e Zettlemoyer, 2022) rodou mais de 35 mil experimentos com várias famílias de modelos e concluiu que, para um orçamento fixo de memória, **4 bits** é quase sempre o ponto ótimo: vale mais usar um modelo maior em 4 bits do que um menor em 8 ou 16. É a regra que orienta a escolha de modelos para hardware limitado.
 
 ## Erros comuns
 

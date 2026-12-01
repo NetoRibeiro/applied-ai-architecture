@@ -27,7 +27,7 @@ Em uma empresa, a busca nunca é só por similaridade: é "os documentos mais pa
 
 Vocabulário (Qdrant): uma **collection** contém **points**; cada point tem `id`, `vector` e `payload` (um JSON com metadata). Outros sistemas usam index/namespace, record/document e metadata.
 
-> **No mundo real.** A própria documentação do **FAISS** o define como uma biblioteca, não um banco: ele não persiste dados sozinho, não filtra por metadados e não atende várias aplicações ao mesmo tempo. Produtos como **Qdrant**, **Weaviate**, **Milvus** e **Pinecone** surgiram para preencher essa lacuna, e bancos existentes ganharam busca vetorial (PostgreSQL com pgvector, Elasticsearch, MongoDB). Em 2023, o plugin de retrieval do ChatGPT já listava mais de uma dezena de vector databases compatíveis.
+> **No mundo real.** A própria [documentação do **FAISS**](https://github.com/facebookresearch/faiss/wiki) o define como uma biblioteca, não um banco: ele não persiste dados sozinho, não filtra por metadados e não atende várias aplicações ao mesmo tempo. Produtos como **Qdrant**, **Weaviate**, **Milvus** e **Pinecone** surgiram para preencher essa lacuna, e bancos existentes ganharam busca vetorial (PostgreSQL com pgvector, Elasticsearch, MongoDB). Em 2023, o plugin de retrieval do ChatGPT já listava mais de uma dezena de vector databases compatíveis.
 
 ### 2. Post-filtering, pre-filtering e filtered search
 
@@ -41,7 +41,7 @@ O problema de fundo: o graph HNSW foi construído sobre todos os pontos. Quando 
 
 **Regra de segurança:** permissões e tenant isolation têm de ser aplicados **antes ou durante** a busca. Post-filtering para access control é um vazamento esperando para acontecer, porque qualquer bug na etapa posterior expõe dados de outro tenant ao LLM.
 
-> **No mundo real.** No **pgvector**, até a versão 0.7, uma consulta com filtro seletivo sobre um index HNSW podia devolver bem menos linhas que o `LIMIT` pedido: o index trazia os vizinhos mais próximos e o filtro descartava quase todos. A versão 0.8.0 (2024) introduziu os **iterative index scans**, que continuam percorrendo o index até completar a quantidade solicitada. É um exemplo concreto de um problema de post-filtering resolvido no próprio banco.
+> **No mundo real.** No **pgvector**, até a versão 0.7, uma consulta com filtro seletivo sobre um index HNSW podia devolver bem menos linhas que o `LIMIT` pedido: o index trazia os vizinhos mais próximos e o filtro descartava quase todos. A [versão 0.8.0](https://github.com/pgvector/pgvector/blob/master/CHANGELOG.md) (2024) introduziu os **iterative index scans**, que continuam percorrendo o index até completar a quantidade solicitada. É um exemplo concreto de um problema de post-filtering resolvido no próprio banco.
 
 ### 3. Payload indexes
 
@@ -49,7 +49,7 @@ O problema de fundo: o graph HNSW foi construído sobre todos os pontos. Quando 
 
 Campos usados em filtros precisam de index próprio (`create_payload_index` no Qdrant; um B-tree ou GIN index no Postgres). Sem isso, cada filtro vira um scan. É o mesmo raciocínio de um `WHERE` em SQL.
 
-> **No mundo real.** No **Qdrant**, os campos de payload não são indexados automaticamente: é preciso criar o index para cada campo usado em filtros (`create_payload_index`). A documentação recomenda fazê-lo antes da carga dos dados, porque o banco usa esses índices para construir um grafo HNSW que continua navegável sob filtro. Esquecer esse passo é uma causa frequente de buscas filtradas lentas em coleções grandes.
+> **No mundo real.** No **Qdrant**, os campos de payload não são indexados automaticamente: é preciso criar o index para cada campo usado em filtros (`create_payload_index`). A [documentação](https://qdrant.tech/documentation/manage-data/indexing/) recomenda fazê-lo antes da carga dos dados, porque o banco usa esses índices para construir um grafo HNSW que continua navegável sob filtro. Esquecer esse passo é uma causa frequente de buscas filtradas lentas em coleções grandes.
 
 ### 4. pgvector
 
@@ -86,7 +86,7 @@ Outros pontos:
 - **Row-Level Security (RLS)** do Postgres aplica multi-tenancy no próprio banco: a policy filtra as linhas antes de qualquer query. É uma das maiores vantagens de manter os vetores no Postgres.
 - JOINs e transações ACID com o resto dos dados da aplicação.
 
-> **No mundo real.** O pgvector ganhou index HNSW na versão 0.5.0 (agosto de 2023) e é oferecido pelos principais serviços gerenciados de PostgreSQL, como Amazon RDS, Google Cloud SQL, Azure e Supabase. Um limite real que orienta a escolha do embedding model: o tipo `vector` só pode ser indexado até **2.000 dimensões**, de modo que um embedding de 3.072 dimensões precisa ser reduzido ou guardado com o tipo `halfvec`.
+> **No mundo real.** O [pgvector](https://github.com/pgvector/pgvector) ganhou index HNSW na versão 0.5.0 (agosto de 2023) e é oferecido pelos principais serviços gerenciados de PostgreSQL, como Amazon RDS, Google Cloud SQL, Azure e Supabase. Um limite real que orienta a escolha do embedding model: o tipo `vector` só pode ser indexado até **2.000 dimensões**, de modo que um embedding de 3.072 dimensões precisa ser reduzido ou guardado com o tipo `halfvec`.
 
 ### 5. Como escolher
 
@@ -103,7 +103,7 @@ Outros pontos:
 
 Regra prática: comece no Postgres que você já tem; migre quando uma **medição** (não uma suposição) mostrar que ele não atende. Esta decisão será o tema do seu primeiro ADR, na Semana 31.
 
-> **No mundo real.** A **Instacart** relatou em seu blog de engenharia a migração da busca semântica, antes apoiada em um serviço separado baseado em FAISS, para o **pgvector** dentro do PostgreSQL que já servia a busca textual. A motivação declarada foi operacional: um único sistema, com os atributos dos produtos e os vetores no mesmo lugar, simplificou os filtros e a atualização dos dados. É a decisão típica de quem prioriza simplicidade de operação.
+> **No mundo real.** A **Instacart** relatou em seu [blog de engenharia](https://company.instacart.com/tech-innovation/how-instacart-built-a-modern-search-infrastructure-on-postgres) a migração da busca semântica, antes apoiada em um serviço separado baseado em FAISS, para o **pgvector** dentro do PostgreSQL que já servia a busca textual. A motivação declarada foi operacional: um único sistema, com os atributos dos produtos e os vetores no mesmo lugar, simplificou os filtros e a atualização dos dados. É a decisão típica de quem prioriza simplicidade de operação.
 
 ### 6. Multi-tenancy
 
@@ -111,7 +111,7 @@ Regra prática: comece no Postgres que você já tem; migre quando uma **mediç�
 
 Três padrões: uma collection por tenant (isolamento forte; caro com milhares de tenants), partition/namespace por tenant, ou um campo `tenant_id` com filtro obrigatório e index. No terceiro, a obrigatoriedade do filtro precisa ser garantida pela camada de acesso (ou por RLS), nunca pela boa vontade de quem escreve a query.
 
-> **No mundo real.** A documentação do **Qdrant** recomenda, na maioria dos casos, uma única coleção com particionamento por payload, marcando o campo do cliente como `is_tenant`, em vez de milhares de coleções, que consomem recursos fixos cada uma. O **Pinecone** oferece o conceito de **namespaces** com a mesma finalidade. Em ambos, a regra de segurança é a mesma: o filtro de tenant é aplicado pelo servidor da aplicação, nunca deixado a cargo do LLM ou do usuário.
+> **No mundo real.** A [documentação do **Qdrant**](https://qdrant.tech/documentation/manage-data/multitenancy/) recomenda, na maioria dos casos, uma única coleção com particionamento por payload, marcando o campo do cliente como `is_tenant`, em vez de milhares de coleções, que consomem recursos fixos cada uma. O **Pinecone** oferece o conceito de **namespaces** com a mesma finalidade. Em ambos, a regra de segurança é a mesma: o filtro de tenant é aplicado pelo servidor da aplicação, nunca deixado a cargo do LLM ou do usuário.
 
 ### 7. Data lifecycle
 
@@ -126,7 +126,7 @@ Documentos mudam. O ingestion pipeline precisa de:
 
 Um RAG que responde com a política do ano passado é pior do que não ter RAG.
 
-> **No mundo real.** Em janeiro de 2024, a OpenAI desligou seus embedding models de primeira geração (como os da família `text-search` e `text-similarity`), conforme anunciado em sua página de deprecations. Quem tinha índices construídos com eles precisou gerar todos os embeddings de novo com um modelo mais recente, pois os vetores antigos deixaram de poder ser comparados com consultas novas. Ter um processo de reindexação pronto é parte do projeto, não um extra.
+> **No mundo real.** Em janeiro de 2024, a OpenAI desligou seus embedding models de primeira geração (como os da família `text-search` e `text-similarity`), conforme anunciado em sua [página de deprecations](https://developers.openai.com/api/docs/deprecations). Quem tinha índices construídos com eles precisou gerar todos os embeddings de novo com um modelo mais recente, pois os vetores antigos deixaram de poder ser comparados com consultas novas. Ter um processo de reindexação pronto é parte do projeto, não um extra.
 
 ### 8. Consistência e operação
 

@@ -44,7 +44,7 @@ Três atributos para olhar sempre que algo falhar: `t.shape`, `t.dtype`, `t.devi
 
 Erros clássicos: passar labels como `float` para `CrossEntropyLoss`, ou índices como `int32` para `nn.Embedding`.
 
-> **No mundo real.** O **Llama 2 7B**, da Meta, tem cerca de 6,74 bilhões de parâmetros. Em `float32` isso são aproximadamente 27 GB só de pesos; em `float16`, cerca de 13,5 GB. É por isso que os pesos são distribuídos em 16 bits e que o modelo cabe, por pouco, em uma GPU de 16 GB como a T4 do Colab. Em 4 bits (Semana 20), cai para algo em torno de 4 GB e roda em um laptop.
+> **No mundo real.** O [**Llama 2 7B**](https://arxiv.org/abs/2307.09288), da Meta, tem cerca de 6,74 bilhões de parâmetros. Em `float32` isso são aproximadamente 27 GB só de pesos; em `float16`, cerca de 13,5 GB. É por isso que os pesos são distribuídos em 16 bits e que o modelo cabe, por pouco, em uma GPU de 16 GB como a T4 do Colab. Em 4 bits (Semana 20), cai para algo em torno de 4 GB e roda em um laptop.
 
 ### 3. Device
 
@@ -61,7 +61,7 @@ Note a assimetria: `model.to(device)` move o módulo in-place; `x.to(device)` de
 
 GPUs ganham em operações grandes e paralelas (matrix multiplication). Para tensors pequenos, o overhead de transferência CPU→GPU supera o ganho; por isso o notebook mede o ponto de virada.
 
-> **No mundo real.** A **AlexNet** (2012) foi treinada em **duas placas GTX 580 de 3 GB**, placas de videogame da época, durante cinco a seis dias. O modelo não cabia em uma só, e os autores dividiram a rede entre as duas. O paper registra que o tamanho da rede foi limitado pela memória de GPU disponível. Foi o resultado que convenceu a área de que GPUs eram o caminho, e a razão de `.to("cuda")` estar em todo código de Deep Learning desde então.
+> **No mundo real.** A [**AlexNet**](https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) (2012) foi treinada em **duas placas GTX 580 de 3 GB**, placas de videogame da época, durante cinco a seis dias. O modelo não cabia em uma só, e os autores dividiram a rede entre as duas. O paper registra que o tamanho da rede foi limitado pela memória de GPU disponível. Foi o resultado que convenceu a área de que GPUs eram o caminho, e a razão de `.to("cuda")` estar em todo código de Deep Learning desde então.
 
 ### 4. Autograd: o computational graph dinâmico
 
@@ -79,7 +79,7 @@ Detalhes que causam bugs:
 - **`.detach()`** devolve um tensor que compartilha os dados mas está fora do graph.
 - **In-place operations** em tensors que participam do graph (`x += 1`, `x.relu_()`) podem invalidar o cálculo do gradiente. Atualizações de parâmetros feitas à mão precisam estar dentro de `torch.no_grad()`.
 
-> **No mundo real.** Em janeiro de 2020, a **OpenAI** anunciou que estava padronizando todo o seu desenvolvimento em PyTorch, citando a facilidade de testar ideias novas. Uma parte central dessa facilidade é o autograd dinâmico: o pesquisador escreve o modelo como código Python comum, com `if` e `for`, e os gradients saem automaticamente. O design está descrito em *PyTorch: An Imperative Style, High-Performance Deep Learning Library* (Paszke et al., 2019).
+> **No mundo real.** Em janeiro de 2020, a **OpenAI** [anunciou que estava padronizando todo o seu desenvolvimento em PyTorch](https://openai.com/index/openai-pytorch/), citando a facilidade de testar ideias novas. Uma parte central dessa facilidade é o autograd dinâmico: o pesquisador escreve o modelo como código Python comum, com `if` e `for`, e os gradients saem automaticamente. O design está descrito em [*PyTorch: An Imperative Style, High-Performance Deep Learning Library*](https://arxiv.org/abs/1912.01703) (Paszke et al., 2019).
 
 ### 5. `nn.Module` e `nn.Parameter`
 
@@ -89,7 +89,7 @@ Detalhes que causam bugs:
 
 `nn.Linear(in_features, out_features)` guarda `weight` com shape `(out, in)` e `bias` com shape `(out,)`, e calcula `x @ weight.T + bias`. A entrada precisa ter a última dimensão igual a `in_features`: por isso o `unsqueeze(1)` no notebook, que transforma `(N,)` em `(N, 1)`.
 
-> **No mundo real.** O `bert-base-uncased`, um dos modelos mais baixados do Hugging Face Hub, é um `nn.Module` composto de 12 blocos Transformer, cada um feito de módulos menores (`nn.Linear`, `nn.LayerNorm`, `nn.Embedding`). A soma `sum(p.numel() for p in model.parameters())` devolve cerca de **110 milhões**, o número que aparece no paper. Qualquer modelo da biblioteca `transformers`, do DistilBERT ao Llama, obedece à mesma estrutura, e é por isso que o mesmo código de treino serve para todos.
+> **No mundo real.** O `bert-base-uncased`, [um dos modelos mais baixados do Hugging Face Hub](https://huggingface.co/google-bert/bert-base-uncased), é um `nn.Module` composto de 12 blocos Transformer, cada um feito de módulos menores (`nn.Linear`, `nn.LayerNorm`, `nn.Embedding`). A soma `sum(p.numel() for p in model.parameters())` devolve cerca de **110 milhões**, o número que aparece no paper. Qualquer modelo da biblioteca `transformers`, do DistilBERT ao Llama, obedece à mesma estrutura, e é por isso que o mesmo código de treino serve para todos.
 
 ### 6. O training loop canônico
 
@@ -107,7 +107,7 @@ Esses cinco passos são os mesmos para uma linear regression e para o fine-tunin
 
 `torch.optim.SGD` implementa `θ ← θ − η∇L`; `Adam` e `AdamW` adaptam o step por parâmetro (Semana 3).
 
-> **No mundo real.** O repositório **nanoGPT**, de Andrej Karpathy, reproduz o GPT-2 (124 milhões de parâmetros) treinando no dataset OpenWebText, e o coração do `train.py` são esses mesmos cinco passos, em poucas dezenas de linhas. O README informa que o treino completo leva cerca de quatro dias em oito GPUs A100. O loop que você escreve nesta semana para uma reta com dois parâmetros é, na estrutura, o mesmo que treina um modelo de linguagem.
+> **No mundo real.** O repositório [**nanoGPT**](https://github.com/karpathy/nanoGPT), de Andrej Karpathy, reproduz o GPT-2 (124 milhões de parâmetros) treinando no dataset OpenWebText, e o coração do `train.py` são esses mesmos cinco passos, em poucas dezenas de linhas. O README informa que o treino completo leva cerca de quatro dias em oito GPUs A100. O loop que você escreve nesta semana para uma reta com dois parâmetros é, na estrutura, o mesmo que treina um modelo de linguagem.
 
 ### 7. Cronometrando na GPU
 
@@ -115,7 +115,7 @@ Esses cinco passos são os mesmos para uma linear regression e para o fine-tunin
 
 Chamadas CUDA são **assíncronas**: a função Python retorna antes de a GPU terminar. Para medir tempo corretamente, chame `torch.cuda.synchronize()` antes de ler o relógio. Faça também um **warm-up**: a primeira chamada inclui inicialização de contexto e alocação.
 
-> **No mundo real.** O **MLPerf**, benchmark da indústria mantido pelo consórcio MLCommons e usado por NVIDIA, Google, Intel e outros para comparar hardware de IA, define regras rígidas de medição exatamente por isso. No MLPerf Training, o que se mede é o tempo total para treinar um modelo até uma qualidade-alvo, de ponta a ponta, e não o tempo de uma operação isolada. Medições ingênuas de GPU costumam errar por ordens de grandeza.
+> **No mundo real.** O [**MLPerf**](https://mlcommons.org/benchmarks/training/), benchmark da indústria mantido pelo consórcio MLCommons e usado por NVIDIA, Google, Intel e outros para comparar hardware de IA, define regras rígidas de medição exatamente por isso. No MLPerf Training, o que se mede é o tempo total para treinar um modelo até uma qualidade-alvo, de ponta a ponta, e não o tempo de uma operação isolada. Medições ingênuas de GPU costumam errar por ordens de grandeza.
 
 ### 8. Memória de GPU
 
@@ -136,7 +136,7 @@ Um `CUDA out of memory` em treino vem, em ordem de frequência, de: batch size, 
 
 `torch.manual_seed(seed)` fixa a geração de números aleatórios. Resultados ainda podem diferir entre CPU e GPU e entre versões, porque algumas operações CUDA são não determinísticas por padrão. Para comparação rigorosa existe `torch.use_deterministic_algorithms(True)`, com custo de velocidade.
 
-> **No mundo real.** O paper *Deep Reinforcement Learning that Matters* (Henderson et al., 2018) rodou os mesmos algoritmos, com o mesmo código e os mesmos hiperparâmetros, mudando apenas a seed, e mostrou que dois grupos de cinco execuções podiam produzir curvas de resultado tão diferentes que pareciam métodos distintos. O trabalho ajudou a motivar o **reproducibility checklist** que a conferência NeurIPS passou a exigir dos autores a partir de 2019.
+> **No mundo real.** O paper [*Deep Reinforcement Learning that Matters*](https://arxiv.org/abs/1709.06560) (Henderson et al., 2018) rodou os mesmos algoritmos, com o mesmo código e os mesmos hiperparâmetros, mudando apenas a seed, e mostrou que dois grupos de cinco execuções podiam produzir curvas de resultado tão diferentes que pareciam métodos distintos. O trabalho ajudou a motivar o **reproducibility checklist** que a conferência NeurIPS passou a exigir dos autores a partir de 2019.
 
 ## Erros comuns
 

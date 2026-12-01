@@ -26,7 +26,7 @@ Em nível Staff/Principal, o trabalho deixa de ser "resolver" e passa a ser "faz
 
 Fluxo comum: um RFC é debatido; a conclusão vira um ou mais ADRs. Decisões pequenas e reversíveis não precisam de nenhum dos dois: o custo do processo deve ser proporcional ao custo de errar (as "one-way doors" merecem documento; as "two-way doors", não).
 
-> **No mundo real.** Os RFCs existem desde 1969, quando Steve Crocker escreveu o RFC 1 para documentar a rede que viria a ser a internet; o protocolo HTTP e o e-mail foram definidos assim. O ADR foi proposto por Michael Nygard em 2011, em um texto curto de blog, e foi adotado por organizações como o GitHub e o governo britânico (GOV.UK). O radar de tecnologia da Thoughtworks o classifica como prática a adotar.
+> **No mundo real.** Os RFCs existem desde 1969, quando Steve Crocker escreveu o [RFC 1](https://www.rfc-editor.org/rfc/rfc1) para documentar a rede que viria a ser a internet; o protocolo HTTP e o e-mail foram definidos assim. O ADR foi proposto por Michael Nygard em 2011, [em um texto curto de blog](https://cognitect.com/blog/2011/11/15/documenting-architecture-decisions), e foi adotado por organizações como o GitHub e o governo britânico (GOV.UK). O radar de tecnologia da Thoughtworks o classifica como prática a adotar.
 
 ### 2. Estrutura de um ADR
 
@@ -42,7 +42,7 @@ Fluxo comum: um RFC é debatido; a conclusão vira um ou mais ADRs. Decisões pe
 
 ADRs vivem no repositório, em Markdown, versionados com o código (`docs/adr/0007-usar-pgvector.md`). O conjunto forma o **decision log** do sistema. Modelos prontos estão em [`templates/`](./templates/); o formato MADR é uma variante popular.
 
-> **No mundo real.** O formato original de Nygard tem exatamente essas partes: título, status, contexto, decisão e consequências, em arquivos de texto numerados e guardados no mesmo repositório do código. A **AWS**, em suas orientações de arquitetura, recomenda o processo e relata o uso em projetos com centenas de decisões registradas. O ganho mais citado é na chegada de novos integrantes, que conseguem entender por que o sistema é como é.
+> **No mundo real.** O formato original de Nygard tem exatamente essas partes: título, status, contexto, decisão e consequências, em arquivos de texto numerados e guardados no mesmo repositório do código. A **AWS**, em suas [orientações de arquitetura](https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/introduction.html), recomenda o processo e relata o uso em projetos com centenas de decisões registradas. O ganho mais citado é na chegada de novos integrantes, que conseguem entender por que o sistema é como é.
 
 ### 3. Estrutura de um RFC
 
@@ -54,7 +54,7 @@ Os **non-goals** são a seção mais útil: delimitam o debate e evitam scope cr
 
 Um bom RFC é escrito para ser **criticado**: específico o bastante para alguém apontar onde está errado. O processo importa tanto quanto o documento: prazo definido para comentários, revisores nomeados, e um responsável claro pela decisão final (consenso total não é requisito; "disagree and commit" é legítimo).
 
-> **No mundo real.** A linguagem **Rust** adota desde 2014 um processo público de RFCs para qualquer mudança relevante. O modelo exige seções fixas: *Summary*, *Motivation*, explicação para usuários, explicação técnica, *Drawbacks*, *Rationale and alternatives* e *Unresolved questions*. Há milhares de propostas arquivadas no GitHub, aceitas e rejeitadas, com toda a discussão, o que as torna um bom material de estudo sobre como argumentar tecnicamente.
+> **No mundo real.** A linguagem **Rust** adota desde 2014 [um processo público de RFCs](https://github.com/rust-lang/rfcs) para qualquer mudança relevante. O modelo exige seções fixas: *Summary*, *Motivation*, explicação para usuários, explicação técnica, *Drawbacks*, *Rationale and alternatives* e *Unresolved questions*. Há milhares de propostas arquivadas no GitHub, aceitas e rejeitadas, com toda a discussão, o que as torna um bom material de estudo sobre como argumentar tecnicamente.
 
 ### 4. Escrevendo para ser lido
 
@@ -66,7 +66,7 @@ Um bom RFC é escrito para ser **criticado**: específico o bastante para algué
 - Diagramas para arquitetura (C4 model: context, container, component); Mermaid funciona direto no GitHub.
 - Diga o que você **não** sabe.
 
-> **No mundo real.** Na **Amazon**, as reuniões de decisão não usam slides desde 2004, quando Jeff Bezos os substituiu por memorandos narrativos de até seis páginas. Cada reunião começa com todos lendo o documento em silêncio. Bezos justificou a regra em cartas e entrevistas: escrever em texto corrido obriga o autor a explicitar o raciocínio e as relações entre as ideias, o que uma lista de tópicos permite esconder.
+> **No mundo real.** Na **Amazon**, as reuniões de decisão não usam slides desde 2004, quando Jeff Bezos os substituiu por memorandos narrativos de até seis páginas. Cada reunião começa com todos lendo o documento em silêncio. Bezos justificou a regra em [cartas e entrevistas](https://www.aboutamazon.com/news/company-news/2017-letter-to-shareholders): escrever em texto corrido obriga o autor a explicitar o raciocínio e as relações entre as ideias, o que uma lista de tópicos permite esconder.
 
 ### 5. Decisões defensáveis
 
@@ -83,7 +83,7 @@ O notebook implementa a matriz, perturba os pesos com uma distribuição de Diri
 
 Uma ressalva honesta: uma decision matrix organiza o raciocínio, não o substitui. Notas de 1 a 5 são julgamentos; a transparência sobre elas é o que torna a decisão contestável e, por isso, confiável.
 
-> **No mundo real.** Na carta aos acionistas da Amazon de 2015, Bezos distinguiu as decisões do **tipo 1**, portas de mão única, difíceis ou impossíveis de reverter, das do **tipo 2**, portas de mão dupla, em que se pode voltar atrás. Segundo ele, as grandes empresas tendem a aplicar a todas as decisões o processo pesado do tipo 1, e o resultado é lentidão. A classificação entrou no vocabulário da engenharia de software.
+> **No mundo real.** Na [carta aos acionistas da Amazon de 2015](https://www.sec.gov/Archives/edgar/data/1018724/000119312516530910/d168744dex991.htm), Bezos distinguiu as decisões do **tipo 1**, portas de mão única, difíceis ou impossíveis de reverter, das do **tipo 2**, portas de mão dupla, em que se pode voltar atrás. Segundo ele, as grandes empresas tendem a aplicar a todas as decisões o processo pesado do tipo 1, e o resultado é lentidão. A classificação entrou no vocabulário da engenharia de software.
 
 ### 6. Padronização: o exemplo dos A/B tests
 
@@ -93,7 +93,7 @@ Um RFC típico de um time de dados maduro: "Como padronizaremos experimentos". D
 
 A tool `revisar_experimento` da Semana 26 é a versão executável desse padrão. Esse é o caminho da institucionalização: **documento → checklist → automação**. Um padrão que depende de as pessoas lembrarem não é um padrão.
 
-> **No mundo real.** Kohavi e Thomke relataram na *Harvard Business Review* (2017) que empresas como Microsoft, Amazon, Booking e Google realizam, cada uma, mais de **10 mil** experimentos controlados por ano. Nessa escala, isso só funciona com uma plataforma comum, como a ExP da Microsoft, que impõe o mesmo método a todos: sorteio, verificações automáticas e um relatório padrão.
+> **No mundo real.** Kohavi e Thomke relataram na [*Harvard Business Review*](https://hbr.org/2017/09/the-surprising-power-of-online-experiments) (2017) que empresas como Microsoft, Amazon, Booking e Google realizam, cada uma, mais de **10 mil** experimentos controlados por ano. Nessa escala, isso só funciona com uma plataforma comum, como a ExP da Microsoft, que impõe o mesmo método a todos: sorteio, verificações automáticas e um relatório padrão.
 
 ### 7. Os cinco pilares da reproducibility
 
@@ -111,7 +111,7 @@ Dois níveis de exigência: **repeatability** (mesma pessoa, mesmo ambiente, mes
 
 Fontes comuns de não determinismo: split e shuffle sem seed; ordem de iteração de sets e de arquivos em disco; operações de GPU não determinísticas; paralelismo; versões diferentes de bibliotecas numéricas; e dados que mudaram na fonte sem que ninguém percebesse.
 
-> **No mundo real.** Em 2010, os economistas Reinhart e Rogoff publicaram um estudo muito influente segundo o qual países com dívida pública acima de 90% do PIB cresciam muito menos. Em 2013, um estudante de pós-graduação, ao tentar reproduzir o resultado com a planilha original, encontrou um erro de fórmula no Excel que deixava cinco países fora da média, além de outras escolhas discutíveis. Corrigido, o crescimento médio passava de -0,1% para 2,2%.
+> **No mundo real.** Em 2010, os economistas Reinhart e Rogoff publicaram um estudo muito influente segundo o qual países com dívida pública acima de 90% do PIB cresciam muito menos. Em 2013, [um estudante de pós-graduação](https://doi.org/10.1093/cje/bet075), ao tentar reproduzir o resultado com a planilha original, encontrou um erro de fórmula no Excel que deixava cinco países fora da média, além de outras escolhas discutíveis. Corrigido, o crescimento médio passava de -0,1% para 2,2%.
 
 ### 8. Reproduzir com um comando
 
@@ -129,7 +129,7 @@ Bit-for-bit idêntico nem sempre é possível em GPU; define-se uma tolerância 
 
 Notebooks são ótimos para explorar e ruins para reproduzir (estado oculto, células fora de ordem). O que vai para produção ou para um relatório oficial deve sair de um script ou pipeline versionado.
 
-> **No mundo real.** O site **Papers with Code** criou em 2020 um checklist de cinco itens para repositórios de pesquisa (dependências, código de treino, código de avaliação, modelos pré-treinados e um README com resultados e comandos), adotado como recomendação oficial pela NeurIPS. Uma análise dos repositórios da conferência mostrou que os que cumpriam os cinco itens tinham uma mediana de cerca de 200 estrelas no GitHub, contra menos de 2 dos que não cumpriam nenhum.
+> **No mundo real.** O site **Papers with Code** criou em 2020 [um checklist de cinco itens](https://github.com/paperswithcode/releasing-research-code) para repositórios de pesquisa (dependências, código de treino, código de avaliação, modelos pré-treinados e um README com resultados e comandos), adotado como recomendação oficial pela NeurIPS. Uma análise dos repositórios da conferência mostrou que os que cumpriam os cinco itens tinham uma mediana de cerca de 200 estrelas no GitHub, contra menos de 2 dos que não cumpriam nenhum.
 
 ### 9. Governança de modelos
 
@@ -137,7 +137,7 @@ Notebooks são ótimos para explorar e ruins para reproduzir (estado oculto, cé
 
 Juntando as peças da trilha, o registro mínimo para um modelo em produção: model card (Semana 21), dataset card (Semana 17), run e versão no registry com lineage (Semana 24), relatório de avaliação com golden set (Semanas 16 e 21), ADRs das decisões estruturais e o manifest de reprodução. Regulações como o EU AI Act e frameworks como o NIST AI RMF pedem exatamente esse tipo de documentação para sistemas de maior risco. Quem já trabalha assim não precisa correr quando a auditoria chega.
 
-> **No mundo real.** Na Holanda, a autoridade fiscal usou durante anos um sistema de pontuação de risco para identificar fraudes em benefícios de creche. Cerca de 26 mil famílias foram acusadas indevidamente e obrigadas a devolver valores altos; a nacionalidade era um dos fatores considerados. Sem supervisão nem possibilidade efetiva de contestação, o erro durou anos. Em janeiro de 2021, o governo holandês renunciou por causa do escândalo.
+> **No mundo real.** Na Holanda, a autoridade fiscal usou durante anos um sistema de pontuação de risco para identificar fraudes em benefícios de creche. Cerca de 26 mil famílias foram [acusadas indevidamente](https://www.amnesty.org/en/documents/eur35/4686/2021/en/) e obrigadas a devolver valores altos; a nacionalidade era um dos fatores considerados. Sem supervisão nem possibilidade efetiva de contestação, o erro durou anos. Em janeiro de 2021, o governo holandês renunciou por causa do escândalo.
 
 ## Erros comuns
 

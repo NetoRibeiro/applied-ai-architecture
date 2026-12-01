@@ -25,7 +25,7 @@ Dense retrieval sozinho erra em códigos, siglas e nomes próprios; lexical sear
 
 Cada stage é mais caro por item e vê menos itens que o anterior. Um erro de recall no stage 2 é irrecuperável: o reranker só reordena o que recebeu. A mesma estrutura vale para recommender systems (candidate generation → ranking → re-ranking).
 
-> **No mundo real.** O paper *Deep Neural Networks for YouTube Recommendations* (Covington et al., 2016) descreve exatamente essa arquitetura: uma rede de **candidate generation** reduz um acervo de milhões de vídeos a algumas centenas, e uma rede de **ranking**, com muito mais informações sobre cada vídeo e sobre o usuário, ordena esses poucos. O desenho em funil virou o padrão de sistemas de recomendação e de busca em grande escala.
+> **No mundo real.** O paper [*Deep Neural Networks for YouTube Recommendations*](https://doi.org/10.1145/2959100.2959190) (Covington et al., 2016) descreve exatamente essa arquitetura: uma rede de **candidate generation** reduz um acervo de milhões de vídeos a algumas centenas, e uma rede de **ranking**, com muito mais informações sobre cada vídeo e sobre o usuário, ordena esses poucos. O desenho em funil virou o padrão de sistemas de recomendação e de busca em grande escala.
 
 ### 2. BM25
 
@@ -45,7 +45,7 @@ Pontos fortes: exact match, códigos, nomes, números, termos raros; zero treino
 
 **Learned sparse retrieval** (SPLADE e similares) é o meio-termo: um modelo neural produz vetores esparsos sobre o vocabulário, com expansão de termos aprendida, e ainda usa inverted index.
 
-> **No mundo real.** A fórmula nasceu no sistema Okapi, nas conferências TREC dos anos 1990, e continua em uso: é a função de relevância padrão do **Lucene** desde a versão 6 e do **Elasticsearch** desde a 5.0 (2016), onde substituiu o TF-IDF. Ou seja, a maior parte das caixas de busca de sites e sistemas corporativos que você usa no dia a dia ordena os resultados com BM25.
+> **No mundo real.** A fórmula nasceu no sistema Okapi, nas conferências TREC dos anos 1990, e continua em uso: é a função de relevância padrão do **Lucene** desde a versão 6 e do **Elasticsearch** [desde a 5.0 (2016)](https://www.elastic.co/blog/elasticsearch-5-0-0-released), onde substituiu o TF-IDF. Ou seja, a maior parte das caixas de busca de sites e sistemas corporativos que você usa no dia a dia ordena os resultados com BM25.
 
 ### 3. Hybrid search e fusion
 
@@ -63,7 +63,7 @@ Um documento bem colocado em qualquer das listas sobe; um bem colocado nas duas 
 
 Hybrid costuma ser a opção mais **robusta**, não necessariamente a melhor em cada tipo de query. Robustez é o que se quer em produção.
 
-> **No mundo real.** O **RRF** foi proposto por Cormack, Clarke e Büttcher (SIGIR 2009), em um paper de duas páginas que mostrou que essa conta simples, com a constante `k = 60`, superava métodos de fusão mais complexos nos dados do TREC. Quinze anos depois, é a forma de busca híbrida oferecida de fábrica por Elasticsearch, OpenSearch, Azure AI Search e Qdrant, quase sempre com o mesmo valor padrão de 60.
+> **No mundo real.** O **RRF** foi proposto por [Cormack, Clarke e Büttcher](https://doi.org/10.1145/1571941.1572114) (SIGIR 2009), em um paper de duas páginas que mostrou que essa conta simples, com a constante `k = 60`, superava métodos de fusão mais complexos nos dados do TREC. Quinze anos depois, é a forma de busca híbrida oferecida de fábrica por Elasticsearch, OpenSearch, Azure AI Search e Qdrant, quase sempre com o mesmo valor padrão de 60.
 
 ### 4. Cross-encoder (reranker)
 
@@ -83,7 +83,7 @@ O cross-encoder é um `AutoModelForSequenceClassification` com um único logit d
 
 LLMs também são usados como rerankers (pointwise ou listwise), com custo e latência maiores.
 
-> **No mundo real.** O paper *Passage Re-ranking with BERT* (Nogueira e Cho, 2019) aplicou um cross-encoder para reordenar os 1.000 primeiros resultados do BM25 no dataset **MS MARCO**, com perguntas reais do Bing. O MRR@10 passou de cerca de 0,17 para cerca de 0,36, mais que o dobro, e o método assumiu o topo do leaderboard. Desde então, acrescentar um reranker é a melhoria com retorno mais previsível em um pipeline de busca.
+> **No mundo real.** O paper [*Passage Re-ranking with BERT*](https://arxiv.org/abs/1901.04085) (Nogueira e Cho, 2019) aplicou um cross-encoder para reordenar os 1.000 primeiros resultados do BM25 no dataset **MS MARCO**, com perguntas reais do Bing. O MRR@10 passou de cerca de 0,17 para cerca de 0,36, mais que o dobro, e o método assumiu o topo do leaderboard. Desde então, acrescentar um reranker é a melhoria com retorno mais previsível em um pipeline de busca.
 
 ### 5. Query understanding
 
@@ -96,7 +96,7 @@ LLMs também são usados como rerankers (pointwise ou listwise), com custo e lat
 
 Todo componente aqui é um classifier ou um extractor, e falha como tal. Quando o router erra o domínio com um hard filter, a query perde todo o recall. Mitigações: confidence threshold, buscar nos top-2 domínios, fallback sem filtro, ou usar o domínio como **boost** em vez de filtro.
 
-> **No mundo real.** A técnica **HyDE** (*Hypothetical Document Embeddings*, Gao et al., 2022) pede a um LLM que escreva uma resposta hipotética para a pergunta, mesmo que imprecisa, e usa o embedding dessa resposta para buscar. A lógica é que uma resposta se parece mais com os documentos do que uma pergunta. Nos experimentos do paper, o método melhorou a busca sem nenhum dado rotulado em vários datasets e idiomas.
+> **No mundo real.** A técnica **HyDE** (*Hypothetical Document Embeddings*, [Gao et al., 2022](https://arxiv.org/abs/2212.10496)) pede a um LLM que escreva uma resposta hipotética para a pergunta, mesmo que imprecisa, e usa o embedding dessa resposta para buscar. A lógica é que uma resposta se parece mais com os documentos do que uma pergunta. Nos experimentos do paper, o método melhorou a busca sem nenhum dado rotulado em vários datasets e idiomas.
 
 ### 6. Latency budget
 
@@ -106,7 +106,7 @@ Um orçamento típico de 300 ms pode ser dividido em: query understanding 20 ms,
 
 A curva "candidatos × qualidade" achata rápido: depois de certo ponto, mais candidatos custam latência e não trazem ganho. O notebook mede esse ponto.
 
-> **No mundo real.** Dois relatos de engenharia muito citados deram origem a essa disciplina: na Amazon, experimentos internos indicaram que cada 100 ms de atraso custava cerca de 1% das vendas; no Google, um teste que aumentou o tempo de resposta em meio segundo reduziu o tráfego em cerca de 20%. Os números são dos anos 2000, mas o princípio se mantém: a velocidade é parte da qualidade percebida.
+> **No mundo real.** Dois [relatos de engenharia](http://glinden.blogspot.com/2006/11/marissa-mayer-at-web-20.html) muito citados deram origem a essa disciplina: na Amazon, experimentos internos indicaram que cada 100 ms de atraso custava cerca de 1% das vendas; no Google, um teste que aumentou o tempo de resposta em meio segundo reduziu o tráfego em cerca de 20%. Os números são dos anos 2000, mas o princípio se mantém: a velocidade é parte da qualidade percebida.
 
 ### 7. Depois do ranking
 
@@ -117,7 +117,7 @@ A curva "candidatos × qualidade" achata rápido: depois de certo ponto, mais ca
 - **Deduplication** de chunks sobrepostos.
 - Em recommender systems: exploration, fairness, regras de negócio.
 
-> **No mundo real.** A técnica clássica é a **Maximal Marginal Relevance** (Carbonell e Goldstein, 1998), que escolhe cada próximo resultado equilibrando relevância para a pergunta e novidade em relação ao que já foi escolhido. Criada para resumos e busca de notícias, ela está hoje embutida em bibliotecas como LangChain e em vector databases como o Qdrant, justamente para diversificar os chunks enviados ao LLM.
+> **No mundo real.** A técnica clássica é a **Maximal Marginal Relevance** ([Carbonell e Goldstein, 1998](https://doi.org/10.1145/290941.291025)), que escolhe cada próximo resultado equilibrando relevância para a pergunta e novidade em relação ao que já foi escolhido. Criada para resumos e busca de notícias, ela está hoje embutida em bibliotecas como LangChain e em vector databases como o Qdrant, justamente para diversificar os chunks enviados ao LLM.
 
 ### 8. Learning to rank, em uma frase
 
@@ -125,7 +125,7 @@ A curva "candidatos × qualidade" achata rápido: depois de certo ponto, mais ca
 
 Quando há dados de interação (cliques, compras), treina-se um ranker com features da query, do item e do usuário (LambdaMART, gradient-boosted trees, redes neurais), otimizando diretamente NDCG. É o padrão em e-commerce e feeds. As métricas para avaliá-lo são o tema da próxima semana.
 
-> **No mundo real.** Em 2010, o **Yahoo! Learning to Rank Challenge** distribuiu dados reais do seu buscador, com centenas de sinais por par de consulta e documento. A equipe vencedora, da Microsoft Research, usou o **LambdaMART**, baseado em gradient boosted trees. Variações desse método (disponíveis em XGBoost e LightGBM) continuam sendo o padrão para ranking com muitos sinais tabulares em buscadores e lojas online.
+> **No mundo real.** Em 2010, o [**Yahoo! Learning to Rank Challenge**](https://proceedings.mlr.press/v14/chapelle11a.html) distribuiu dados reais do seu buscador, com centenas de sinais por par de consulta e documento. A equipe vencedora, da Microsoft Research, usou o **LambdaMART**, baseado em gradient boosted trees. Variações desse método (disponíveis em XGBoost e LightGBM) continuam sendo o padrão para ranking com muitos sinais tabulares em buscadores e lojas online.
 
 ## Erros comuns
 

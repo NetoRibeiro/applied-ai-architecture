@@ -26,7 +26,7 @@ Três regimes:
 - **Full fine-tuning:** todos os pesos são atualizados. É o que fazemos aqui.
 - **PEFT** (LoRA e afins): o encoder fica frozen e treinam-se adapters. Fase 4.
 
-> **No mundo real.** O paper **ULMFiT** (Howard e Ruder, 2018) mediu o ganho: em classificação de textos, um modelo pré-treinado e ajustado com apenas **100 exemplos rotulados** igualou o desempenho de um modelo treinado do zero com cem vezes mais dados. Meses depois, o BERT consolidou a prática. Desde então, treinar um modelo de linguagem do zero para uma tarefa de negócio praticamente deixou de fazer sentido.
+> **No mundo real.** O paper **ULMFiT** ([Howard e Ruder, 2018](https://arxiv.org/abs/1801.06146)) mediu o ganho: em classificação de textos, um modelo pré-treinado e ajustado com apenas **100 exemplos rotulados** igualou o desempenho de um modelo treinado do zero com cem vezes mais dados. Meses depois, o BERT consolidou a prática. Desde então, treinar um modelo de linguagem do zero para uma tarefa de negócio praticamente deixou de fazer sentido.
 
 ### 2. Hyperparameters típicos de fine-tuning
 
@@ -44,7 +44,7 @@ Três regimes:
 
 A LR é o hiperparâmetro mais sensível. Alta demais destrói o pre-training; baixa demais não aprende a tarefa em poucas epochs.
 
-> **No mundo real.** O paper do **BERT** recomenda uma grade pequena de valores para praticamente qualquer tarefa: batch size de 16 ou 32, learning rate de 5e-5, 3e-5 ou 2e-5, e de 2 a 4 epochs. Os autores relatam que testar essas poucas combinações bastou para obter os resultados publicados em onze tarefas diferentes. Essa grade continua sendo o ponto de partida recomendado para fine-tuning de encoders.
+> **No mundo real.** O [paper do **BERT**](https://arxiv.org/abs/1810.04805) recomenda uma grade pequena de valores para praticamente qualquer tarefa: batch size de 16 ou 32, learning rate de 5e-5, 3e-5 ou 2e-5, e de 2 a 4 epochs. Os autores relatam que testar essas poucas combinações bastou para obter os resultados publicados em onze tarefas diferentes. Essa grade continua sendo o ponto de partida recomendado para fine-tuning de encoders.
 
 ### 3. Learning rate schedule
 
@@ -52,7 +52,7 @@ A LR é o hiperparâmetro mais sensível. Alta demais destrói o pre-training; b
 
 **Linear warmup** sobe a LR de 0 ao valor alvo nos primeiros steps; depois ela decai (linear ou cosine) até zero. No início, o head recém-criado produz gradientes grandes e ruidosos, e as estatísticas do Adam ainda não estabilizaram; com LR cheia, esses gradientes danificariam os pesos pré-treinados. `get_linear_schedule_with_warmup` devolve um scheduler cujo `.step()` é chamado **a cada training step**, depois do `optimizer.step()`.
 
-> **No mundo real.** O paper original do Transformer, *Attention Is All You Need* (2017), já usava warmup: a learning rate crescia linearmente durante os primeiros **4.000 steps** e depois diminuía. Os autores e trabalhos posteriores observaram que, sem isso, o treino frequentemente divergia logo no início. A prática foi mantida em praticamente todos os modelos seguintes, do BERT aos LLMs atuais.
+> **No mundo real.** O paper original do Transformer, [*Attention Is All You Need*](https://arxiv.org/abs/1706.03762) (2017), já usava warmup: a learning rate crescia linearmente durante os primeiros **4.000 steps** e depois diminuía. Os autores e trabalhos posteriores observaram que, sem isso, o treino frequentemente divergia logo no início. A prática foi mantida em praticamente todos os modelos seguintes, do BERT aos LLMs atuais.
 
 ### 4. Mixed precision (AMP)
 
@@ -74,7 +74,7 @@ scaler.step(optimizer); scaler.update(); scheduler.step()
 
 Com `bfloat16` (GPUs mais novas) o scaler é dispensável.
 
-> **No mundo real.** A **NVIDIA** reporta ganhos de até cerca de três vezes na velocidade de treino com mixed precision em GPUs com *tensor cores*, como a V100 e a T4, sem perda de accuracy em uma série de modelos de visão e de linguagem. Na prática, é uma mudança de poucas linhas de código (`torch.autocast`) que permite treinar com lotes maiores ou modelos maiores no mesmo equipamento. Hoje é padrão em praticamente todo treino em GPU.
+> **No mundo real.** A [**NVIDIA**](https://docs.nvidia.com/deeplearning/performance/mixed-precision-training/index.html) reporta ganhos de até cerca de três vezes na velocidade de treino com mixed precision em GPUs com *tensor cores*, como a V100 e a T4, sem perda de accuracy em uma série de modelos de visão e de linguagem. Na prática, é uma mudança de poucas linhas de código (`torch.autocast`) que permite treinar com lotes maiores ou modelos maiores no mesmo equipamento. Hoje é padrão em praticamente todo treino em GPU.
 
 ### 5. Dynamic padding e a `collate_fn`
 
@@ -82,7 +82,7 @@ Com `bfloat16` (GPUs mais novas) o scaler é dispensável.
 
 Em vez de preencher tudo até `max_length`, a `collate_fn` faz padding de cada batch só até a maior sequência daquele batch (`padding=True`, que equivale a `"longest"`). Como o custo da attention é quadrático em `T`, isso reduz muito o tempo quando os textos têm tamanhos variados. Um refinamento é **length bucketing**: agrupar exemplos de tamanho parecido no mesmo batch.
 
-> **No mundo real.** No dataset **SST-2** (frases de críticas de cinema, parte do benchmark GLUE), as frases têm em média cerca de 20 palavras, enquanto o BERT aceita até 512 tokens. Preencher tudo até 512 significaria gastar mais de 90% das contas com enchimento. O `DataCollatorWithPadding` da biblioteca `transformers` implementa o dynamic padding e é o que os scripts oficiais de exemplo usam por padrão.
+> **No mundo real.** No dataset **SST-2** (frases de críticas de cinema, parte do benchmark GLUE), as frases têm em média cerca de 20 palavras, enquanto o BERT aceita até 512 tokens. Preencher tudo até 512 significaria gastar mais de 90% das contas com enchimento. O `DataCollatorWithPadding` da biblioteca `transformers` [implementa o dynamic padding](https://huggingface.co/docs/transformers/main_classes/data_collator) e é o que os scripts oficiais de exemplo usam por padrão.
 
 ### 6. Gradient accumulation
 
@@ -90,7 +90,7 @@ Em vez de preencher tudo até `max_length`, a `collate_fn` faz padding de cada b
 
 Se a VRAM só comporta batch 8 e você quer o efeito de batch 32, acumule os gradientes de 4 batches antes de chamar `optimizer.step()` (dividindo a loss por 4). É o `gradient_accumulation_steps` do `Trainer`. O **effective batch size** é o produto dos dois.
 
-> **No mundo real.** O repositório oficial do **BERT**, do Google, tem uma seção dedicada a erros de falta de memória: o fine-tuning do BERT-large com os ajustes do paper não cabia em uma GPU de 12 GB. Entre as saídas discutidas estão reduzir o comprimento máximo dos textos, reduzir o lote e acumular gradients. A opção `gradient_accumulation_steps` do `Trainer` existe para isso e é rotina em fine-tuning de LLMs em uma única GPU.
+> **No mundo real.** O [repositório oficial do **BERT**](https://github.com/google-research/bert), do Google, tem uma seção dedicada a erros de falta de memória: o fine-tuning do BERT-large com os ajustes do paper não cabia em uma GPU de 12 GB. Entre as saídas discutidas estão reduzir o comprimento máximo dos textos, reduzir o lote e acumular gradients. A opção `gradient_accumulation_steps` do `Trainer` existe para isso e é rotina em fine-tuning de LLMs em uma única GPU.
 
 ### 7. Catastrophic forgetting
 
@@ -98,7 +98,7 @@ Se a VRAM só comporta batch 8 e você quer o efeito de batch 32, acumule os gra
 
 LR alta ou treino longo fazem o modelo perder o conhecimento geral do pre-training. Sintoma: a train loss cai rápido e a validation piora, ou o modelo passa a prever uma única classe. É a motivação para LoRA (Fase 4): congelar os pesos originais e treinar só um adapter. Técnicas intermediárias: layer-wise learning rate decay e congelar as primeiras layers.
 
-> **No mundo real.** Em 2017, pesquisadores da **DeepMind** (Kirkpatrick et al.) mostraram o efeito com jogos de Atari: uma rede treinada em um jogo e depois em outro esquecia quase tudo do primeiro. Eles propuseram a técnica *Elastic Weight Consolidation*, que protege os parâmetros mais importantes para as tarefas antigas. Em LLMs, a resposta mais usada é outra: congelar o modelo e treinar só um pequeno módulo adicional (LoRA, Fase 4).
+> **No mundo real.** Em 2017, pesquisadores da **DeepMind** ([Kirkpatrick et al.](https://arxiv.org/abs/1612.00796)) mostraram o efeito com jogos de Atari: uma rede treinada em um jogo e depois em outro esquecia quase tudo do primeiro. Eles propuseram a técnica *Elastic Weight Consolidation*, que protege os parâmetros mais importantes para as tarefas antigas. Em LLMs, a resposta mais usada é outra: congelar o modelo e treinar só um pequeno módulo adicional (LoRA, Fase 4).
 
 ### 8. Evaluation
 
@@ -108,7 +108,7 @@ Accuracy sozinha não basta (Semana 1). Use `classification_report` por classe e
 
 Separe validation de test: epochs, LR e early stopping são escolhidos em validation.
 
-> **No mundo real.** O benchmark **GLUE** (2018) reúne nove tarefas de compreensão de texto e reporta uma métrica adequada a cada uma: accuracy em algumas, F1 nas de classes desbalanceadas, correlação nas de nota contínua. O BERT elevou a pontuação média do GLUE para 80,5, um salto de 7,7 pontos sobre o melhor resultado anterior. Ter um conjunto fixo de tarefas e métricas foi o que permitiu comparar modelos de forma justa naquele período.
+> **No mundo real.** O benchmark [**GLUE**](https://arxiv.org/abs/1804.07461) (2018) reúne nove tarefas de compreensão de texto e reporta uma métrica adequada a cada uma: accuracy em algumas, F1 nas de classes desbalanceadas, correlação nas de nota contínua. O BERT elevou a pontuação média do GLUE para 80,5, um salto de 7,7 pontos sobre o melhor resultado anterior. Ter um conjunto fixo de tarefas e métricas foi o que permitiu comparar modelos de forma justa naquele período.
 
 ### 9. Inference e custo
 
@@ -116,7 +116,7 @@ Separe validation de test: epochs, LR e early stopping são escolhidos em valida
 
 Meça latência com batch (throughput) e sem batch (latência por requisição). Um DistilBERT classifica centenas de textos por segundo em uma T4 e roda bem em CPU. Para produção, as rotas de otimização são: export para ONNX, quantization int8, e distillation para um modelo ainda menor.
 
-> **No mundo real.** O **DistilBERT** (Sanh et al., Hugging Face, 2019) foi criado por **knowledge distillation**: um modelo pequeno treinado para imitar o BERT. O resultado é 40% menor, 60% mais rápido e mantém 97% do desempenho do original nas tarefas do GLUE. É um dos modelos mais usados em produção para classificação de texto justamente por rodar bem até em CPU, e é o que você ajusta no notebook desta semana.
+> **No mundo real.** O **DistilBERT** ([Sanh et al., Hugging Face, 2019](https://arxiv.org/abs/1910.01108)) foi criado por **knowledge distillation**: um modelo pequeno treinado para imitar o BERT. O resultado é 40% menor, 60% mais rápido e mantém 97% do desempenho do original nas tarefas do GLUE. É um dos modelos mais usados em produção para classificação de texto justamente por rodar bem até em CPU, e é o que você ajusta no notebook desta semana.
 
 ### 10. Encoder ajustado ou LLM com prompt?
 
@@ -133,7 +133,7 @@ Meça latência com batch (throughput) e sem batch (latência por requisição).
 
 Caminho comum: começar com LLM few-shot para validar o problema e gerar rótulos, e destilar para um encoder quando o volume justificar.
 
-> **No mundo real.** O filtro de spam do **Gmail** bloqueia, segundo o Google, mais de 99,9% do spam e do phishing, o que representa bilhões de mensagens indesejadas por dia. Nesse volume, com resposta exigida em milissegundos, usar um LLM gerador para cada e-mail seria inviável em custo e em tempo: o trabalho é feito por classificadores especializados. É o caso típico em que um modelo pequeno e ajustado é a arquitetura correta.
+> **No mundo real.** O filtro de spam do **Gmail** bloqueia, [segundo o Google](https://safety.google/products/gmail/), mais de 99,9% do spam e do phishing, o que representa bilhões de mensagens indesejadas por dia. Nesse volume, com resposta exigida em milissegundos, usar um LLM gerador para cada e-mail seria inviável em custo e em tempo: o trabalho é feito por classificadores especializados. É o caso típico em que um modelo pequeno e ajustado é a arquitetura correta.
 
 ### 11. O `Trainer`
 
@@ -141,7 +141,7 @@ Caminho comum: começar com LLM few-shot para validar o problema e gerar rótulo
 
 Tudo desta semana cabe em `TrainingArguments(learning_rate=..., num_train_epochs=..., warmup_ratio=..., fp16=True, per_device_train_batch_size=..., weight_decay=..., eval_strategy="epoch")` mais um `DataCollatorWithPadding`. Depois de escrever o loop à mão, cada argumento tem significado concreto.
 
-> **No mundo real.** O repositório da biblioteca `transformers` traz o script de exemplo `run_glue.py`, construído sobre o `Trainer`. Com um comando, ele faz o fine-tuning do BERT em qualquer tarefa do GLUE; na tarefa MRPC (detectar se duas frases são paráfrases, cerca de 3.700 exemplos de treino), o processo leva poucos minutos em uma GPU. É o caminho que a maioria dos times usa no dia a dia, e os argumentos correspondem ao que você implementou nesta semana.
+> **No mundo real.** O repositório da biblioteca `transformers` traz o [script de exemplo](https://github.com/huggingface/transformers/blob/v4.46.0/examples/pytorch/text-classification/run_glue.py) `run_glue.py`, construído sobre o `Trainer`. Com um comando, ele faz o fine-tuning do BERT em qualquer tarefa do GLUE; na tarefa MRPC (detectar se duas frases são paráfrases, cerca de 3.700 exemplos de treino), o processo leva poucos minutos em uma GPU. É o caminho que a maioria dos times usa no dia a dia, e os argumentos correspondem ao que você implementou nesta semana.
 
 ## Erros comuns
 

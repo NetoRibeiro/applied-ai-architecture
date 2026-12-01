@@ -22,7 +22,7 @@ Um número que mede o quanto o modelo está errado; treinar é minimizá-lo. Par
 
 Para classificação, e para language models, usa-se **cross-entropy** (Semana 5). A loss precisa ser diferenciável em relação aos parâmetros; é por isso que não se treina diretamente com accuracy, que é uma função em degraus.
 
-> **No mundo real.** O **Netflix Prize** definiu o problema inteiro por uma loss: o **RMSE** (a raiz do MSE) entre as notas previstas e as notas reais dos usuários, em uma escala de 1 a 5 estrelas. O sistema da própria Netflix, o Cinematch, tinha RMSE em torno de 0,95. O prêmio de US$ 1 milhão iria para quem reduzisse esse número em 10%, e foi pago em 2009 à equipe BellKor's Pragmatic Chaos, depois de quase três anos de competição. Milhares de equipes otimizaram o mesmo número.
+> **No mundo real.** O [**Netflix Prize**](https://en.wikipedia.org/wiki/Netflix_Prize) definiu o problema inteiro por uma loss: o **RMSE** (a raiz do MSE) entre as notas previstas e as notas reais dos usuários, em uma escala de 1 a 5 estrelas. O sistema da própria Netflix, o Cinematch, tinha RMSE em torno de 0,95. O prêmio de US$ 1 milhão iria para quem reduzisse esse número em 10%, e foi pago em 2009 à equipe BellKor's Pragmatic Chaos, depois de quase três anos de competição. Milhares de equipes otimizaram o mesmo número.
 
 ### 2. Derivative e gradient
 
@@ -39,7 +39,7 @@ Derivando o MSE linear com a chain rule (o `2` vem da potência, o `xᵢ` vem de
 
 Leitura intuitiva: o gradiente em relação a `w` é o erro médio ponderado pela entrada. Exemplos com `x` grande e erro grande empurram `w` com mais força.
 
-> **No mundo real.** A **AlexNet** (Krizhevsky, Sutskever e Hinton, 2012), a rede que iniciou a era atual do Deep Learning ao vencer a competição ImageNet, tem cerca de **60 milhões de parâmetros**. A cada passo do treino, calcula-se o gradient: 60 milhões de números, um para cada parâmetro, dizendo para que lado ajustá-lo. Fazer isso milhões de vezes, sobre 1,2 milhão de imagens, só se tornou viável com GPUs; foi essa combinação que derrubou o erro da competição de cerca de 26% para cerca de 15% em um ano.
+> **No mundo real.** A **AlexNet** ([Krizhevsky, Sutskever e Hinton, 2012](https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html)), a rede que iniciou a era atual do Deep Learning ao vencer a competição ImageNet, tem cerca de **60 milhões de parâmetros**. A cada passo do treino, calcula-se o gradient: 60 milhões de números, um para cada parâmetro, dizendo para que lado ajustá-lo. Fazer isso milhões de vezes, sobre 1,2 milhão de imagens, só se tornou viável com GPUs; foi essa combinação que derrubou o erro da competição de cerca de 26% para cerca de 15% em um ano.
 
 ### 3. Gradient descent
 
@@ -60,7 +60,7 @@ Para uma loss quadrática existe um limite exato: o treino só converge se `η <
 
 **Ordens de grandeza para guardar:** treino do zero com Adam, `1e-3`; full fine-tuning de um Transformer, `1e-5` a `5e-5`; LoRA, `1e-4` a `3e-4`.
 
-> **No mundo real.** No treino da **ResNet** no ImageNet (He et al., 2015), a receita publicada foi: learning rate inicial de 0,1, **dividida por 10 cada vez que o erro de validação parava de cair**. No gráfico de treino do paper, cada divisão aparece como um degrau em que o erro despenca de repente. Passos grandes no início para avançar rápido, passos pequenos no fim para se acomodar no fundo do vale. Essa ideia, o **learning rate schedule**, é usada até hoje em praticamente todo treino.
+> **No mundo real.** No treino da **ResNet** no ImageNet ([He et al., 2015](https://arxiv.org/abs/1512.03385)), a receita publicada foi: learning rate inicial de 0,1, **dividida por 10 cada vez que o erro de validação parava de cair**. No gráfico de treino do paper, cada divisão aparece como um degrau em que o erro despenca de repente. Passos grandes no início para avançar rápido, passos pequenos no fim para se acomodar no fundo do vale. Essa ideia, o **learning rate schedule**, é usada até hoje em praticamente todo treino.
 
 ### 4. Batch, mini-batch e stochastic gradient descent
 
@@ -76,7 +76,7 @@ Vocabulário: um **step** (ou iteration) é uma atualização de pesos; uma **ep
 
 O ruído do mini-batch não é só um custo: ele ajuda a escapar de regiões ruins e funciona como regularização. Batch size e learning rate estão ligados: batch maior produz gradiente menos ruidoso e costuma permitir (e pedir) LR maior.
 
-> **No mundo real.** O conjunto de treino do **ImageNet** tem 1.281.167 imagens. A ResNet foi treinada com **batch size de 256**: cada epoch tem, portanto, cerca de 5.000 steps (1.281.167 ÷ 256), e o treino completo usou por volta de 600 mil steps. Se cada step exigisse olhar as 1,28 milhão de imagens, o mesmo treino levaria milhares de vezes mais tempo. Todo LLM atual é treinado assim, com batches de sequências de texto.
+> **No mundo real.** O conjunto de treino do **ImageNet** tem 1.281.167 imagens. A [ResNet](https://arxiv.org/abs/1512.03385) foi treinada com **batch size de 256**: cada epoch tem, portanto, cerca de 5.000 steps (1.281.167 ÷ 256), e o treino completo usou por volta de 600 mil steps. Se cada step exigisse olhar as 1,28 milhão de imagens, o mesmo treino levaria milhares de vezes mais tempo. Todo LLM atual é treinado assim, com batches de sequências de texto.
 
 ### 5. Optimizers: além do SGD
 
@@ -88,7 +88,7 @@ O ruído do mini-batch não é só um custo: ele ajuda a escapar de regiões rui
 
 Dois complementos que você usará a partir da Semana 10: **learning rate schedule** (warmup seguido de decay) e **gradient clipping** (limitar a norma do gradiente para evitar um step catastrófico).
 
-> **No mundo real.** O **BERT** (Devlin et al., Google, 2018) foi pré-treinado com Adam, learning rate de 1e-4, weight decay de 0,01 e **warmup** nos primeiros 10.000 steps, por 1 milhão de steps no total. Esses valores viraram ponto de partida para toda uma geração de modelos. O próprio paper do Adam (Kingma e Ba, 2014) sugere os valores padrão que você encontra em qualquer biblioteca: learning rate de 0,001, `beta1 = 0.9` e `beta2 = 0.999`.
+> **No mundo real.** O **BERT** ([Devlin et al., Google, 2018](https://arxiv.org/abs/1810.04805)) foi pré-treinado com Adam, learning rate de 1e-4, weight decay de 0,01 e **warmup** nos primeiros 10.000 steps, por 1 milhão de steps no total. Esses valores viraram ponto de partida para toda uma geração de modelos. O próprio paper do Adam ([Kingma e Ba, 2014](https://arxiv.org/abs/1412.6980)) sugere os valores padrão que você encontra em qualquer biblioteca: learning rate de 0,001, `beta1 = 0.9` e `beta2 = 0.999`.
 
 ### 6. Chain rule e backpropagation
 
@@ -100,7 +100,7 @@ Se `L` depende de `ŷ`, e `ŷ` depende de `w`, então `dL/dw = dL/dŷ · dŷ/dw`
 
 No Passo 9 do notebook você faz esse percurso à mão para `ŷ = w₂ · tanh(w₁x + b₁) + b₂`.
 
-> **No mundo real.** Em 1989, Yann LeCun e colegas, nos Bell Labs, treinaram com backpropagation uma rede para ler **CEPs manuscritos** em envelopes reais do Serviço Postal dos EUA (*Backpropagation Applied to Handwritten Zip Code Recognition*). Foi uma das primeiras aplicações práticas do método, proposto em sua forma moderna por Rumelhart, Hinton e Williams em 1986. A linha de redes que saiu desse trabalho chegou a ler uma parcela relevante dos cheques depositados em bancos americanos nos anos 1990.
+> **No mundo real.** Em 1989, Yann LeCun e colegas, nos Bell Labs, treinaram com backpropagation uma rede para ler **CEPs manuscritos** em envelopes reais do Serviço Postal dos EUA ([*Backpropagation Applied to Handwritten Zip Code Recognition*](https://doi.org/10.1162/neco.1989.1.4.541)). Foi uma das primeiras aplicações práticas do método, proposto em sua forma moderna por [Rumelhart, Hinton e Williams](https://doi.org/10.1038/323533a0) em 1986. A linha de redes que saiu desse trabalho chegou a ler uma parcela relevante dos cheques depositados em bancos americanos nos anos 1990.
 
 ### 7. Vanishing e exploding gradients
 
@@ -108,7 +108,7 @@ No Passo 9 do notebook você faz esse percurso à mão para `ŷ = w₂ · tanh(w
 
 Como o gradiente é um **produto** de muitos termos, em redes profundas ele pode encolher para zero (vanishing: as primeiras camadas param de aprender) ou crescer sem limite (exploding: a loss vira `nan`). `tanh` e `sigmoid` saturam e têm derivada próxima de zero nas pontas, o que agrava o vanishing. As soluções que tornaram o Deep Learning moderno possível: `ReLU` e variantes, **residual connections**, normalization layers e inicialização cuidadosa. Você as encontrará montadas no bloco Transformer (Semana 8).
 
-> **No mundo real.** O paper da **ResNet** (He et al., Microsoft Research, 2015) mostrou o problema com dados: no dataset CIFAR-10, uma rede comum de 56 camadas tinha erro **maior** que uma de 20, inclusive no treino. A solução foi a **residual connection**, um atalho que deixa o sinal pular camadas e chegar intacto ao início da rede. Com isso, treinaram redes de 152 camadas e venceram a competição ImageNet de 2015 com 3,57% de erro top-5. Todo Transformer usa o mesmo atalho.
+> **No mundo real.** O paper da **ResNet** ([He et al., Microsoft Research, 2015](https://arxiv.org/abs/1512.03385)) mostrou o problema com dados: no dataset CIFAR-10, uma rede comum de 56 camadas tinha erro **maior** que uma de 20, inclusive no treino. A solução foi a **residual connection**, um atalho que deixa o sinal pular camadas e chegar intacto ao início da rede. Com isso, treinaram redes de 152 camadas e venceram a competição ImageNet de 2015 com 3,57% de erro top-5. Todo Transformer usa o mesmo atalho.
 
 ### 8. Convexidade
 
@@ -116,7 +116,7 @@ Como o gradiente é um **produto** de muitos termos, em redes profundas ele pode
 
 A loss da regressão linear é **convex**: tem um único mínimo global, e gradient descent o encontra. A loss de uma rede neural é non-convex, cheia de local minima e saddle points. Na prática isso atrapalha menos do que se imaginava: em alta dimensão, a maioria dos mínimos locais tem loss parecida e o ruído do SGD ajuda a sair de saddle points. Mas explica por que seeds diferentes dão resultados ligeiramente diferentes.
 
-> **No mundo real.** O estudo *Fine-Tuning Pretrained Language Models: Weight Initializations, Data Orders, and Early Stopping* (Dodge et al., 2020) fez o fine-tuning do BERT centenas de vezes em tarefas do benchmark GLUE, mudando **apenas a seed**. Nos datasets pequenos, a diferença entre a melhor e a pior execução foi de vários pontos de accuracy, o suficiente para separar um resultado medíocre de um que parecia estado da arte. A conclusão prática: reporte a média de várias seeds, não a melhor execução.
+> **No mundo real.** O estudo [*Fine-Tuning Pretrained Language Models: Weight Initializations, Data Orders, and Early Stopping*](https://arxiv.org/abs/2002.06305) (Dodge et al., 2020) fez o fine-tuning do BERT centenas de vezes em tarefas do benchmark GLUE, mudando **apenas a seed**. Nos datasets pequenos, a diferença entre a melhor e a pior execução foi de vários pontos de accuracy, o suficiente para separar um resultado medíocre de um que parecia estado da arte. A conclusão prática: reporte a média de várias seeds, não a melhor execução.
 
 ### 9. Por que feature scaling importa (ligação com a Semana 1)
 
@@ -124,7 +124,7 @@ A loss da regressão linear é **convex**: tem um único mínimo global, e gradi
 
 Se uma feature vale milhões e outra décimos, a loss surface vira um vale estreito: curvatura enorme em uma direção, mínima na outra. A LR precisa ser pequena por causa da primeira e fica lenta demais para a segunda. Padronizar arredonda o vale. O número que mede esse desbalanço é o **condition number** da matriz de curvatura.
 
-> **No mundo real.** O paper de **Batch Normalization** (Ioffe e Szegedy, Google, 2015) levou a ideia para dentro da rede: em vez de padronizar só os dados de entrada, padroniza-se o sinal entre as camadas, a cada batch. Aplicada a um modelo de classificação de imagens no ImageNet, a técnica atingiu a mesma accuracy com **14 vezes menos steps de treino**. As variantes usadas em LLMs (`LayerNorm`, `RMSNorm`) descendem diretamente dessa ideia.
+> **No mundo real.** O paper de **Batch Normalization** ([Ioffe e Szegedy, Google, 2015](https://arxiv.org/abs/1502.03167)) levou a ideia para dentro da rede: em vez de padronizar só os dados de entrada, padroniza-se o sinal entre as camadas, a cada batch. Aplicada a um modelo de classificação de imagens no ImageNet, a técnica atingiu a mesma accuracy com **14 vezes menos steps de treino**. As variantes usadas em LLMs (`LayerNorm`, `RMSNorm`) descendem diretamente dessa ideia.
 
 ### 10. Gradient checking
 
@@ -132,7 +132,7 @@ Se uma feature vale milhões e outra décimos, a loss surface vira um vale estre
 
 Uma derivada pode ser aproximada por finite differences: `(L(θ + ε) − L(θ − ε)) / 2ε`. Comparar o gradiente analítico com o numérico é a forma clássica de testar uma implementação de backprop. É lento demais para treinar, mas é o melhor teste unitário que existe para código de gradiente.
 
-> **No mundo real.** O **PyTorch** usa exatamente esse método para se testar. A função `torch.autograd.gradcheck` compara, por diferenças finitas, o gradient calculado pelo autograd com o gradient numérico, e a suíte de testes da biblioteca a aplica às suas operações matemáticas. Quem escreve uma operação nova com backward próprio (`torch.autograd.Function`) é orientado pela documentação a validá-la com `gradcheck` antes de usar.
+> **No mundo real.** O **PyTorch** usa exatamente esse método para se testar. A função `torch.autograd.gradcheck` compara, por diferenças finitas, o gradient calculado pelo autograd com o gradient numérico, e a suíte de testes da biblioteca a aplica às suas operações matemáticas. Quem escreve uma operação nova com backward próprio (`torch.autograd.Function`) é orientado pela [documentação](https://docs.pytorch.org/docs/stable/notes/extending.html) a validá-la com `gradcheck` antes de usar.
 
 ## Erros comuns
 

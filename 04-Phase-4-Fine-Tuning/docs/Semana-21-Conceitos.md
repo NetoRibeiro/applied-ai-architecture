@@ -26,7 +26,7 @@ O fine-tuning se justifica quando ganha em qualidade **ou** quando entrega a mes
 
 Custos que costumam ser esquecidos: retreinar quando o base model for atualizado ou descontinuado, manter o dataset, e operar o serving de um modelo próprio.
 
-> **No mundo real.** O estudo **Medprompt** (Nori et al., Microsoft, 2023) mostrou a força dos degraus baixos: o GPT-4, sem nenhum fine-tuning, usando apenas técnicas de prompt (escolha dinâmica de exemplos, raciocínio passo a passo e votação entre respostas), superou no benchmark de questões médicas MedQA modelos que haviam sido especialmente ajustados para medicina, passando de 90% de acerto. Prompt bem feito é uma baseline séria.
+> **No mundo real.** O estudo **Medprompt** ([Nori et al., Microsoft, 2023](https://arxiv.org/abs/2311.16452)) mostrou a força dos degraus baixos: o GPT-4, sem nenhum fine-tuning, usando apenas técnicas de prompt (escolha dinâmica de exemplos, raciocínio passo a passo e votação entre respostas), superou no benchmark de questões médicas MedQA modelos que haviam sido especialmente ajustados para medicina, passando de 90% de acerto. Prompt bem feito é uma baseline séria.
 
 ### 2. Métricas por tipo de tarefa
 
@@ -43,7 +43,7 @@ Sobre as métricas de overlap: **ROUGE** mede sobreposição de n-grams com a re
 
 Para structured output, o **parse rate** é a primeira métrica: um modelo que acerta o conteúdo e quebra o formato quebra o sistema que o consome (Semana 26). Depois vêm a validade contra o schema e a accuracy por campo. Exact match do objeto inteiro é a mais rígida.
 
-> **No mundo real.** O estudo *To Ship or Not to Ship* (Kocmi et al., Microsoft, 2021) comparou métricas automáticas de tradução com julgamentos humanos em milhares de pares de sistemas. A métrica tradicional **BLEU**, baseada em palavras em comum, foi a que menos concordou com os humanos na decisão de qual sistema era melhor; métricas baseadas em modelos, como o COMET, concordaram bem mais. Os autores recomendaram abandonar o BLEU como critério de decisão.
+> **No mundo real.** O estudo [*To Ship or Not to Ship*](https://arxiv.org/abs/2107.10821) (Kocmi et al., Microsoft, 2021) comparou métricas automáticas de tradução com julgamentos humanos em milhares de pares de sistemas. A métrica tradicional **BLEU**, baseada em palavras em comum, foi a que menos concordou com os humanos na decisão de qual sistema era melhor; métricas baseadas em modelos, como o COMET, concordaram bem mais. Os autores recomendaram abandonar o BLEU como critério de decisão.
 
 ### 3. Pairwise comparison
 
@@ -51,7 +51,7 @@ Para structured output, o **parse rate** é a primeira métrica: um modelo que a
 
 Para geração aberta, pedir a um avaliador (humano ou LLM) que escolha entre a resposta A e a B é mais confiável do que pedir uma nota absoluta. O **win rate** entre dois modelos, com as posições A/B embaralhadas para evitar position bias, é uma métrica simples e sensível. É também o formato de dado que alimenta o DPO (Semana 22).
 
-> **No mundo real.** A **Chatbot Arena**, criada pelo grupo LMSYS de Berkeley em 2023, funciona assim: o visitante faz uma pergunta, recebe respostas de dois modelos anônimos e vota. Com milhões de votos acumulados, calcula-se um ranking no estilo **Elo**, o sistema do xadrez. Tornou-se uma das referências mais consultadas para comparar LLMs, justamente por se basear em preferências humanas em vez de provas de múltipla escolha.
+> **No mundo real.** A [**Chatbot Arena**](https://arxiv.org/abs/2403.04132), criada pelo grupo LMSYS de Berkeley em 2023, funciona assim: o visitante faz uma pergunta, recebe respostas de dois modelos anônimos e vota. Com milhões de votos acumulados, calcula-se um ranking no estilo **Elo**, o sistema do xadrez. Tornou-se uma das referências mais consultadas para comparar LLMs, justamente por se basear em preferências humanas em vez de provas de múltipla escolha.
 
 ### 4. In-distribution vs. out-of-distribution
 
@@ -63,7 +63,7 @@ No notebook, espere ver um campo generalizar melhor que o outro: aquele cuja pis
 
 Como reduzir o gap: mais diversidade no dataset (paráfrases, vários autores), dados reais em vez de templates, e regularization.
 
-> **No mundo real.** O estudo *Do ImageNet Classifiers Generalize to ImageNet?* (Recht et al., 2019) construiu um novo test set seguindo com todo o cuidado o mesmo processo do original. Mesmo assim, todos os modelos testados perderam de 11 a 14 pontos percentuais de accuracy. Pequenas diferenças na coleta dos dados, imperceptíveis para pessoas, bastaram. A queda fora da distribuição de treino é a regra, não a exceção.
+> **No mundo real.** O estudo [*Do ImageNet Classifiers Generalize to ImageNet?*](https://arxiv.org/abs/1902.10811) (Recht et al., 2019) construiu um novo test set seguindo com todo o cuidado o mesmo processo do original. Mesmo assim, todos os modelos testados perderam de 11 a 14 pontos percentuais de accuracy. Pequenas diferenças na coleta dos dados, imperceptíveis para pessoas, bastaram. A queda fora da distribuição de treino é a regra, não a exceção.
 
 ### 5. Robustness
 
@@ -71,7 +71,7 @@ Como reduzir o gap: mais diversidade no dataset (paráfrases, vários autores), 
 
 Além do OOD, vale testar: erros de digitação, textos muito curtos e muito longos, outro idioma, entradas vazias ou fora do escopo (o modelo deveria recusar ou devolver uma categoria "outros"?), e **adversarial inputs** (o texto do chamado contém instruções). Um extractor ajustado ainda é um LLM e ainda é suscetível a prompt injection.
 
-> **No mundo real.** O paper **CheckList** (Ribeiro et al., melhor paper do ACL 2020) aplicou testes desse tipo a serviços comerciais de análise de sentimento da Microsoft, do Google e da Amazon, e a modelos de pesquisa de ponta. Todos falharam em casos elementares, como frases com negação (*não é um voo ruim*) ou a simples troca de um nome de pessoa ou de lugar, apesar das notas altas nos benchmarks.
+> **No mundo real.** O paper [**CheckList**](https://arxiv.org/abs/2005.04118) (Ribeiro et al., melhor paper do ACL 2020) aplicou testes desse tipo a serviços comerciais de análise de sentimento da Microsoft, do Google e da Amazon, e a modelos de pesquisa de ponta. Todos falharam em casos elementares, como frases com negação (*não é um voo ruim*) ou a simples troca de um nome de pessoa ou de lugar, apesar das notas altas nos benchmarks.
 
 ### 6. Forgetting
 
@@ -81,7 +81,7 @@ Verifique se o modelo ajustado ainda responde bem a pedidos gerais. Em LoRA o ri
 
 Quando o modelo ajustado é usado **só** para a tarefa estreita, algum forgetting é aceitável. Quando ele substitui o modelo geral, não.
 
-> **No mundo real.** O estudo *An Empirical Study of Catastrophic Forgetting in Large Language Models During Continual Fine-tuning* (Luo et al., 2023) ajustou vários LLMs abertos em sequências de tarefas e mediu o conhecimento geral, o raciocínio e a compreensão de leitura depois de cada etapa. O esquecimento apareceu em todos os modelos testados e, nos experimentos, tendeu a ser mais severo nos modelos maiores da mesma família.
+> **No mundo real.** O estudo [*An Empirical Study of Catastrophic Forgetting in Large Language Models During Continual Fine-tuning*](https://arxiv.org/abs/2308.08747) (Luo et al., 2023) ajustou vários LLMs abertos em sequências de tarefas e mediu o conhecimento geral, o raciocínio e a compreensão de leitura depois de cada etapa. O esquecimento apareceu em todos os modelos testados e, nos experimentos, tendeu a ser mais severo nos modelos maiores da mesma família.
 
 ### 7. Custo por requisição
 
@@ -101,7 +101,7 @@ Few-shot com dez exemplos pode multiplicar os input tokens por dez. **Prompt cac
 
 Com 40 a 200 exemplos de teste, diferenças de poucos pontos são ruído. Use o bootstrap (Semana 15) ou, para taxas, um intervalo de confiança binomial. Treine com duas ou três seeds se o resultado for decisivo.
 
-> **No mundo real.** O paper *With Little Power Comes Great Responsibility* (Card et al., 2020) analisou a literatura de processamento de linguagem e concluiu que muitos experimentos têm conjuntos de teste pequenos demais para detectar as melhorias que anunciam. Em tarefas populares do benchmark GLUE, por exemplo, diferenças típicas de um ponto estavam abaixo do que o tamanho do teste permitia distinguir com segurança.
+> **No mundo real.** O paper [*With Little Power Comes Great Responsibility*](https://arxiv.org/abs/2010.06595) (Card et al., 2020) analisou a literatura de processamento de linguagem e concluiu que muitos experimentos têm conjuntos de teste pequenos demais para detectar as melhorias que anunciam. Em tarefas populares do benchmark GLUE, por exemplo, diferenças típicas de um ponto estavam abaixo do que o tamanho do teste permitia distinguir com segurança.
 
 ### 9. Merge e deployment
 
@@ -118,7 +118,7 @@ Com 40 a 200 exemplos de teste, diferenças de poucos pontos são ruído. Use o 
 
 Confirme sempre que o modelo fundido produz a mesma saída que o base + adapter, como o notebook faz.
 
-> **No mundo real.** O projeto **LoRA Land** (Predibase, 2024) publicou mais de 25 adaptadores do Mistral 7B, cada um ajustado para uma tarefa, todos servidos a partir de **uma única GPU** com um único modelo base. Segundo os autores, vários deles superavam o GPT-4 na respectiva tarefa. Servidores de inference como o vLLM oferecem o mesmo recurso: o adaptador é escolhido por requisição.
+> **No mundo real.** O projeto [**LoRA Land**](https://arxiv.org/abs/2405.00732) (Predibase, 2024) publicou mais de 25 adaptadores do Mistral 7B, cada um ajustado para uma tarefa, todos servidos a partir de **uma única GPU** com um único modelo base. Segundo os autores, vários deles superavam o GPT-4 na respectiva tarefa. Servidores de inference como o vLLM oferecem o mesmo recurso: o adaptador é escolhido por requisição.
 
 ### 10. Model card e registro
 
@@ -126,7 +126,7 @@ Confirme sempre que o modelo fundido produz a mesma saída que o base + adapter,
 
 Guarde junto do modelo: base model e versão, versão do dataset, hyperparameters, métricas in-distribution e OOD, comparação com zero-shot e few-shot, uso pretendido, usos fora do escopo, limitações e riscos conhecidos. É o conteúdo de um **model card** e a entrada do Model Registry (Semana 24). Um auditor, ou você mesmo em seis meses, deve conseguir responder "por que este modelo está em produção?" lendo esse documento.
 
-> **No mundo real.** O conceito vem do paper *Model Cards for Model Reporting* (Mitchell et al., Google, 2019), que propôs relatar o desempenho do modelo separado por grupos relevantes, e não só a média. No **Hugging Face Hub**, o model card é o `README.md` de cada repositório, com campos padronizados. A documentação técnica exigida pelo **EU AI Act** para sistemas de alto risco cobre, em boa parte, os mesmos itens.
+> **No mundo real.** O conceito vem do paper [*Model Cards for Model Reporting*](https://arxiv.org/abs/1810.03993) (Mitchell et al., Google, 2019), que propôs relatar o desempenho do modelo separado por grupos relevantes, e não só a média. No **Hugging Face Hub**, o model card é o `README.md` de cada repositório, com campos padronizados. A documentação técnica exigida pelo **EU AI Act** para sistemas de alto risco cobre, em boa parte, os mesmos itens.
 
 ### 11. Regression testing
 
@@ -134,7 +134,7 @@ Guarde junto do modelo: base model e versão, versão do dataset, hyperparameter
 
 O conjunto de avaliação desta semana vira um teste automático: toda nova versão do modelo (novo dataset, novo base model, nova quantization) precisa igualar ou superar a anterior nas mesmas métricas antes de ser promovida. É o equivalente, para modelos, do golden set do RAG (Semana 16).
 
-> **No mundo real.** Em março de 2023, a OpenAI abriu o código do **OpenAI Evals**, o framework que usa internamente para verificar se uma nova versão de modelo regrediu em tarefas conhecidas, e convidou a comunidade a contribuir com casos de teste. A motivação declarada foi que, sem avaliações escritas, é muito difícil saber se uma mudança de modelo ou de prompt melhorou ou piorou uma aplicação.
+> **No mundo real.** Em março de 2023, a OpenAI abriu o código do [**OpenAI Evals**](https://github.com/openai/evals), o framework que usa internamente para verificar se uma nova versão de modelo regrediu em tarefas conhecidas, e convidou a comunidade a contribuir com casos de teste. A motivação declarada foi que, sem avaliações escritas, é muito difícil saber se uma mudança de modelo ou de prompt melhorou ou piorou uma aplicação.
 
 ## Erros comuns
 

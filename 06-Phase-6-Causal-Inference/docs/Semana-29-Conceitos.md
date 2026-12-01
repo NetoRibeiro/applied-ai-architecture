@@ -30,7 +30,7 @@ Nem toda variável deve ser controlada:
 
 Regra prática: só use covariáveis medidas **antes** do tratamento.
 
-> **No mundo real.** Durante anos, estudos observacionais, como o *Nurses' Health Study*, indicaram que a terapia de reposição hormonal reduzia doenças cardíacas em mulheres. Em 2002, o experimento randomizado **Women's Health Initiative**, com mais de 16 mil participantes, foi interrompido antes do previsto: a terapia aumentava o risco. As mulheres que optavam pela terapia eram mais saudáveis e tinham mais acesso a cuidados médicos; o benefício aparente vinha dessa diferença.
+> **No mundo real.** Durante anos, estudos observacionais, como o *Nurses' Health Study*, indicaram que a terapia de reposição hormonal reduzia doenças cardíacas em mulheres. Em 2002, o experimento randomizado [**Women's Health Initiative**](https://doi.org/10.1001/jama.288.3.321), com mais de 16 mil participantes, foi interrompido antes do previsto: a terapia aumentava o risco. As mulheres que optavam pela terapia eram mais saudáveis e tinham mais acesso a cuidados médicos; o benefício aparente vinha dessa diferença.
 
 ### 2. As hipóteses de identificação
 
@@ -41,7 +41,7 @@ Para estimar o efeito com dados observacionais ajustando por covariáveis `X`:
 - **Unconfoundedness / ignorability (selection on observables):** dado `X`, o tratamento é "como se fosse" sorteado. Todos os confounders estão em `X`. **Não é testável.**
 - **Overlap / positivity (common support):** para todo perfil `X`, há chance de ser tratado e de não ser. É verificável.
 
-> **No mundo real.** LaLonde (1986) fez o teste mais conhecido dessas hipóteses. Ele partiu de um experimento randomizado de treinamento profissional, com efeito conhecido, trocou o grupo de controle sorteado por pessoas de pesquisas nacionais e aplicou os métodos estatísticos da época. As estimativas divergiram muito do valor experimental, algumas com o sinal oposto. O paper abalou a confiança nos métodos observacionais e motivou duas décadas de pesquisa.
+> **No mundo real.** [LaLonde (1986)](https://www.jstor.org/stable/1806062) fez o teste mais conhecido dessas hipóteses. Ele partiu de um experimento randomizado de treinamento profissional, com efeito conhecido, trocou o grupo de controle sorteado por pessoas de pesquisas nacionais e aplicou os métodos estatísticos da época. As estimativas divergiram muito do valor experimental, algumas com o sinal oposto. O paper abalou a confiança nos métodos observacionais e motivou duas décadas de pesquisa.
 
 ### 3. Propensity score
 
@@ -51,7 +51,7 @@ Para estimar o efeito com dados observacionais ajustando por covariáveis `X`:
 
 O propensity score é um **balancing score**: seu propósito é equilibrar as covariáveis entre os grupos, não prever bem o tratamento. Um modelo de propensity com AUC altíssimo é má notícia: significa pouca sobreposição.
 
-> **No mundo real.** Dehejia e Wahba (1999) voltaram aos dados de LaLonde usando propensity score, conceito proposto por Rosenbaum e Rubin em 1983. Restringindo a comparação a pessoas com scores semelhantes, obtiveram estimativas próximas do resultado experimental, de cerca de 1.800 dólares de ganho anual de renda. O resultado reabilitou os métodos observacionais, com a ressalva, muito discutida depois, de que ele depende das variáveis disponíveis.
+> **No mundo real.** [Dehejia e Wahba (1999)](https://doi.org/10.1080/01621459.1999.10473858) voltaram aos dados de LaLonde usando propensity score, conceito proposto por [Rosenbaum e Rubin](https://doi.org/10.1093/biomet/70.1.41) em 1983. Restringindo a comparação a pessoas com scores semelhantes, obtiveram estimativas próximas do resultado experimental, de cerca de 1.800 dólares de ganho anual de renda. O resultado reabilitou os métodos observacionais, com a ressalva, muito discutida depois, de que ele depende das variáveis disponíveis.
 
 ### 4. PSM passo a passo
 
@@ -65,7 +65,7 @@ O propensity score é um **balancing score**: seu propósito é equilibrar as co
 
 Se o balance não for atingido, volte ao passo 1 e melhore o modelo de propensity (interações, termos não lineares). O outcome só deve ser olhado depois que o balance estiver aceitável: é o equivalente observacional de pré-registrar a análise.
 
-> **No mundo real.** O estudo de Connors et al. (JAMA, 1996) aplicou o método a 5.735 pacientes de UTI para avaliar o cateterismo cardíaco direito, procedimento muito usado e nunca testado em experimento. Comparando pacientes com probabilidade semelhante de receber o cateter, o procedimento apareceu associado a **maior** mortalidade em 30 dias. O resultado provocou a realização de experimentos randomizados, que não encontraram o benefício que se supunha.
+> **No mundo real.** O estudo de [Connors et al.](https://doi.org/10.1001/jama.1996.03540110043030) (JAMA, 1996) aplicou o método a 5.735 pacientes de UTI para avaliar o cateterismo cardíaco direito, procedimento muito usado e nunca testado em experimento. Comparando pacientes com probabilidade semelhante de receber o cateter, o procedimento apareceu associado a **maior** mortalidade em 30 dias. O resultado provocou a realização de experimentos randomizados, que não encontraram o benefício que se supunha.
 
 ### 5. Alternativas ao matching
 
@@ -76,7 +76,7 @@ Se o balance não for atingido, volte ao passo 1 e melhore o modelo de propensit
 - **Doubly robust (AIPW):** combina um modelo de outcome com um de propensity; é consistente se **pelo menos um** dos dois estiver correto. É a recomendação atual.
 - **Double Machine Learning** e **meta-learners** (S-, T-, X-learner): estendem a ideia para modelos flexíveis e para efeitos heterogêneos (CATE / uplift modeling).
 
-> **No mundo real.** O paper *Why Propensity Scores Should Not Be Used for Matching* (King e Nielsen, 2019) mostrou, com simulações e dados reais, que formar pares pelo score pode aumentar o desequilíbrio entre os grupos e a dependência das escolhas do analista, sobretudo quando se descartam muitas observações. Os autores recomendam outras formas de matching ou o uso do score como peso. O paper mudou a recomendação padrão em várias áreas.
+> **No mundo real.** O paper [*Why Propensity Scores Should Not Be Used for Matching*](https://doi.org/10.1017/pan.2019.11) (King e Nielsen, 2019) mostrou, com simulações e dados reais, que formar pares pelo score pode aumentar o desequilíbrio entre os grupos e a dependência das escolhas do analista, sobretudo quando se descartam muitas observações. Os autores recomendam outras formas de matching ou o uso do score como peso. O paper mudou a recomendação padrão em várias áreas.
 
 ### 6. O limite: unobserved confounding
 
@@ -86,7 +86,7 @@ PSM só corrige o que foi **medido**. Se a motivação da pessoa não está nos 
 
 O que fazer: **sensitivity analysis** (quão forte precisaria ser um confounder oculto para anular o resultado? Rosenbaum bounds, E-value), buscar proxies do confounder, ou mudar de estratégia de identificação.
 
-> **No mundo real.** Nos anos 1950, críticos como o estatístico Ronald Fisher diziam que a associação entre cigarro e câncer de pulmão poderia vir de um fator genético oculto. Cornfield e colegas (1959) responderam com uma conta: para explicar um risco nove vezes maior entre fumantes, esse fator teria de ser pelo menos nove vezes mais comum entre fumantes do que entre não fumantes. Nenhum candidato chegava perto. Foi a primeira sensitivity analysis formal.
+> **No mundo real.** Nos anos 1950, críticos como o estatístico Ronald Fisher diziam que a associação entre cigarro e câncer de pulmão poderia vir de um fator genético oculto. [Cornfield e colegas (1959)](https://doi.org/10.1093/jnci/22.1.173) responderam com uma conta: para explicar um risco nove vezes maior entre fumantes, esse fator teria de ser pelo menos nove vezes mais comum entre fumantes do que entre não fumantes. Nenhum candidato chegava perto. Foi a primeira sensitivity analysis formal.
 
 ### 7. Instrumental variables
 
@@ -102,7 +102,7 @@ Para a interpretação como LATE, acrescenta-se **monotonicity**: o instrumento 
 
 Exemplo: a distância da mesa até a sala de treinamento. Quem senta perto faz mais o curso de IA (relevance); a distância não muda o salário por outra via (exclusion) e não tem relação com a motivação (independence).
 
-> **No mundo real.** Angrist (1990) usou o sorteio de convocação para a Guerra do Vietnã, que definia a ordem de chamada pelas datas de nascimento. A data sorteada influenciava a chance de servir e não tinha nenhuma relação com a capacidade de ganhar dinheiro. Com esse instrumento, ele estimou que, no início dos anos 1980, os veteranos brancos ganhavam cerca de 15% menos do que ganhariam sem ter servido.
+> **No mundo real.** [Angrist (1990)](https://www.jstor.org/stable/2006669) usou o sorteio de convocação para a Guerra do Vietnã, que definia a ordem de chamada pelas datas de nascimento. A data sorteada influenciava a chance de servir e não tinha nenhuma relação com a capacidade de ganhar dinheiro. Com esse instrumento, ele estimou que, no início dos anos 1980, os veteranos brancos ganhavam cerca de 15% menos do que ganhariam sem ter servido.
 
 ### 8. 2SLS e o Wald estimator
 
@@ -126,7 +126,7 @@ Cuidados:
 - Os erros-padrão do segundo estágio feito "à mão" estão errados; use uma biblioteca (`linearmodels.IV2SLS`).
 - IV troca viés por variância: os intervalos são bem mais largos que os do OLS.
 
-> **No mundo real.** Angrist e Krueger (1991) usaram o trimestre de nascimento como instrumento para a escolaridade: pelas regras escolares americanas, quem nasce no início do ano pode abandonar a escola com menos tempo de estudo. Estimaram um retorno de cerca de 7,5% de renda por ano de escola. Bound, Jaeger e Baker (1995) mostraram depois que o instrumento era fraco, e que isso podia enviesar o resultado mesmo com centenas de milhares de observações.
+> **No mundo real.** [Angrist e Krueger (1991)](https://doi.org/10.2307/2937954) usaram o trimestre de nascimento como instrumento para a escolaridade: pelas regras escolares americanas, quem nasce no início do ano pode abandonar a escola com menos tempo de estudo. Estimaram um retorno de cerca de 7,5% de renda por ano de escola. [Bound, Jaeger e Baker (1995)](https://doi.org/10.1080/01621459.1995.10476536) mostraram depois que o instrumento era fraco, e que isso podia enviesar o resultado mesmo com centenas de milhares de observações.
 
 ### 9. Instrumentos em produtos digitais
 
@@ -136,7 +136,7 @@ O melhor instrumento é um sorteio que você controla: um **encouragement design
 
 Outras fontes de instrumentos: atribuição aleatória de atendentes ou revisores (judge / examiner designs), falhas técnicas aleatórias, regras de elegibilidade com corte arbitrário (o que leva a **Regression Discontinuity Design**, um parente próximo).
 
-> **No mundo real.** Peysakhovich e Eckles (2018), então no **Facebook**, propuseram usar o acervo de milhares de A/B tests já realizados como um conjunto de instrumentos: cada teste desloca um pouco certos comportamentos dos usuários, e a combinação de todos permite estimar o efeito desses comportamentos sobre resultados de longo prazo. O trabalho mostra como o histórico de experimentos de uma empresa pode ser reutilizado para perguntas novas.
+> **No mundo real.** [Peysakhovich e Eckles (2018)](https://arxiv.org/abs/1701.01140), então no **Facebook**, propuseram usar o acervo de milhares de A/B tests já realizados como um conjunto de instrumentos: cada teste desloca um pouco certos comportamentos dos usuários, e a combinação de todos permite estimar o efeito desses comportamentos sobre resultados de longo prazo. O trabalho mostra como o histórico de experimentos de uma empresa pode ser reutilizado para perguntas novas.
 
 ## Erros comuns
 

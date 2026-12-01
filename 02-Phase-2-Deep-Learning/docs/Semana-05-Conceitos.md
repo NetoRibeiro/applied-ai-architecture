@@ -29,7 +29,7 @@ Um **MLP** (multi-layer perceptron) é `Linear → activation → Linear → …
 
 O bloco feed-forward dentro de cada camada de um Transformer é exatamente um MLP de duas camadas.
 
-> **No mundo real.** O paper da **AlexNet** (2012) mediu a diferença: em um teste no dataset CIFAR-10, a rede com `ReLU` chegou a 25% de erro de treino **seis vezes mais rápido** que a mesma rede com `tanh`, a ativação padrão até então. Os autores afirmam que não teriam conseguido treinar uma rede daquele tamanho com as ativações tradicionais. Desde então, `ReLU` e suas variantes (`GELU`, `SiLU`) são o padrão.
+> **No mundo real.** O [paper da **AlexNet**](https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) (2012) mediu a diferença: em um teste no dataset CIFAR-10, a rede com `ReLU` chegou a 25% de erro de treino **seis vezes mais rápido** que a mesma rede com `tanh`, a ativação padrão até então. Os autores afirmam que não teriam conseguido treinar uma rede daquele tamanho com as ativações tradicionais. Desde então, `ReLU` e suas variantes (`GELU`, `SiLU`) são o padrão.
 
 ### 2. `nn.Module`
 
@@ -42,7 +42,7 @@ Uma classe com `__init__` (declara as layers, cujos pesos viram `nn.Parameter` a
 - `nn.Sequential`: atalho para pilhas simples.
 - `nn.ModuleList`: lista de módulos que o PyTorch enxerga (uma lista Python comum não registra os parâmetros).
 
-> **No mundo real.** A `resnet50` da biblioteca `torchvision`, um dos modelos de visão mais usados na indústria, é um `nn.Module` feito de blocos repetidos (`Bottleneck`), cada um composto de `Conv2d`, `BatchNorm2d` e `ReLU`. `sum(p.numel() for p in model.parameters())` devolve cerca de **25,6 milhões** de parâmetros. Trocar a última layer por uma nova, com o número de classes do seu problema, é uma linha de código: é assim que a maior parte dos classificadores de imagem corporativos nasce.
+> **No mundo real.** A `resnet50` da biblioteca `torchvision`, [um dos modelos de visão mais usados na indústria](https://docs.pytorch.org/vision/stable/models/generated/torchvision.models.resnet50.html), é um `nn.Module` feito de blocos repetidos (`Bottleneck`), cada um composto de `Conv2d`, `BatchNorm2d` e `ReLU`. `sum(p.numel() for p in model.parameters())` devolve cerca de **25,6 milhões** de parâmetros. Trocar a última layer por uma nova, com o número de classes do seu problema, é uma linha de código: é assim que a maior parte dos classificadores de imagem corporativos nasce.
 
 ### 3. `Dataset` e `DataLoader`
 
@@ -54,7 +54,7 @@ Argumentos que importam: `batch_size`; `shuffle=True` no treino (e `False` na va
 
 Separar dados do modelo é o que permite trocar um CSV por um corpus de 100 GB sem tocar no loop.
 
-> **No mundo real.** O conjunto de treino do **ImageNet** tem 1,28 milhão de fotos e ocupa mais de 130 GB em disco: não cabe na memória de uma máquina comum. O `torchvision.datasets.ImageFolder` (um `Dataset`) lê cada foto do disco só quando ela é pedida, e o `DataLoader`, com vários `num_workers`, carrega e redimensiona as imagens em paralelo enquanto a GPU treina. Sem essa divisão de trabalho, a GPU passaria a maior parte do tempo esperando dados.
+> **No mundo real.** O conjunto de treino do **ImageNet** tem 1,28 milhão de fotos e ocupa mais de 130 GB em disco: não cabe na memória de uma máquina comum. O `torchvision.datasets.ImageFolder` (um `Dataset`) [lê cada foto do disco só quando ela é pedida](https://docs.pytorch.org/vision/stable/generated/torchvision.datasets.ImageFolder.html), e o `DataLoader`, com vários `num_workers`, carrega e redimensiona as imagens em paralelo enquanto a GPU treina. Sem essa divisão de trabalho, a GPU passaria a maior parte do tempo esperando dados.
 
 ### 4. Logits, softmax e cross-entropy
 
@@ -74,7 +74,7 @@ Para duas classes, `nn.BCEWithLogitsLoss` faz o mesmo com um único logit e `sig
 
 Em um language model, as "classes" são os tokens do vocabulário e a mesma loss é aplicada em cada posição da sequência.
 
-> **No mundo real.** O **GPT-2** escolhe a próxima palavra entre 50.257 tokens: é uma classificação com 50.257 classes, repetida a cada posição do texto. Antes de qualquer treino, o modelo chuta ao acaso e a cross-entropy fica em torno de `ln(50257) ≈ 10,8`. O README do nanoGPT usa exatamente esse número como verificação de que o código está certo; ao fim do treino no OpenWebText, a loss cai para cerca de 2,85.
+> **No mundo real.** O **GPT-2** escolhe a próxima palavra entre 50.257 tokens: é uma classificação com 50.257 classes, repetida a cada posição do texto. Antes de qualquer treino, o modelo chuta ao acaso e a cross-entropy fica em torno de `ln(50257) ≈ 10,8`. O [README do nanoGPT](https://github.com/karpathy/nanoGPT) usa exatamente esse número como verificação de que o código está certo; ao fim do treino no OpenWebText, a loss cai para cerca de 2,85.
 
 ### 5. `model.train()` vs. `model.eval()`
 
@@ -85,7 +85,7 @@ Em um language model, as "classes" são os tokens do vocabulário e a mesma loss
 
 São coisas diferentes: `eval()` muda o **comportamento** das layers; `no_grad()` desliga o **registro de gradientes**. Esquecer `eval()` é um bug clássico: as métricas de validation ficam ruidosas e piores sem motivo aparente.
 
-> **No mundo real.** A **AlexNet** usou dropout de 50% nas duas primeiras camadas densas, e o paper registra que, sem ele, a rede sofria overfitting substancial. No teste, todos os neurônios ficam ativos e as saídas são ajustadas para compensar. É a razão histórica de todo framework ter um modo de treino e um modo de avaliação. O mesmo interruptor controla o `BatchNorm`, presente em quase todo modelo de visão.
+> **No mundo real.** A [**AlexNet**](https://papers.nips.cc/paper/2012/hash/c399862d3b9d6b76c8436e924a68c45b-Abstract.html) usou dropout de 50% nas duas primeiras camadas densas, e o paper registra que, sem ele, a rede sofria overfitting substancial. No teste, todos os neurônios ficam ativos e as saídas são ajustadas para compensar. É a razão histórica de todo framework ter um modo de treino e um modo de avaliação. O mesmo interruptor controla o `BatchNorm`, presente em quase todo modelo de visão.
 
 ### 6. Train, validation e test
 
@@ -123,7 +123,7 @@ O espaço entre as duas curvas é o **generalization gap**. Esse é o **bias-var
 
 Em fine-tuning de LLMs, overfitting aparece como o modelo decorando o instruction dataset: train loss perto de zero e respostas que só funcionam para os exemplos vistos.
 
-> **No mundo real.** A receita de fine-tuning publicada com o **BERT** (Devlin et al., 2018) usa dropout de 0,1 em todas as camadas e weight decay de 0,01, com apenas 2 a 4 epochs. São valores pequenos, e deliberados: o modelo tem 110 milhões de parâmetros e muitos datasets de fine-tuning têm poucos milhares de exemplos, uma proporção em que decorar seria trivial. Esses mesmos valores são o padrão da biblioteca `transformers` até hoje.
+> **No mundo real.** A receita de fine-tuning publicada com o **BERT** ([Devlin et al., 2018](https://arxiv.org/abs/1810.04805)) usa dropout de 0,1 em todas as camadas e weight decay de 0,01, com apenas 2 a 4 epochs. São valores pequenos, e deliberados: o modelo tem 110 milhões de parâmetros e muitos datasets de fine-tuning têm poucos milhares de exemplos, uma proporção em que decorar seria trivial. Esses mesmos valores são o padrão da biblioteca `transformers` até hoje.
 
 ### 9. Initialization
 
@@ -131,7 +131,7 @@ Em fine-tuning de LLMs, overfitting aparece como o modelo decorando o instructio
 
 Pesos começam aleatórios, mas a escala importa: grande demais e as ativações explodem; pequena demais e os gradientes somem. `nn.Linear` usa Kaiming initialization por padrão, calibrada para manter a variância das ativações estável entre layers. Fixe `torch.manual_seed` para comparar experimentos.
 
-> **No mundo real.** O paper *Delving Deep into Rectifiers* (He et al., Microsoft, 2015) propôs a **Kaiming initialization**, calibrada para redes com `ReLU`. Uma rede de 30 camadas que não convergia com a inicialização anterior passou a treinar normalmente. O modelo resultante atingiu 4,94% de erro top-5 no ImageNet, o primeiro resultado publicado abaixo da estimativa de erro humano na tarefa (5,1%). É a inicialização padrão do `nn.Linear` e do `nn.Conv2d` no PyTorch.
+> **No mundo real.** O paper [*Delving Deep into Rectifiers*](https://arxiv.org/abs/1502.01852) (He et al., Microsoft, 2015) propôs a **Kaiming initialization**, calibrada para redes com `ReLU`. Uma rede de 30 camadas que não convergia com a inicialização anterior passou a treinar normalmente. O modelo resultante atingiu 4,94% de erro top-5 no ImageNet, o primeiro resultado publicado abaixo da estimativa de erro humano na tarefa (5,1%). É a inicialização padrão do `nn.Linear` e do `nn.Conv2d` no PyTorch.
 
 ### 10. Um roteiro de debugging
 
@@ -139,7 +139,7 @@ Pesos começam aleatórios, mas a escala importa: grande demais e as ativações
 
 A prática mais valiosa do texto do Karpathy: antes de treinar de verdade, tente **overfit a single batch**. Pegue 8 exemplos e treine até a loss chegar a zero. Se não chegar, há um bug no modelo, na loss ou nos dados, e não adianta olhar hiperparâmetros. Só depois escale.
 
-> **No mundo real.** O texto *A Recipe for Training Neural Networks* (2019), de Andrej Karpathy, então diretor de IA da Tesla, descreve esse procedimento passo a passo e é provavelmente o guia de depuração mais citado da área. A observação central: redes neurais "falham em silêncio". Um bug raramente gera exceção; ele só faz o modelo treinar um pouco pior. Por isso a ordem recomendada é começar simples, verificar cada etapa e só então aumentar a complexidade.
+> **No mundo real.** O texto [*A Recipe for Training Neural Networks*](https://karpathy.github.io/2019/04/25/recipe/) (2019), de Andrej Karpathy, então diretor de IA da Tesla, descreve esse procedimento passo a passo e é provavelmente o guia de depuração mais citado da área. A observação central: redes neurais "falham em silêncio". Um bug raramente gera exceção; ele só faz o modelo treinar um pouco pior. Por isso a ordem recomendada é começar simples, verificar cada etapa e só então aumentar a complexidade.
 
 ### 11. Salvar e carregar
 
@@ -152,7 +152,7 @@ model = MLP(); model.load_state_dict(torch.load("model.pt", map_location=device)
 
 Salve o `state_dict`, não o objeto do modelo (que depende do código da classe via pickle). O ecossistema Hugging Face usa o formato `safetensors`, que é seguro contra execução de código e mais rápido de carregar.
 
-> **No mundo real.** O **Hugging Face Hub** hospeda mais de um milhão de modelos públicos. O formato antigo dos arquivos, baseado em `pickle`, permite que um arquivo malicioso execute código na máquina de quem o carrega. Por isso a Hugging Face criou o formato **safetensors**, que guarda apenas tensores, passou por auditoria de segurança independente em 2023 e se tornou o padrão da biblioteca `transformers`.
+> **No mundo real.** O **Hugging Face Hub** hospeda mais de um milhão de modelos públicos. O formato antigo dos arquivos, baseado em `pickle`, permite que um arquivo malicioso execute código na máquina de quem o carrega. Por isso a Hugging Face criou o formato **safetensors**, que guarda apenas tensores, [passou por auditoria de segurança independente em 2023](https://huggingface.co/blog/safetensors-security-audit) e se tornou o padrão da biblioteca `transformers`.
 
 ## Erros comuns
 

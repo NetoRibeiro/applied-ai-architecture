@@ -18,7 +18,7 @@ Tornar o trabalho de modelagem rastreável: registrar parameters, metrics, artif
 
 O código de ML é uma fração pequena de um sistema de ML. O resto é dado, configuração, infraestrutura, monitoramento. O paper *Hidden Technical Debt in Machine Learning Systems* descreve os custos escondidos: dependências de dados não versionadas, configuração espalhada, experimentos irreproduzíveis, pipelines frágeis. MLOps é a disciplina que trata disso.
 
-> **No mundo real.** O paper *Hidden Technical Debt in Machine Learning Systems* (Sculley et al., Google, 2015) trouxe a figura mais reproduzida da área: uma caixinha chamada *ML code* cercada por caixas muito maiores, de coleta de dados, verificação, configuração, monitoramento e infraestrutura. Os autores, com base em anos de sistemas em produção no Google, argumentam que o custo de manter um sistema de ML está quase todo fora do modelo.
+> **No mundo real.** O paper [*Hidden Technical Debt in Machine Learning Systems*](https://papers.nips.cc/paper/2015/hash/86df7dcfd896fcaf2674f757a2463eba-Abstract.html) (Sculley et al., Google, 2015) trouxe a figura mais reproduzida da área: uma caixinha chamada *ML code* cercada por caixas muito maiores, de coleta de dados, verificação, configuração, monitoramento e infraestrutura. Os autores, com base em anos de sistemas em produção no Google, argumentam que o custo de manter um sistema de ML está quase todo fora do modelo.
 
 ### 2. Os objetos do MLflow
 
@@ -34,7 +34,7 @@ O código de ML é uma fração pequena de um sistema de ML. O resto é dado, co
 
 Dois armazenamentos: o **backend store** (metadata: parâmetros, métricas, registry; um banco SQL) e o **artifact store** (arquivos: modelos, figuras; filesystem ou object storage como S3).
 
-> **No mundo real.** O MLflow foi lançado pela Databricks em 2018 como projeto aberto, justamente para oferecer a qualquer empresa o que os grandes tinham internamente (como o FBLearner, da Meta, e o Michelangelo, da Uber). Hoje faz parte da Linux Foundation, tem dezenas de milhões de downloads mensais e é oferecido como serviço gerenciado pelas principais nuvens. A sua API virou um padrão de fato para registro de experimentos.
+> **No mundo real.** O MLflow foi [lançado pela Databricks em 2018](https://www.databricks.com/blog/2018/06/05/introducing-mlflow-an-open-source-machine-learning-platform.html) como projeto aberto, justamente para oferecer a qualquer empresa o que os grandes tinham internamente (como o FBLearner, da Meta, e o Michelangelo, da Uber). Hoje faz parte da Linux Foundation, tem dezenas de milhões de downloads mensais e é oferecido como serviço gerenciado pelas principais nuvens. A sua API virou um padrão de fato para registro de experimentos.
 
 ### 3. O que registrar em cada run
 
@@ -51,7 +51,7 @@ Regra: se a informação seria necessária para refazer ou explicar o resultado 
 
 `mlflow.autolog()` captura automaticamente parâmetros e métricas de várias bibliotecas (scikit-learn, PyTorch Lightning, `transformers`). É um bom começo; registre explicitamente o que é específico do seu negócio.
 
-> **No mundo real.** O paper *Deep Reinforcement Learning that Matters* (Henderson et al., 2018) mostrou por que a seed entra na lista: o mesmo algoritmo, com o mesmo código e os mesmos hyperparameters, produziu resultados estatisticamente diferentes quando rodado com dois conjuntos distintos de seeds. Diferenças anunciadas entre algoritmos em vários papers eram menores do que essa variação. Sem registrar a seed e repetir runs, não se sabe o que é ganho e o que é sorte.
+> **No mundo real.** O paper [*Deep Reinforcement Learning that Matters*](https://arxiv.org/abs/1709.06560) (Henderson et al., 2018) mostrou por que a seed entra na lista: o mesmo algoritmo, com o mesmo código e os mesmos hyperparameters, produziu resultados estatisticamente diferentes quando rodado com dois conjuntos distintos de seeds. Diferenças anunciadas entre algoritmos em vários papers eram menores do que essa variação. Sem registrar a seed e repetir runs, não se sabe o que é ganho e o que é sorte.
 
 ### 4. Model flavors e `pyfunc`
 
@@ -61,7 +61,7 @@ O MLflow salva modelos em **flavors** (`mlflow.sklearn`, `mlflow.pytorch`, `mlfl
 
 Atenção à serialização: formatos baseados em pickle executam código ao carregar; só carregue modelos de origem confiável. Em versões recentes, o MLflow é mais restritivo por padrão com modelos scikit-learn; no notebook indicamos o formato explicitamente.
 
-> **No mundo real.** Essa interface comum é o que permite a plataformas como o **Databricks Model Serving**, o **Amazon SageMaker** e o **Azure Machine Learning** implantar como serviço web um modelo registrado no MLflow sem código específico para cada biblioteca. O pacote inclui, além dos pesos, a lista de dependências e a assinatura de entrada e saída, o que evita o problema clássico do modelo que só funciona na máquina de quem o treinou.
+> **No mundo real.** Essa interface comum é o que permite a plataformas como o **Databricks Model Serving**, o **Amazon SageMaker** e o **Azure Machine Learning** implantar como serviço web um modelo [registrado no MLflow](https://mlflow.org/docs/latest/models/) sem código específico para cada biblioteca. O pacote inclui, além dos pesos, a lista de dependências e a assinatura de entrada e saída, o que evita o problema clássico do modelo que só funciona na máquina de quem o treinou.
 
 ### 5. Tracking em fine-tuning de LLMs
 
@@ -83,7 +83,7 @@ Para aplicações de GenAI, o MLflow também registra **prompts** como artefatos
 
 `mlflow.search_runs(order_by=["metrics.custo ASC"])` devolve um DataFrame. Compare pela métrica de **negócio** definida antes do experimento, não pela que ficou mais bonita depois. Runs de um hyperparameter sweep podem ser agrupados como child runs (`nested=True`) de um parent run.
 
-> **No mundo real.** O estudo *Are GANs Created Equal?* (Lucic et al., Google Brain, 2018) comparou vários algoritmos de geração de imagens que os respectivos papers apresentavam como avanços. Dando a todos o mesmo orçamento de busca de hyperparameters e várias seeds, a maioria atingiu resultados semelhantes ao do método original. Boa parte das melhorias publicadas vinha de mais tentativas de ajuste, não do algoritmo. Só uma comparação controlada revelou isso.
+> **No mundo real.** O estudo [*Are GANs Created Equal?*](https://arxiv.org/abs/1711.10337) (Lucic et al., Google Brain, 2018) comparou vários algoritmos de geração de imagens que os respectivos papers apresentavam como avanços. Dando a todos o mesmo orçamento de busca de hyperparameters e várias seeds, a maioria atingiu resultados semelhantes ao do método original. Boa parte das melhorias publicadas vinha de mais tentativas de ajuste, não do algoritmo. Só uma comparação controlada revelou isso.
 
 ### 7. Model Registry e o ciclo de promoção
 
@@ -98,7 +98,7 @@ Separar "qual versão" (alias, no registry) de "como carregar" (código) é o qu
 
 Estratégias de rollout que se apoiam nisso: **shadow deployment** (o challenger recebe o tráfego em paralelo, sem responder ao usuário), **canary** (uma fração pequena do tráfego) e **A/B test** (Fase 6).
 
-> **No mundo real.** A Uber descreveu em 2017 a sua plataforma **Michelangelo**, criada depois que as equipes passaram a ter dificuldade para saber quais modelos estavam em produção e como haviam sido gerados. A plataforma guarda cada modelo treinado como um objeto versionado, com dados, configuração e métricas, e permite implantá-lo e revertê-lo de forma padronizada. O relato inspirou os registros de modelos das ferramentas abertas, inclusive o do MLflow.
+> **No mundo real.** A Uber descreveu em 2017 a sua plataforma [**Michelangelo**](https://www.uber.com/blog/michelangelo-machine-learning-platform/), criada depois que as equipes passaram a ter dificuldade para saber quais modelos estavam em produção e como haviam sido gerados. A plataforma guarda cada modelo treinado como um objeto versionado, com dados, configuração e métricas, e permite implantá-lo e revertê-lo de forma padronizada. O relato inspirou os registros de modelos das ferramentas abertas, inclusive o do MLflow.
 
 ### 8. Lineage e auditoria
 
@@ -106,7 +106,7 @@ Estratégias de rollout que se apoiam nisso: **shadow deployment** (o challenger
 
 A partir de uma versão em produção, deve ser possível chegar ao run, e do run aos parâmetros, ao hash do dataset e ao commit do código. Essa cadeia é o **lineage**. É o que responde a um auditor, e o que permite investigar um incidente ("o modelo começou a errar depois de qual mudança?").
 
-> **No mundo real.** Nos Estados Unidos, a norma **SR 11-7** do Federal Reserve (2011) exige dos bancos documentação, validação independente e inventário de todos os modelos usados em decisões. Na União Europeia, o **AI Act** (Regulamento 2024/1689) exige, para sistemas de alto risco, documentação técnica e registros automáticos de funcionamento. Em setores regulados, lineage é requisito legal, e não boa prática opcional.
+> **No mundo real.** Nos Estados Unidos, a norma [**SR 11-7**](https://www.federalreserve.gov/boarddocs/srletters/2011/sr1107.htm) do Federal Reserve (2011) exige dos bancos documentação, validação independente e inventário de todos os modelos usados em decisões. Na União Europeia, o **AI Act** ([Regulamento 2024/1689](https://eur-lex.europa.eu/eli/reg/2024/1689/oj)) exige, para sistemas de alto risco, documentação técnica e registros automáticos de funcionamento. Em setores regulados, lineage é requisito legal, e não boa prática opcional.
 
 ### 9. Reproducibility
 
@@ -114,7 +114,7 @@ A partir de uma versão em produção, deve ser possível chegar ao run, e do ru
 
 Um run é reproduzível quando se conhecem: código (commit), dados (versão ou hash), configuração (parâmetros), ambiente (versões das bibliotecas) e seeds. O MLflow guarda os quatro últimos se você os registrar; a Semana 31 fecha o tema com reprodução por um comando.
 
-> **No mundo real.** Em 2019, a conferência **NeurIPS** introduziu um checklist de reproducibility e passou a incentivar o envio de código com os papers. O relatório dos organizadores (Pineau et al., 2021) registra que a proporção de papers aceitos com código subiu de menos da metade, em 2018, para quase 75%, em 2019. O mesmo relatório descreve um desafio em que voluntários tentaram reproduzir papers aceitos, com sucesso apenas parcial em muitos casos.
+> **No mundo real.** Em 2019, a conferência **NeurIPS** introduziu um checklist de reproducibility e passou a incentivar o envio de código com os papers. O relatório dos organizadores ([Pineau et al., 2021](https://arxiv.org/abs/2003.12206)) registra que a proporção de papers aceitos com código subiu de menos da metade, em 2018, para quase 75%, em 2019. O mesmo relatório descreve um desafio em que voluntários tentaram reproduzir papers aceitos, com sucesso apenas parcial em muitos casos.
 
 ### 10. Níveis de maturidade em MLOps
 
@@ -126,7 +126,7 @@ Um run é reproduzível quando se conhecem: código (commit), dados (versão ou 
 
 Esta semana cobre o que é necessário para sair do nível 0.
 
-> **No mundo real.** A referência mais usada é o documento do **Google Cloud** *MLOps: Continuous delivery and automation pipelines in machine learning*, que define três níveis: 0 (processo manual), 1 (pipeline de treino automatizado) e 2 (CI/CD completo). A Microsoft publica um modelo equivalente com cinco níveis. Ambos partem da mesma constatação: a maioria das organizações começa no nível mais baixo e deveria avançar um degrau por vez.
+> **No mundo real.** A referência mais usada é o documento do **Google Cloud** [*MLOps: Continuous delivery and automation pipelines in machine learning*](https://cloud.google.com/architecture/mlops-continuous-delivery-and-automation-pipelines-in-machine-learning), que define três níveis: 0 (processo manual), 1 (pipeline de treino automatizado) e 2 (CI/CD completo). A Microsoft publica um modelo equivalente com cinco níveis. Ambos partem da mesma constatação: a maioria das organizações começa no nível mais baixo e deveria avançar um degrau por vez.
 
 ### 11. Onde fica o servidor
 

@@ -22,7 +22,7 @@ Comparar quem usa com quem não usa mistura efeito com **selection bias**: `dife
 
 A **randomization** resolve isso em média: grupos sorteados são iguais, em expectativa, em tudo, observável ou não, exceto no tratamento. A diferença de médias estima o **ATE (Average Treatment Effect)**.
 
-> **No mundo real.** O teste da vacina Salk contra a poliomielite, em 1954, é o exemplo clássico. Na parte randomizada do estudo, cerca de 400 mil crianças foram sorteadas entre vacina e placebo, sem que elas ou os médicos soubessem quem recebeu o quê. A taxa de pólio foi de 28 por 100 mil entre as vacinadas e de 71 por 100 mil no grupo placebo. Como o sorteio igualou os grupos, a diferença só podia vir da vacina.
+> **No mundo real.** O [teste da vacina Salk](https://pmc.ncbi.nlm.nih.gov/articles/PMC1114166/) contra a poliomielite, em 1954, é o exemplo clássico. Na parte randomizada do estudo, cerca de 400 mil crianças foram sorteadas entre vacina e placebo, sem que elas ou os médicos soubessem quem recebeu o quê. A taxa de pólio foi de 28 por 100 mil entre as vacinadas e de 71 por 100 mil no grupo placebo. Como o sorteio igualou os grupos, a diferença só podia vir da vacina.
 
 ### 2. Anatomia de um A/B test
 
@@ -57,7 +57,7 @@ O `n` cresce com o **inverso do quadrado** do efeito: detectar um efeito duas ve
 
 Um teste **underpowered** que "não deu significativo" não prova que a feature não funciona. E, quando um teste underpowered dá significativo, o efeito estimado tende a estar inflado (winner's curse).
 
-> **No mundo real.** O paper *A/B Testing Intuition Busters* (Kohavi, Deng e Vermeer, 2022) analisa exemplos publicados de testes com amostras pequenas demais. Em um deles, o power estimado era de apenas 3%. Nessa situação, um resultado estatisticamente significativo quase certamente exagera o efeito real, e pode até ter o sinal trocado: é a chamada maldição do vencedor. Um teste sem power não é apenas inconclusivo, ele engana.
+> **No mundo real.** O paper [*A/B Testing Intuition Busters*](https://doi.org/10.1145/3534678.3539160) (Kohavi, Deng e Vermeer, 2022) analisa exemplos publicados de testes com amostras pequenas demais. Em um deles, o power estimado era de apenas 3%. Nessa situação, um resultado estatisticamente significativo quase certamente exagera o efeito real, e pode até ter o sinal trocado: é a chamada maldição do vencedor. Um teste sem power não é apenas inconclusivo, ele engana.
 
 ### 4. Interpretando o resultado
 
@@ -67,7 +67,7 @@ Um teste **underpowered** que "não deu significativo" não prova que a feature 
 - **Confidence interval:** a faixa de efeitos compatíveis com os dados. Reporte sempre: "+0,5 pp, IC 95% [+0,1; +0,9]" diz muito mais que "p = 0,02".
 - **Statistical vs. practical significance:** com amostra enorme, um efeito irrelevante é significativo. Compare o intervalo com o MDE de negócio.
 
-> **No mundo real.** Na **Microsoft**, segundo os dados publicados por Kohavi e colegas, apenas cerca de um terço das ideias testadas melhora a métrica que pretendia melhorar; um terço não tem efeito detectável e um terço piora. Em produtos já muito otimizados, como o Bing, a taxa de sucesso é ainda menor. Sem experimento, a empresa teria lançado as três categorias com a mesma confiança.
+> **No mundo real.** Na **Microsoft**, segundo os [dados publicados por Kohavi e colegas](https://ai.stanford.edu/~ronnyk/ExPThinkWeek2009Public.pdf), apenas cerca de um terço das ideias testadas melhora a métrica que pretendia melhorar; um terço não tem efeito detectável e um terço piora. Em produtos já muito otimizados, como o Bing, a taxa de sucesso é ainda menor. Sem experimento, a empresa teria lançado as três categorias com a mesma confiança.
 
 ### 5. Armadilhas clássicas
 
@@ -82,7 +82,7 @@ Um teste **underpowered** que "não deu significativo" não prova que a feature 
 
 **A/A tests** (dois grupos com a mesma experiência) validam a plataforma: o p-value deve se distribuir uniformemente e o false positive rate deve ficar em `α`.
 
-> **No mundo real.** Um estudo da Microsoft (Fabijan et al., KDD 2019) verificou que cerca de **6%** dos experimentos da empresa apresentavam sample ratio mismatch, e que, nesses casos, as conclusões frequentemente estavam erradas, às vezes com o sinal invertido. As causas iam de filtros de bots aplicados de forma desigual a falhas no registro de eventos. As grandes plataformas de experimentação passaram a checar isso automaticamente antes de exibir qualquer resultado.
+> **No mundo real.** Um estudo da Microsoft ([Fabijan et al., KDD 2019](https://doi.org/10.1145/3292500.3330722)) verificou que cerca de **6%** dos experimentos da empresa apresentavam sample ratio mismatch, e que, nesses casos, as conclusões frequentemente estavam erradas, às vezes com o sinal invertido. As causas iam de filtros de bots aplicados de forma desigual a falhas no registro de eventos. As grandes plataformas de experimentação passaram a checar isso automaticamente antes de exibir qualquer resultado.
 
 ### 6. Variance reduction
 
@@ -90,7 +90,7 @@ Um teste **underpowered** que "não deu significativo" não prova que a feature 
 
 **CUPED** usa a métrica do próprio usuário no período anterior ao teste como covariável para remover variância. Reduz o sample size necessário em 30 a 50% em métricas com forte correlação temporal, sem introduzir viés. É padrão em plataformas maduras.
 
-> **No mundo real.** A técnica **CUPED** foi publicada por pesquisadores da Microsoft (Deng, Xu, Kohavi e Walker, 2013). Aplicada a métricas do Bing, reduziu a variância em cerca de **50%**, o que equivale a obter o mesmo poder estatístico com metade dos usuários ou em metade do tempo. Tornou-se recurso padrão das plataformas de experimentação de empresas como Netflix, Airbnb e Booking.
+> **No mundo real.** A técnica **CUPED** foi publicada por pesquisadores da Microsoft ([Deng, Xu, Kohavi e Walker, 2013](https://doi.org/10.1145/2433396.2433413)). Aplicada a métricas do Bing, reduziu a variância em cerca de **50%**, o que equivale a obter o mesmo poder estatístico com metade dos usuários ou em metade do tempo. Tornou-se recurso padrão das plataformas de experimentação de empresas como Netflix, Airbnb e Booking.
 
 ### 7. SUTVA e interference
 
@@ -102,7 +102,7 @@ Consequência típica: o controle melhora "de carona", a diferença entre grupos
 
 Há dois efeitos distintos: o **direct effect** (ter a feature) e o **total effect** de lançar para todos (direto + spillover). O A/B por usuário estima algo próximo do primeiro; a decisão de lançamento precisa do segundo.
 
-> **No mundo real.** Blake e Coey, do **eBay**, descreveram o problema em *Why Marketplace Experimentation Is Harder than It Seems* (2014). Em um teste que afetava lances em leilões, os compradores dos dois grupos disputavam os mesmos itens: quando os do grupo de teste davam lances mais altos, venciam leilões que os do controle teriam vencido. A comparação simples entre os grupos superestimava de forma substancial o efeito real.
+> **No mundo real.** Blake e Coey, do **eBay**, descreveram o problema em [*Why Marketplace Experimentation Is Harder than It Seems*](https://doi.org/10.1145/2600057.2602837) (2014). Em um teste que afetava lances em leilões, os compradores dos dois grupos disputavam os mesmos itens: quando os do grupo de teste davam lances mais altos, venciam leilões que os do controle teriam vencido. A comparação simples entre os grupos superestimava de forma substancial o efeito real.
 
 ### 8. Cluster-randomized trials
 
@@ -123,7 +123,7 @@ Variações:
 - **Geo experiments:** sortear cidades ou regiões.
 - **Ego-cluster / exposure-based designs:** medir o efeito em função da fração de vizinhos tratados.
 
-> **No mundo real.** O **Google** publicou a metodologia dos seus **geo experiments** (Vaver e Koehler, 2011) para medir o efeito real da publicidade: regiões geográficas inteiras são sorteadas para ter os anúncios ligados ou desligados, e comparam-se as vendas. Sortear usuários não funcionaria, porque a mesma pessoa vê anúncios em vários dispositivos e compra em loja física. É o desenho padrão para medir marketing.
+> **No mundo real.** O **Google** publicou a metodologia dos seus **geo experiments** ([Vaver e Koehler, 2011](https://research.google/pubs/measuring-ad-effectiveness-using-geo-experiments/)) para medir o efeito real da publicidade: regiões geográficas inteiras são sorteadas para ter os anúncios ligados ou desligados, e comparam-se as vendas. Sortear usuários não funcionaria, porque a mesma pessoa vê anúncios em vários dispositivos e compra em loja física. É o desenho padrão para medir marketing.
 
 ### 9. Experimentação em produtos de IA
 
@@ -131,7 +131,7 @@ Variações:
 
 Particularidades: a unidade costuma ser o usuário (não a requisição), porque a experiência com um assistente é cumulativa; respostas não determinísticas aumentam a variância; métricas de qualidade (satisfação, resolução) são lentas e ruidosas, o que pressiona por proxies (Semana 32); e custo e latência entram como guardrail metrics.
 
-> **No mundo real.** Um experimento controlado sobre o **GitHub Copilot** (Peng et al., 2023) recrutou 95 desenvolvedores e sorteou metade para usar o assistente na tarefa de implementar um servidor HTTP em JavaScript. O grupo com Copilot concluiu a tarefa **55,8%** mais rápido. É um dos poucos resultados causais, e não apenas relatos, sobre o efeito de assistentes de código, e também um lembrete dos limites: uma tarefa só, de curta duração.
+> **No mundo real.** Um experimento controlado sobre o **GitHub Copilot** ([Peng et al., 2023](https://arxiv.org/abs/2302.06590)) recrutou 95 desenvolvedores e sorteou metade para usar o assistente na tarefa de implementar um servidor HTTP em JavaScript. O grupo com Copilot concluiu a tarefa **55,8%** mais rápido. É um dos poucos resultados causais, e não apenas relatos, sobre o efeito de assistentes de código, e também um lembrete dos limites: uma tarefa só, de curta duração.
 
 ## Erros comuns
 

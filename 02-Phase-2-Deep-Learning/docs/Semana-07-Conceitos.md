@@ -18,7 +18,7 @@ Attention explica os limites práticos dos LLMs: por que o custo cresce com o qu
 
 No bigram model, cada token só enxerga o anterior. RNNs e LSTMs estenderam o contexto passando um hidden state de token em token, mas com dois problemas: a informação de tokens distantes se degrada no caminho, e o processamento é sequencial, sem paralelismo. Attention resolve os dois: cada posição consulta **diretamente** todas as outras, em uma única operação matricial paralelizável.
 
-> **No mundo real.** A attention nasceu na tradução automática (Bahdanau, Cho e Bengio, 2014): os sistemas da época comprimiam a frase inteira em um único vetor e pioravam muito em frases longas. Em 2016, o **Google Translate** adotou um sistema neural com attention (GNMT), e o Google reportou redução de 55% a 85% nos erros de tradução em vários pares de idiomas em relação ao sistema anterior, baseado em frases.
+> **No mundo real.** A attention nasceu na tradução automática ([Bahdanau, Cho e Bengio, 2014](https://arxiv.org/abs/1409.0473)): os sistemas da época comprimiam a frase inteira em um único vetor e pioravam muito em frases longas. Em 2016, o **Google Translate** adotou um sistema neural com attention ([GNMT](https://arxiv.org/abs/1609.08144)), e o Google reportou redução de 55% a 85% nos erros de tradução em vários pares de idiomas em relação ao sistema anterior, baseado em frases.
 
 ### 2. Query, Key e Value
 
@@ -32,7 +32,7 @@ Cada token gera três vetores, por três linear projections aprendidas (`W_Q`, `
 
 A afinidade entre a posição `i` e a posição `j` é o dot product `qᵢ · kⱼ` (Semana 2). É um soft lookup em um dicionário: em vez de recuperar um único value pela key exata, recupera-se uma média ponderada de todos os values, com pesos dados pela similaridade entre query e keys. É, literalmente, uma vector search feita dentro do modelo, em cada layer.
 
-> **No mundo real.** O texto do Google que apresentou o **Transformer** ao público (2017) usa a frase *"The animal didn't cross the street because it was too tired"*. Ao processar a palavra *it*, o modelo concentra a attention em *animal*. Trocando o final para *"because it was too wide"*, a attention de *it* passa para *street*. Resolver a quem o pronome se refere é justamente o tipo de problema que os tradutores automáticos anteriores erravam.
+> **No mundo real.** [O texto do Google que apresentou o **Transformer** ao público](https://research.google/blog/transformer-a-novel-neural-network-architecture-for-language-understanding/) (2017) usa a frase *"The animal didn't cross the street because it was too tired"*. Ao processar a palavra *it*, o modelo concentra a attention em *animal*. Trocando o final para *"because it was too wide"*, a attention de *it* passa para *street*. Resolver a quem o pronome se refere é justamente o tipo de problema que os tradutores automáticos anteriores erravam.
 
 ### 3. Scaled dot-product attention
 
@@ -49,7 +49,7 @@ Passo a passo, com os shapes para um batch `B`, sequência `T` e head dimension 
 
 **Complexidade:** `O(T²)` em tempo e memória. Dobrar o contexto quadruplica a attention matrix. É a razão de fundo para limites de context window e para o custo de prompts longos.
 
-> **No mundo real.** O **GPT-2** aceita 1.024 tokens: cada cabeça de attention monta uma tabela de 1.024 × 1.024, cerca de um milhão de afinidades. Um modelo com contexto de 128 mil tokens, calculado da mesma forma, precisaria de uma tabela com mais de 16 bilhões de entradas por cabeça, por camada. É esse crescimento quadrático que explica por que contextos longos são caros e por que existem técnicas como a **Flash Attention**, que evita guardar a tabela inteira na memória.
+> **No mundo real.** O **GPT-2** aceita 1.024 tokens: cada cabeça de attention monta uma tabela de 1.024 × 1.024, cerca de um milhão de afinidades. Um modelo com contexto de 128 mil tokens, calculado da mesma forma, precisaria de uma tabela com mais de 16 bilhões de entradas por cabeça, por camada. É esse crescimento quadrático que explica por que contextos longos são caros e por que existem técnicas como a [**Flash Attention**](https://arxiv.org/abs/2205.14135), que evita guardar a tabela inteira na memória.
 
 ### 4. Self-attention, cross-attention e masks
 
@@ -68,7 +68,7 @@ Passo a passo, com os shapes para um batch `B`, sequência `T` e head dimension 
 | Cada token vê | Passado e futuro | Só o passado |
 | Bom para | Representar texto (embeddings, classificação) | Gerar texto |
 
-> **No mundo real.** O **BERT** (2018) e o **GPT** (2018) são quase a mesma arquitetura com masks diferentes. O BERT é treinado escondendo 15% das palavras de uma frase e pedindo ao modelo que as adivinhe olhando o contexto dos dois lados; por isso é bom em classificar e em buscar. O GPT só olha para trás e é treinado para continuar o texto; por isso é bom em escrever. Uma única decisão de mascaramento separou as duas famílias de modelos.
+> **No mundo real.** O [**BERT**](https://arxiv.org/abs/1810.04805) (2018) e o [**GPT**](https://cdn.openai.com/research-covers/language-unsupervised/language_understanding_paper.pdf) (2018) são quase a mesma arquitetura com masks diferentes. O BERT é treinado escondendo 15% das palavras de uma frase e pedindo ao modelo que as adivinhe olhando o contexto dos dois lados; por isso é bom em classificar e em buscar. O GPT só olha para trás e é treinado para continuar o texto; por isso é bom em escrever. Uma única decisão de mascaramento separou as duas famílias de modelos.
 
 ### 5. Multi-head attention
 
@@ -82,7 +82,7 @@ Na implementação eficiente, uma única layer linear produz Q, K e V para todas
 
 Nomes que você verá em `named_modules()` de modelos reais: `q_proj`, `k_proj`, `v_proj`, `o_proj`. São esses os `target_modules` do LoRA.
 
-> **No mundo real.** O estudo *What Does BERT Look At?* (Clark et al., Stanford, 2019) examinou as 144 attention heads do BERT e encontrou especialistas: uma head que liga verbos aos seus objetos diretos e outra que liga pronomes possessivos ao substantivo correspondente, com acerto muito acima do acaso, sem que o modelo jamais tivesse recebido aulas de gramática. As funções surgiram sozinhas da tarefa de prever palavras escondidas.
+> **No mundo real.** O estudo [*What Does BERT Look At?*](https://arxiv.org/abs/1906.04341) (Clark et al., Stanford, 2019) examinou as 144 attention heads do BERT e encontrou especialistas: uma head que liga verbos aos seus objetos diretos e outra que liga pronomes possessivos ao substantivo correspondente, com acerto muito acima do acaso, sem que o modelo jamais tivesse recebido aulas de gramática. As funções surgiram sozinhas da tarefa de prever palavras escondidas.
 
 ### 6. Positional information
 
@@ -95,7 +95,7 @@ Self-attention é **permutation-equivariant**: embaralhar os tokens de entrada s
 - **RoPE, Rotary Position Embedding** (Llama, Qwen, Gemma, Mistral): rotaciona os vetores de query e key por um ângulo proporcional à posição, de modo que o dot product dependa da distância **relativa** entre tokens. É o padrão atual e generaliza melhor para contextos longos.
 - **ALiBi** e relative position bias: somam um viés aos attention scores em função da distância.
 
-> **No mundo real.** O **GPT-2** aprende um vetor para cada posição, de 1 a 1.024. A consequência é um limite rígido: não existe vetor para a posição 1.025, e o modelo simplesmente não consegue ler além disso. Modelos como **Llama**, **Mistral** e **Qwen** adotaram RoPE (Su et al., 2021), que codifica distâncias relativas e se comporta melhor em textos longos, um dos fatores que permitiram os contextos de dezenas ou centenas de milhares de tokens.
+> **No mundo real.** O **GPT-2** aprende um vetor para cada posição, de 1 a 1.024. A consequência é um limite rígido: não existe vetor para a posição 1.025, e o modelo simplesmente não consegue ler além disso. Modelos como **Llama**, **Mistral** e **Qwen** adotaram RoPE ([Su et al., 2021](https://arxiv.org/abs/2104.09864)), que codifica distâncias relativas e se comporta melhor em textos longos, um dos fatores que permitiram os contextos de dezenas ou centenas de milhares de tokens.
 
 ### 7. O que a attention não faz sozinha
 
@@ -103,7 +103,7 @@ Self-attention é **permutation-equivariant**: embaralhar os tokens de entrada s
 
 A attention move informação entre posições, mas é uma operação essencialmente linear sobre os values. O processamento não linear de cada posição fica com o feed-forward (MLP) que vem depois. O bloco completo, com residual connections e normalization, é o tema da Semana 8.
 
-> **No mundo real.** O estudo *Locating and Editing Factual Associations in GPT* (Meng et al., 2022), conhecido como **ROME**, investigou onde o modelo guarda fatos como "a Torre Eiffel fica em Paris". A resposta: principalmente nas camadas MLP do meio da rede, não na attention. Os autores conseguiram alterar um único fato modificando os pesos de uma dessas camadas, e o modelo passou a responder de forma coerente como se a torre ficasse em outra cidade.
+> **No mundo real.** O estudo [*Locating and Editing Factual Associations in GPT*](https://arxiv.org/abs/2202.05262) (Meng et al., 2022), conhecido como **ROME**, investigou onde o modelo guarda fatos como "a Torre Eiffel fica em Paris". A resposta: principalmente nas camadas MLP do meio da rede, não na attention. Os autores conseguiram alterar um único fato modificando os pesos de uma dessas camadas, e o modelo passou a responder de forma coerente como se a torre ficasse em outra cidade.
 
 ### 8. Ligações com as próximas fases
 

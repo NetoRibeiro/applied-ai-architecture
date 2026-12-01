@@ -18,7 +18,7 @@ Todo sistema RAG se resume a uma pergunta: "quais vetores estão mais próximos 
 
 Um vector de `d` números é um ponto em um espaço de `d` dimensões e também uma seta da origem até ele. Um text embedding é isso: uma frase virou um ponto em 384, 768 ou 1.536 dimensões, e frases de sentido parecido caem em pontos próximos. "Próximo" é o que esta semana define com precisão.
 
-> **No mundo real.** Em 2013, o Google publicou os vetores **word2vec** treinados em cerca de 100 bilhões de palavras do Google News: 3 milhões de palavras e expressões, cada uma com 300 números. Ficou famoso o teste de aritmética: `vector("king") − vector("man") + vector("woman")` resulta em um ponto cujo vizinho mais próximo é `vector("queen")`. A relação homem/mulher virou uma direção no espaço, sem que ninguém a tivesse programado. Esses vetores ainda podem ser baixados e explorados com a biblioteca `gensim`.
+> **No mundo real.** Em 2013, o Google publicou os vetores [**word2vec**](https://code.google.com/archive/p/word2vec/) treinados em cerca de 100 bilhões de palavras do Google News: 3 milhões de palavras e expressões, cada uma com 300 números. Ficou famoso o teste de aritmética: `vector("king") − vector("man") + vector("woman")` resulta em um ponto cujo vizinho mais próximo é `vector("queen")`. A relação homem/mulher virou uma direção no espaço, sem que ninguém a tivesse programado. Esses vetores ainda podem ser baixados e explorados com a biblioteca `gensim`.
 
 ### 2. Norm: o comprimento
 
@@ -28,7 +28,7 @@ A **L2 norm** (norma euclidiana): `‖a‖ = sqrt(a₁² + a₂² + … + a_d²)
 
 Existe também a L1 norm (soma dos valores absolutos), que aparece em regularização (Lasso) e em sparse retrieval.
 
-> **No mundo real.** A documentação da API de embeddings da **OpenAI** informa que os vetores já são entregues normalizados, com comprimento 1. A consequência prática, descrita na própria documentação: cosine similarity pode ser calculada só com o dot product, que é mais rápido, e o ranking por cosine e por Euclidean distance é idêntico. A maioria dos modelos do `sentence-transformers` oferece o mesmo com `normalize_embeddings=True`.
+> **No mundo real.** A [documentação da API de embeddings](https://developers.openai.com/api/docs/guides/embeddings) da **OpenAI** informa que os vetores já são entregues normalizados, com comprimento 1. A consequência prática, descrita na própria documentação: cosine similarity pode ser calculada só com o dot product, que é mais rápido, e o ranking por cosine e por Euclidean distance é idêntico. A maioria dos modelos do `sentence-transformers` oferece o mesmo com `normalize_embeddings=True`.
 
 ### 3. Dot product: a operação central
 
@@ -46,7 +46,7 @@ Outra leitura útil: `a · b` é o comprimento da **projection** de `a` sobre `b
 
 O dot product está em toda parte: um neurônio calcula `w · x + b`; a attention calcula `q · k` para cada par de tokens; um retriever calcula `query · doc` para cada documento.
 
-> **No mundo real.** No **Netflix Prize** (2006–2009; cerca de 100 milhões de avaliações de 480 mil usuários para 17.770 filmes), a técnica central das equipes vencedoras foi a **matrix factorization**: cada usuário e cada filme recebe um vetor de algumas dezenas de números, e a nota prevista é o **dot product** entre o vetor do usuário e o do filme. Se uma posição do vetor representa algo como "gosto por ação", o usuário com valor alto ali e o filme com valor alto ali produzem uma nota alta. O método está descrito em *Matrix Factorization Techniques for Recommender Systems* (Koren, Bell e Volinsky, 2009).
+> **No mundo real.** No **Netflix Prize** (2006–2009; cerca de 100 milhões de avaliações de 480 mil usuários para 17.770 filmes), a técnica central das equipes vencedoras foi a **matrix factorization**: cada usuário e cada filme recebe um vetor de algumas dezenas de números, e a nota prevista é o **dot product** entre o vetor do usuário e o do filme. Se uma posição do vetor representa algo como "gosto por ação", o usuário com valor alto ali e o filme com valor alto ali produzem uma nota alta. O método está descrito em [*Matrix Factorization Techniques for Recommender Systems*](https://doi.org/10.1109/MC.2009.263) (Koren, Bell e Volinsky, 2009).
 
 ### 4. Cosine similarity
 
@@ -58,7 +58,7 @@ O dot product está em toda parte: um neurônio calcula `w · x + b`; a attentio
 
 Exemplo numérico: `a = [3, 4]`, `b = [4, 3]`. `a · b = 12 + 12 = 24`. `‖a‖ = ‖b‖ = 5`. `cos = 24 / 25 = 0,96`.
 
-> **No mundo real.** O sistema de recomendação "clientes que compraram este item também compraram" da **Amazon**, descrito por Linden, Smith e York em 2003 (*Amazon.com Recommendations: Item-to-Item Collaborative Filtering*), representa cada produto como um vetor com uma posição por cliente (comprou ou não comprou) e mede a semelhança entre dois produtos pela **cosine similarity** desses vetores. Como a tabela de produtos parecidos é calculada offline, a recomendação na página é uma simples consulta, o que permitiu escalar para dezenas de milhões de clientes.
+> **No mundo real.** O sistema de recomendação "clientes que compraram este item também compraram" da **Amazon**, descrito por Linden, Smith e York em 2003 ([*Amazon.com Recommendations: Item-to-Item Collaborative Filtering*](https://doi.org/10.1109/MIC.2003.1167344)), representa cada produto como um vetor com uma posição por cliente (comprou ou não comprou) e mede a semelhança entre dois produtos pela **cosine similarity** desses vetores. Como a tabela de produtos parecidos é calculada offline, a recomendação na página é uma simples consulta, o que permitiu escalar para dezenas de milhões de clientes.
 
 ### 5. As três métricas e quando coincidem
 
@@ -72,7 +72,7 @@ Exemplo numérico: `a = [3, 4]`, `b = [4, 3]`. `a · b = 12 + 12 = 24`. `‖a‖
 
 Para unit vectors vale a identidade `‖a − b‖² = 2 − 2(a · b)`. Consequência prática: com embeddings normalizados, ordenar por menor L2, maior cosine ou maior dot product dá **o mesmo ranking**. A escolha da métrica no vector database passa a ser questão de custo, não de qualidade. Sem normalização, as três divergem, e usar a métrica diferente daquela com que o embedding model foi treinado degrada o retrieval sem dar erro.
 
-> **No mundo real.** O **Spotify** criou e abriu a biblioteca **Annoy** (*Approximate Nearest Neighbors Oh Yeah*) para recomendar músicas: cada faixa e cada usuário é um vetor, e recomendar é buscar os vetores vizinhos. A biblioteca obriga a declarar a métrica ao criar o índice (`angular`, `euclidean` ou `dot`), justamente porque o resultado muda. A métrica `angular` do Annoy é a Euclidean distance entre vetores normalizados, uma aplicação direta da identidade que você verifica no Passo 8 do notebook.
+> **No mundo real.** O **Spotify** criou e abriu a biblioteca [**Annoy**](https://github.com/spotify/annoy) (*Approximate Nearest Neighbors Oh Yeah*) para recomendar músicas: cada faixa e cada usuário é um vetor, e recomendar é buscar os vetores vizinhos. A biblioteca obriga a declarar a métrica ao criar o índice (`angular`, `euclidean` ou `dot`), justamente porque o resultado muda. A métrica `angular` do Annoy é a Euclidean distance entre vetores normalizados, uma aplicação direta da identidade que você verifica no Passo 8 do notebook.
 
 ### 6. Matrix: transformação e pilha de vetores
 
@@ -84,7 +84,7 @@ Para unit vectors vale a identidade `‖a − b‖² = 2 − 2(a · b)`. Consequ
 
 **Matrix multiplication** `A @ B`: o elemento `(i, j)` do resultado é o dot product da linha `i` de `A` com a coluna `j` de `B`. Por isso o número de colunas de `A` precisa ser igual ao número de linhas de `B`. Compor duas transformações é multiplicar as matrizes, e a ordem importa (`A @ B ≠ B @ A` em geral).
 
-> **No mundo real.** O **PageRank**, algoritmo que deu origem ao Google (Brin e Page, 1998), trata a web inteira como uma matriz gigante em que cada posição diz se a página A aponta para a página B. A importância de todas as páginas é obtida multiplicando repetidamente essa matriz por um vetor de pontuações, até os números pararem de mudar (*power iteration*). Uma única operação, **matrix × vector**, repetida algumas dezenas de vezes, ordenava centenas de milhões de páginas.
+> **No mundo real.** O **PageRank**, algoritmo que deu origem ao Google ([Brin e Page, 1998](https://doi.org/10.1016/S0169-7552(98)00110-X)), trata a web inteira como uma matriz gigante em que cada posição diz se a página A aponta para a página B. A importância de todas as páginas é obtida multiplicando repetidamente essa matriz por um vetor de pontuações, até os números pararem de mudar (*power iteration*). Uma única operação, **matrix × vector**, repetida algumas dezenas de vezes, ordenava centenas de milhões de páginas.
 
 ### 7. Shapes, axes e broadcasting
 
@@ -98,7 +98,7 @@ Regra de shapes: `(N, d) @ (d,) → (N,)`. `(N, d) @ (d, M) → (N, M)`. `(B, T,
 
 **Vectorization:** substituir loops Python por operações de array. O ganho vem de o loop passar a rodar em C/BLAS com instruções SIMD e sem overhead do interpretador. Diferenças de 50 a 1.000 vezes são normais.
 
-> **No mundo real.** O dataset **MNIST** (dígitos manuscritos coletados pelo NIST e organizados por LeCun, Cortes e Burges) tem 60.000 imagens de treino de 28 × 28 pixels. Em NumPy, isso é um único array de shape `(60000, 28, 28)`. A preparação clássica cabe em duas linhas sem nenhum loop: `X.reshape(60000, 784)` transforma cada imagem em um vetor, e `(X - X.mean(axis=0)) / 255` subtrai de cada uma das 60.000 imagens a "imagem média", de shape `(784,)`, por broadcasting.
+> **No mundo real.** O dataset [**MNIST**](http://yann.lecun.com/exdb/mnist/) (dígitos manuscritos coletados pelo NIST e organizados por LeCun, Cortes e Burges) tem 60.000 imagens de treino de 28 × 28 pixels. Em NumPy, isso é um único array de shape `(60000, 28, 28)`. A preparação clássica cabe em duas linhas sem nenhum loop: `X.reshape(60000, 784)` transforma cada imagem em um vetor, e `(X - X.mean(axis=0)) / 255` subtrai de cada uma das 60.000 imagens a "imagem média", de shape `(784,)`, por broadcasting.
 
 ### 8. Rank, em uma frase
 
@@ -106,7 +106,7 @@ Regra de shapes: `(N, d) @ (d,) → (N,)`. `(N, d) @ (d, M) → (N, M)`. `(B, T,
 
 O **rank** de uma matriz é o número de direções independentes que ela contém. Uma matriz `d × k` de rank `r` pode ser escrita como o produto de uma `d × r` por uma `r × k`. Guarde isso: é a ideia inteira por trás de LoRA (Semana 18).
 
-> **No mundo real.** A técnica **Latent Semantic Analysis** (Deerwester et al., 1990) aplica isso a texto. Monta-se uma matriz enorme de palavras × documentos e usa-se a SVD para aproximá-la por uma de **low rank**, tipicamente com 100 a 300 dimensões. O efeito colateral útil: palavras diferentes que aparecem nos mesmos contextos ("carro" e "automóvel") acabam próximas no espaço reduzido, e uma busca por uma encontra documentos que só usam a outra. Foi um dos primeiros sistemas de busca semântica e um antepassado direto dos embeddings.
+> **No mundo real.** A técnica **Latent Semantic Analysis** ([Deerwester et al., 1990](https://doi.org/10.1002/(SICI)1097-4571(199009)41:6%3C391::AID-ASI1%3E3.0.CO;2-9)) aplica isso a texto. Monta-se uma matriz enorme de palavras × documentos e usa-se a SVD para aproximá-la por uma de **low rank**, tipicamente com 100 a 300 dimensões. O efeito colateral útil: palavras diferentes que aparecem nos mesmos contextos ("carro" e "automóvel") acabam próximas no espaço reduzido, e uma busca por uma encontra documentos que só usam a outra. Foi um dos primeiros sistemas de busca semântica e um antepassado direto dos embeddings.
 
 ### 9. The curse of dimensionality
 
@@ -116,7 +116,7 @@ Em alta dimensão, pontos aleatórios ficam todos quase à mesma distância uns 
 
 Duas consequências práticas. Primeiro, um cosine de 0,35 entre duas frases, que parece baixo, está a quase dez desvios-padrão do acaso: é um sinal forte. Scores de similaridade não têm uma escala universal; cada embedding model tem a sua, e thresholds precisam ser calibrados por modelo. Segundo, embeddings funcionam porque **não** são aleatórios: o treino concentra o significado em um subespaço de dimensão efetiva muito menor que `d`.
 
-> **No mundo real.** O **FaceNet** (Schroff, Kalenichenko e Philbin, Google, 2015) converte a foto de um rosto em um vetor de 128 números. Duas fotos são consideradas da mesma pessoa quando a distância entre os vetores fica abaixo de um **threshold** que os autores escolheram medindo em dados reais, não por intuição. Com isso, o modelo atingiu 99,63% de accuracy no benchmark *Labeled Faces in the Wild*. O valor desse threshold só serve para aquele modelo; outro modelo de reconhecimento facial precisa do seu.
+> **No mundo real.** O **FaceNet** ([Schroff, Kalenichenko e Philbin, Google, 2015](https://arxiv.org/abs/1503.03832)) converte a foto de um rosto em um vetor de 128 números. Duas fotos são consideradas da mesma pessoa quando a distância entre os vetores fica abaixo de um **threshold** que os autores escolheram medindo em dados reais, não por intuição. Com isso, o modelo atingiu 99,63% de accuracy no benchmark *Labeled Faces in the Wild*. O valor desse threshold só serve para aquele modelo; outro modelo de reconhecimento facial precisa do seu.
 
 ## Erros comuns
 

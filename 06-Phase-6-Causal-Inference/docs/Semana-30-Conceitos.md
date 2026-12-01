@@ -22,7 +22,7 @@ Não existe "outro país igual à Espanha". Mas talvez `0,5 × Itália + 0,4 × 
 
 O conjunto de unidades não tratadas disponíveis é o **donor pool**.
 
-> **No mundo real.** O método nasceu no estudo de Abadie e Gardeazabal (2003) sobre o custo econômico do terrorismo no País Basco. Como nenhuma região espanhola era comparável, eles construíram um País Basco sintético, combinando principalmente a Catalunha e Madri, que acompanhava o original até o fim dos anos 1960. Depois da escalada da violência, o PIB per capita real ficou cerca de 10% abaixo do sintético.
+> **No mundo real.** O método nasceu no estudo de [Abadie e Gardeazabal (2003)](https://doi.org/10.1257/000282803321455188) sobre o custo econômico do terrorismo no País Basco. Como nenhuma região espanhola era comparável, eles construíram um País Basco sintético, combinando principalmente a Catalunha e Madri, que acompanhava o original até o fim dos anos 1960. Depois da escalada da violência, o PIB per capita real ficou cerca de 10% abaixo do sintético.
 
 ### 2. Os pesos
 
@@ -39,7 +39,7 @@ Efeito colateral útil: a solução tende a ser **sparse** (poucos donors com pe
 
 No método original, a otimização casa também **covariates** (preditores do outcome), com uma matriz `V` que pondera a importância de cada preditor. Na prática, casar os outcomes do pre-period costuma ser suficiente, e é o que o notebook faz com `scipy.optimize.minimize` (SLSQP).
 
-> **No mundo real.** No estudo da **Proposition 99**, que aumentou o imposto sobre cigarros na Califórnia em 1988 (Abadie, Diamond e Hainmueller, 2010), a Califórnia sintética é composta por cinco estados: Utah, Nevada, Montana, Colorado e Connecticut. Os outros 33 estados candidatos receberam peso zero. No ano 2000, o consumo per capita na Califórnia real estava cerca de 26 maços abaixo do da sintética.
+> **No mundo real.** No estudo da **Proposition 99**, que aumentou o imposto sobre cigarros na Califórnia em 1988 ([Abadie, Diamond e Hainmueller, 2010](https://doi.org/10.1198/jasa.2009.ap08746)), a Califórnia sintética é composta por cinco estados: Utah, Nevada, Montana, Colorado e Connecticut. Os outros 33 estados candidatos receberam peso zero. No ano 2000, o consumo per capita na Califórnia real estava cerca de 26 maços abaixo do da sintética.
 
 ### 3. Por que funciona: o modelo de fatores
 
@@ -49,7 +49,7 @@ Suponha que o outcome de cada unidade seja gerado por alguns fatores latentes co
 
 Isso também explica uma observação do notebook: os pesos não são únicos. Com muitos donors correlacionados, várias combinações reproduzem o pre-period igualmente bem. O que se avalia é a qualidade do ajuste, não a identidade dos donors.
 
-> **No mundo real.** No estudo sobre a reunificação alemã (Abadie, Diamond e Hainmueller, 2015), a Alemanha Ocidental sintética, formada principalmente por Áustria, Estados Unidos, Japão, Suíça e Holanda, reproduz o PIB per capita alemão por três décadas, de 1960 a 1990. Depois da reunificação, a série real passa a ficar abaixo da sintética, com uma diferença média de cerca de 1.600 dólares por pessoa ao ano até 2003.
+> **No mundo real.** No estudo sobre a reunificação alemã ([Abadie, Diamond e Hainmueller, 2015](https://doi.org/10.1111/ajps.12116)), a Alemanha Ocidental sintética, formada principalmente por Áustria, Estados Unidos, Japão, Suíça e Holanda, reproduz o PIB per capita alemão por três décadas, de 1960 a 1990. Depois da reunificação, a série real passa a ficar abaixo da sintética, com uma diferença média de cerca de 1.600 dólares por pessoa ao ano até 2003.
 
 ### 4. Relação com o DiD
 
@@ -57,7 +57,7 @@ Isso também explica uma observação do notebook: os pesos não são únicos. C
 
 O DiD usa um controle (ou a média simples de vários) e supõe parallel trends. O synthetic control **escolhe** a combinação que melhor satisfaz essa hipótese no passado, e permite que os fatores não observados tenham efeitos que variam no tempo. É uma generalização guiada por dados, com a escolha do controle feita por um procedimento transparente em vez da intuição do analista.
 
-> **No mundo real.** O paper *Synthetic Difference-in-Differences* (Arkhangelsky et al., 2021) propôs essa combinação e a testou reanalisando os mesmos dados da Proposition 99. O estimador usa pesos para as unidades, como o synthetic control, e também para os períodos, e permite uma diferença constante de nível, como o DiD. Nas simulações com dados reais, mostrou-se mais robusto que os dois métodos originais.
+> **No mundo real.** O paper [*Synthetic Difference-in-Differences*](https://arxiv.org/abs/1812.09970) (Arkhangelsky et al., 2021) propôs essa combinação e a testou reanalisando os mesmos dados da Proposition 99. O estimador usa pesos para as unidades, como o synthetic control, e também para os períodos, e permite uma diferença constante de nível, como o DiD. Nas simulações com dados reais, mostrou-se mais robusto que os dois métodos originais.
 
 ### 5. Pre-treatment fit
 
@@ -67,7 +67,7 @@ O **RMSPE** (root mean squared prediction error) no pre-period mede a qualidade 
 
 Boa prática: reservar a parte final do pre-period como **validation** (ajustar os pesos em uma parte e verificar o ajuste na outra), para detectar overfitting.
 
-> **No mundo real.** Abadie, em seu artigo de revisão de 2021 no *Journal of Economic Literature*, é explícito: o método não deve ser usado quando o ajuste anterior ao evento é ruim ou quando o período anterior é curto. No caso da Califórnia, a série sintética acompanha a real por quase vinte anos, de 1970 a 1988, e essa aderência visível é o principal argumento de credibilidade do estudo.
+> **No mundo real.** Abadie, em seu [artigo de revisão de 2021](https://doi.org/10.1257/jel.20191450) no *Journal of Economic Literature*, é explícito: o método não deve ser usado quando o ajuste anterior ao evento é ruim ou quando o período anterior é curto. No caso da Califórnia, a série sintética acompanha a real por quase vinte anos, de 1970 a 1988, e essa aderência visível é o principal argumento de credibilidade do estudo.
 
 ### 6. Inferência por placebo
 
@@ -87,7 +87,7 @@ Com 15 donors, o menor p-value possível é `1/16 ≈ 0,063`. Poucos donors limi
 
 **Leave-one-out:** remover um donor de cada vez e verificar se o resultado depende de um único país.
 
-> **No mundo real.** No estudo da Proposition 99, o procedimento foi repetido para os 38 estados de controle. Entre os que tinham bom ajuste antes de 1988, nenhum apresentou uma queda comparável à da Califórnia. A razão entre o desvio depois e o desvio antes do evento foi a maior justamente na Califórnia: a chance de isso ocorrer por acaso é de 1 em 39, cerca de 0,026.
+> **No mundo real.** No [estudo da Proposition 99](https://doi.org/10.1198/jasa.2009.ap08746), o procedimento foi repetido para os 38 estados de controle. Entre os que tinham bom ajuste antes de 1988, nenhum apresentou uma queda comparável à da Califórnia. A razão entre o desvio depois e o desvio antes do evento foi a maior justamente na Califórnia: a chance de isso ocorrer por acaso é de 1 em 39, cerca de 0,026.
 
 ### 7. Requisitos e cuidados
 
@@ -100,7 +100,7 @@ Com 15 donors, o menor p-value possível é `1/16 ≈ 0,063`. Poucos donors limi
 - **Idiosyncratic shocks:** um evento que atinja só a unidade tratada no post-period se confunde com o efeito. Nenhum método resolve isso; registre o que mais aconteceu no período.
 - **Não escolha os donors olhando o resultado.** Defina o donor pool e a especificação antes.
 
-> **No mundo real.** Born, Müller, Schularick e Sedláček (2019) aplicaram o método ao referendo do Brexit, de 2016, construindo um Reino Unido sintético a partir de outras economias avançadas. Estimaram que, no fim de 2018, o PIB britânico estava entre 1,7% e 2,5% abaixo do que estaria sem o resultado do referendo. O caso mostra o método em uso para um evento nacional único, e os autores discutem o risco de os países doadores também terem sido afetados.
+> **No mundo real.** [Born, Müller, Schularick e Sedláček (2019)](https://doi.org/10.1093/ej/uez020) aplicaram o método ao referendo do Brexit, de 2016, construindo um Reino Unido sintético a partir de outras economias avançadas. Estimaram que, no fim de 2018, o PIB britânico estava entre 1,7% e 2,5% abaixo do que estaria sem o resultado do referendo. O caso mostra o método em uso para um evento nacional único, e os autores discutem o risco de os países doadores também terem sido afetados.
 
 ### 8. Extensões
 
@@ -112,7 +112,7 @@ Com 15 donors, o menor p-value possível é `1/16 ≈ 0,063`. Poucos donors limi
 - **Bayesian Structural Time Series (CausalImpact):** modela a série tratada em função das séries de controle e fornece intervalos de credibilidade. Popular em marketing e produto.
 - **Geo experiments:** quando é possível **escolher** quais regiões tratar, combina-se o desenho experimental (sortear ou parear regiões) com a análise por synthetic control. Sempre que puder escolher, sorteie.
 
-> **No mundo real.** O **Google** publicou o método **CausalImpact** (Brodersen et al., 2015) e o pacote aberto de mesmo nome. Ele usa um modelo bayesiano de séries temporais, alimentado por séries de controle, para estimar o que teria acontecido sem a intervenção, por exemplo o efeito de uma campanha publicitária em um país sobre os cliques. É uma das ferramentas mais usadas em empresas para medir efeitos sem A/B test.
+> **No mundo real.** O **Google** publicou o método **CausalImpact** ([Brodersen et al., 2015](https://doi.org/10.1214/14-AOAS788)) e o pacote aberto de mesmo nome. Ele usa um modelo bayesiano de séries temporais, alimentado por séries de controle, para estimar o que teria acontecido sem a intervenção, por exemplo o efeito de uma campanha publicitária em um país sobre os cliques. É uma das ferramentas mais usadas em empresas para medir efeitos sem A/B test.
 
 ### 9. Qual método quando: resumo da Fase 6
 

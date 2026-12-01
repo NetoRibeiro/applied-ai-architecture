@@ -34,7 +34,7 @@ As classes `Auto*` leem o config e instanciam a arquitetura correta:
 
 `from_pretrained` baixa para um cache local (`~/.cache/huggingface`). Argumentos que você usará sempre: `torch_dtype` (ou `dtype`), `device_map="auto"` (distribui as layers entre GPU e CPU via `accelerate`), `quantization_config` (Semana 20). Alguns modelos são **gated** e exigem aceitar a licença e um access token; os desta trilha não.
 
-> **No mundo real.** No **Hugging Face Hub**, a página do `Qwen/Qwen2.5-0.5B-Instruct`, usado nesta trilha, mostra exatamente esses arquivos. O `config.json` informa `hidden_size: 896`, `num_hidden_layers: 24` e `vocab_size: 151936`; o `model.safetensors` tem cerca de 1 GB. Uma linha, `AutoModelForCausalLM.from_pretrained(...)`, lê a planta, constrói a arquitetura e preenche com os pesos. O mesmo comando funciona para qualquer um dos modelos do Hub.
+> **No mundo real.** No **Hugging Face Hub**, [a página](https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct) do `Qwen/Qwen2.5-0.5B-Instruct`, usado nesta trilha, mostra exatamente esses arquivos. O `config.json` informa `hidden_size: 896`, `num_hidden_layers: 24` e `vocab_size: 151936`; o `model.safetensors` tem cerca de 1 GB. Uma linha, `AutoModelForCausalLM.from_pretrained(...)`, lê a planta, constrói a arquitetura e preenche com os pesos. O mesmo comando funciona para qualquer um dos modelos do Hub.
 
 ### 2. O que o tokenizer devolve
 
@@ -72,7 +72,7 @@ Os modelos devolvem um objeto com campos nomeados:
 
 Layers inferiores codificam mais sintaxe e forma; as superiores, mais semântica e a tarefa. O último hidden state é o que alimenta o LM head.
 
-> **No mundo real.** O estudo *BERT Rediscovers the Classical NLP Pipeline* (Tenney, Das e Pavlick, Google, 2019) mediu em que camada do BERT cada tipo de informação linguística aparece. O resultado segue a ordem dos antigos sistemas feitos à mão: primeiro classes de palavras, depois estrutura sintática, depois papéis semânticos e correferência. O modelo reconstruiu por conta própria as etapas que os linguistas computacionais programavam uma a uma.
+> **No mundo real.** O estudo [*BERT Rediscovers the Classical NLP Pipeline*](https://arxiv.org/abs/1905.05950) (Tenney, Das e Pavlick, Google, 2019) mediu em que camada do BERT cada tipo de informação linguística aparece. O resultado segue a ordem dos antigos sistemas feitos à mão: primeiro classes de palavras, depois estrutura sintática, depois papéis semânticos e correferência. O modelo reconstruiu por conta própria as etapas que os linguistas computacionais programavam uma a uma.
 
 ### 4. De hidden states a sentence embedding
 
@@ -91,7 +91,7 @@ Um encoder devolve um vetor por token. Para ter um vetor por frase:
 
 O método correto é o que foi usado no treino do modelo; está no model card. Depois, L2 normalization (Semana 2) e comparação por dot product. A biblioteca `sentence-transformers` embrulha tudo isso em `model.encode()`.
 
-> **No mundo real.** O paper **Sentence-BERT** (Reimers e Gurevych, 2019) deu o exemplo que tornou a técnica padrão. Para achar o par mais parecido entre 10.000 frases, o BERT original precisa analisar cada par junto: cerca de 50 milhões de comparações, ou **65 horas** de processamento. Com um vetor por frase, calculado uma única vez, a mesma busca leva cerca de **5 segundos**. É essa diferença que torna a busca semântica viável.
+> **No mundo real.** O paper **Sentence-BERT** ([Reimers e Gurevych, 2019](https://arxiv.org/abs/1908.10084)) deu o exemplo que tornou a técnica padrão. Para achar o par mais parecido entre 10.000 frases, o BERT original precisa analisar cada par junto: cerca de 50 milhões de comparações, ou **65 horas** de processamento. Com um vetor por frase, calculado uma única vez, a mesma busca leva cerca de **5 segundos**. É essa diferença que torna a busca semântica viável.
 
 ### 5. Decoding strategies
 
@@ -112,7 +112,7 @@ Top-p se adapta ao formato da distribuição (poucos candidatos quando o modelo 
 
 `generate()` devolve prompt + continuação. Para isolar a resposta: `out[0, inputs["input_ids"].shape[1]:]`.
 
-> **No mundo real.** O paper *The Curious Case of Neural Text Degeneration* (Holtzman et al., 2019) mostrou que escolher sempre a continuação mais provável faz o GPT-2 entrar em laços, repetindo a mesma frase indefinidamente, e que sortear livremente produz texto incoerente. Os autores propuseram o **nucleus sampling** (top-p), que sorteia apenas no núcleo de palavras prováveis. É o método padrão das interfaces de chat desde então.
+> **No mundo real.** O paper [*The Curious Case of Neural Text Degeneration*](https://arxiv.org/abs/1904.09751) (Holtzman et al., 2019) mostrou que escolher sempre a continuação mais provável faz o GPT-2 entrar em laços, repetindo a mesma frase indefinidamente, e que sortear livremente produz texto incoerente. Os autores propuseram o **nucleus sampling** (top-p), que sorteia apenas no núcleo de palavras prováveis. É o método padrão das interfaces de chat desde então.
 
 ### 6. Chat templates
 
@@ -126,7 +126,7 @@ prompt = tokenizer.apply_chat_template(messages, tokenize=False, add_generation_
 
 `add_generation_prompt=True` acrescenta o cabeçalho do turno do assistant, sinalizando que é a vez de o modelo responder. Usar o template errado, ou concatenar strings à mão, é uma das maiores causas de "o modelo aberto é ruim".
 
-> **No mundo real.** O **Llama 2** espera as mensagens entre marcadores `[INST]` e `[/INST]`; modelos no formato **ChatML**, como o Qwen, usam `<|im_start|>` e `<|im_end|>`. Em 2023, a Hugging Face passou a guardar o template dentro do próprio tokenizer (`apply_chat_template`), justificando a mudança com o que chamou de erros silenciosos: muitos relatos de "este modelo aberto é ruim" eram, na verdade, prompts montados no formato de outro modelo.
+> **No mundo real.** O **Llama 2** espera as mensagens entre marcadores `[INST]` e `[/INST]`; modelos no formato **ChatML**, como o Qwen, usam `<|im_start|>` e `<|im_end|>`. Em 2023, [a Hugging Face passou a guardar o template dentro do próprio tokenizer](https://huggingface.co/blog/chat-templates) (`apply_chat_template`), justificando a mudança com o que chamou de erros silenciosos: muitos relatos de "este modelo aberto é ruim" eram, na verdade, prompts montados no formato de outro modelo.
 
 ### 7. Precisão e memória de GPU
 
@@ -143,7 +143,7 @@ Memória dos pesos ≈ `parâmetros × bytes por parâmetro`:
 
 A isso se somam activations e KV cache, que crescem com batch size e contexto. `model.get_memory_footprint()` informa o tamanho carregado.
 
-> **No mundo real.** O **Mistral 7B** tem cerca de 7,2 bilhões de parâmetros. Em 32 bits, seriam uns 29 GB; em 16 bits, a forma em que é distribuído, cerca de 14,5 GB, o que cabe em uma única GPU de 16 GB. Em 4 bits, cai para algo em torno de 4 a 5 GB e roda em um notebook comum. A mesma conta, feita antes da compra, evita descobrir depois que o modelo escolhido não cabe no hardware disponível.
+> **No mundo real.** O [**Mistral 7B**](https://arxiv.org/abs/2310.06825) tem cerca de 7,2 bilhões de parâmetros. Em 32 bits, seriam uns 29 GB; em 16 bits, a forma em que é distribuído, cerca de 14,5 GB, o que cabe em uma única GPU de 16 GB. Em 4 bits, cai para algo em torno de 4 a 5 GB e roda em um notebook comum. A mesma conta, feita antes da compra, evita descobrir depois que o modelo escolhido não cabe no hardware disponível.
 
 ### 8. `pipeline`
 
@@ -151,7 +151,7 @@ A isso se somam activations e KV cache, que crescem com batch size e contexto. `
 
 `pipeline("text-generation", model=...)` é o atalho de alto nível: tokeniza, roda e decodifica. É ótimo para protótipo. Em produção e em avaliação, trabalhar com tokenizer e model diretamente dá controle sobre batching, padding, dtype e memória. A lista de tasks suportadas muda entre versões da biblioteca.
 
-> **No mundo real.** `pipeline("sentiment-analysis")`, sem mais nada, baixa por padrão o `distilbert-base-uncased-finetuned-sst-2-english`, um modelo treinado em críticas de cinema (dataset SST-2) com cerca de 91% de accuracy. Em três linhas de código tem-se um classificador de sentimento funcionando. O mesmo exemplo mostra o limite: é um modelo em inglês, de um domínio específico; aplicá-lo a avaliações de clientes em português exige outro modelo ou fine-tuning.
+> **No mundo real.** `pipeline("sentiment-analysis")`, sem mais nada, baixa por padrão o `distilbert-base-uncased-finetuned-sst-2-english`, [um modelo treinado em críticas de cinema](https://huggingface.co/distilbert/distilbert-base-uncased-finetuned-sst-2-english) (dataset SST-2) com cerca de 91% de accuracy. Em três linhas de código tem-se um classificador de sentimento funcionando. O mesmo exemplo mostra o limite: é um modelo em inglês, de um domínio específico; aplicá-lo a avaliações de clientes em português exige outro modelo ou fine-tuning.
 
 ## Erros comuns
 

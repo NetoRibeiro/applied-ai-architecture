@@ -22,7 +22,7 @@ O objetivo é o mesmo do pre-training: next-token prediction com cross-entropy. 
 
 O modelo é treinado a prever o próximo token em todas as posições, recebendo sempre o prefixo correto (**teacher forcing**).
 
-> **No mundo real.** Em 2023, a Databricks pediu a mais de 5.000 funcionários que escrevessem pares de instrução e resposta em categorias como resumo, extração e brainstorming. O resultado, o dataset **databricks-dolly-15k**, com cerca de 15 mil exemplos, foi usado para fazer o SFT de um modelo aberto de 2019. O modelo resultante, o Dolly, passou a seguir instruções de forma reconhecível, mostrando que o comportamento de assistente vem mais dos dados de SFT que do tamanho do modelo.
+> **No mundo real.** Em 2023, a Databricks pediu a mais de 5.000 funcionários que escrevessem pares de instrução e resposta em categorias como resumo, extração e brainstorming. O resultado, o dataset [**databricks-dolly-15k**](https://www.databricks.com/blog/2023/04/12/dolly-first-open-commercially-viable-instruction-tuned-llm), com cerca de 15 mil exemplos, foi usado para fazer o SFT de um modelo aberto de 2019. O modelo resultante, o Dolly, passou a seguir instruções de forma reconhecível, mostrando que o comportamento de assistente vem mais dos dados de SFT que do tamanho do modelo.
 
 ### 2. Label masking
 
@@ -39,7 +39,7 @@ Os modelos da Hugging Face fazem o shift de uma posição internamente: passa-se
 
 Treinar sem masking (loss sobre a sequência toda) também funciona, mas desperdiça capacidade em aprender a reproduzir prompts e dilui o sinal quando o prompt é longo e a resposta é curta. Na biblioteca TRL isso é feito por um data collator "completion only".
 
-> **No mundo real.** Na biblioteca `transformers`, a convenção é o valor **-100**: toda posição de `labels` com esse número é ignorada pela cross-entropy. O repositório Alpaca-LoRA expunha a decisão como a opção `train_on_inputs`, e a biblioteca TRL oferece um collator dedicado a treinar apenas na resposta. Em datasets com instruções longas e respostas curtas, a diferença de qualidade entre mascarar e não mascarar é perceptível.
+> **No mundo real.** Na biblioteca `transformers`, a convenção é o valor **-100**: toda posição de `labels` com esse número é ignorada pela cross-entropy. O repositório Alpaca-LoRA expunha a decisão como a opção `train_on_inputs`, e [a biblioteca TRL oferece um collator dedicado](https://huggingface.co/docs/trl/sft_trainer) a treinar apenas na resposta. Em datasets com instruções longas e respostas curtas, a diferença de qualidade entre mascarar e não mascarar é perceptível.
 
 ### 3. O EOS token
 
@@ -49,7 +49,7 @@ Se a resposta de treino não termina com o token de fim de turno, o modelo nunca
 
 Teste simples, que está no notebook: gere com `max_new_tokens` alto e veja se a resposta termina sozinha.
 
-> **No mundo real.** No lançamento do **Llama 3** (abril de 2024), muitos usuários viram o modelo responder e seguir gerando texto indefinidamente. A causa: o modelo encerra cada turno com o token `<|eot_id|>`, diferente do EOS configurado por padrão, e várias ferramentas não o reconheciam como sinal de parada. A correção foi incluir esse token na lista de terminadores. Um único token mal configurado tornava inutilizável um modelo excelente.
+> **No mundo real.** No lançamento do [**Llama 3**](https://www.llama.com/docs/model-cards-and-prompt-formats/meta-llama-3/) (abril de 2024), muitos usuários viram o modelo responder e seguir gerando texto indefinidamente. A causa: o modelo encerra cada turno com o token `<|eot_id|>`, diferente do EOS configurado por padrão, e várias ferramentas não o reconheciam como sinal de parada. A correção foi incluir esse token na lista de terminadores. Um único token mal configurado tornava inutilizável um modelo excelente.
 
 ### 4. Padding
 
@@ -59,7 +59,7 @@ Teste simples, que está no notebook: gere com `max_new_tokens` alto e veja se a
 - **Na geração em batch:** left padding (Semana 9).
 - Se o modelo não tem `pad_token`, usa-se o EOS como pad. Nesse caso é essencial mascarar o padding nos labels; senão o modelo aprende a emitir EOS em sequência.
 
-> **No mundo real.** Os tokenizers da família **Llama** são distribuídos sem `pad_token`, e a primeira tentativa de montar um batch produz um erro. A solução mais comum, definir o padding como o próprio EOS, funciona, mas exige cuidado com o mascaramento dos labels. A documentação da `transformers` traz um aviso específico: em modelos decoder-only, gerar com padding à direita produz resultados errados sem nenhuma mensagem de erro.
+> **No mundo real.** Os tokenizers da família **Llama** são distribuídos sem `pad_token`, e a primeira tentativa de montar um batch produz um erro. A solução mais comum, definir o padding como o próprio EOS, funciona, mas exige cuidado com o mascaramento dos labels. A documentação da `transformers` [traz um aviso específico](https://huggingface.co/docs/transformers/llm_tutorial): em modelos decoder-only, gerar com padding à direita produz resultados errados sem nenhuma mensagem de erro.
 
 ### 5. Configurando o PEFT
 
@@ -77,7 +77,7 @@ model.print_trainable_parameters()
 
 Outros campos úteis: `bias="none"`; `modules_to_save` (layers treinadas por inteiro, como embeddings quando se adicionam tokens novos); `use_dora=True`; `target_modules="all-linear"`.
 
-> **No mundo real.** O paper do **QLoRA** (Dettmers et al., 2023) investigou onde colocar os adaptadores e chegou a uma conclusão que virou padrão: aplicar LoRA apenas às matrizes de query e value da attention, como no paper original, não bastava para igualar o full fine-tuning; era preciso aplicá-lo a **todas as camadas lineares** dos blocos. O número de camadas adaptadas pesou mais que o valor do rank.
+> **No mundo real.** O paper do **QLoRA** ([Dettmers et al., 2023](https://arxiv.org/abs/2305.14314)) investigou onde colocar os adaptadores e chegou a uma conclusão que virou padrão: aplicar LoRA apenas às matrizes de query e value da attention, como no paper original, não bastava para igualar o full fine-tuning; era preciso aplicá-lo a **todas as camadas lineares** dos blocos. O número de camadas adaptadas pesou mais que o valor do rank.
 
 ### 6. Hyperparameters de partida
 
@@ -97,7 +97,7 @@ No notebook o modelo é carregado em fp32 e o forward roda sob `torch.autocast`:
 
 Para caber em pouca VRAM: reduzir batch size e compensar com gradient accumulation; `model.gradient_checkpointing_enable()` (recalcula activations no backward em troca de memória, ~20–30% mais lento); reduzir `max_length`; QLoRA (Semana 20).
 
-> **No mundo real.** A receita do paper do **QLoRA** é a mais reproduzida: learning rate de `2e-4` para modelos de até 13 bilhões de parâmetros e de `1e-4` para os maiores, rank 64, alpha 16, dropout de 0,1 nos modelos menores e schedule constante. Esses números aparecem, com pequenas variações, em praticamente todo tutorial e script de fine-tuning de LLMs abertos publicado desde então.
+> **No mundo real.** A receita do [paper do **QLoRA**](https://arxiv.org/abs/2305.14314) é a mais reproduzida: learning rate de `2e-4` para modelos de até 13 bilhões de parâmetros e de `1e-4` para os maiores, rank 64, alpha 16, dropout de 0,1 nos modelos menores e schedule constante. Esses números aparecem, com pequenas variações, em praticamente todo tutorial e script de fine-tuning de LLMs abertos publicado desde então.
 
 ### 7. Lendo o treino
 
@@ -114,7 +114,7 @@ A loss sozinha não basta: avalie a **tarefa** (JSON válido? campos corretos?),
 
 Loss inicial muito alta em um modelo pré-treinado é sinal de chat template errado: o modelo está vendo um formato que nunca viu.
 
-> **No mundo real.** Jeremy Howard e Jonathan Whitaker (fast.ai, 2023) relataram um padrão curioso no fine-tuning de LLMs: a curva de treino descia em **degraus**, com uma queda brusca exatamente no início de cada epoch. A investigação indicou que o modelo memorizava exemplos vistos uma única vez. A recomendação prática é desconfiar de mais de uma ou duas epochs e sempre observar a curva de avaliação, não a de treino.
+> **No mundo real.** [Jeremy Howard e Jonathan Whitaker](https://www.fast.ai/posts/2023-09-04-learning-jumps/) (fast.ai, 2023) relataram um padrão curioso no fine-tuning de LLMs: a curva de treino descia em **degraus**, com uma queda brusca exatamente no início de cada epoch. A investigação indicou que o modelo memorizava exemplos vistos uma única vez. A recomendação prática é desconfiar de mais de uma ou duas epochs e sempre observar a curva de avaliação, não a de treino.
 
 ### 8. O que é salvo
 
@@ -129,7 +129,7 @@ model = PeftModel.from_pretrained(base, "adapter")
 
 O `adapter_config.json` registra o `base_model_name_or_path`. O adapter só é válido para aquele modelo exato. Salve o tokenizer junto se você adicionou tokens ou alterou o chat template.
 
-> **No mundo real.** O **Guanaco**, modelo publicado junto com o paper do QLoRA, foi distribuído exatamente assim: um repositório no Hugging Face Hub com o `adapter_model` e o `adapter_config.json`, que aponta para o modelo LLaMA base. Para a versão de 7 bilhões de parâmetros, o adaptador tem poucas centenas de megabytes, contra mais de 13 GB do modelo base. Por isso o Hub consegue hospedar milhares de variações do mesmo modelo.
+> **No mundo real.** O [**Guanaco**](https://huggingface.co/timdettmers/guanaco-7b), modelo publicado junto com o paper do QLoRA, foi distribuído exatamente assim: um repositório no Hugging Face Hub com o `adapter_model` e o `adapter_config.json`, que aponta para o modelo LLaMA base. Para a versão de 7 bilhões de parâmetros, o adaptador tem poucas centenas de megabytes, contra mais de 13 GB do modelo base. Por isso o Hub consegue hospedar milhares de variações do mesmo modelo.
 
 ### 9. `Trainer` e `SFTTrainer`
 
@@ -137,7 +137,7 @@ O `adapter_config.json` registra o `base_model_name_or_path`. O adapter só é v
 
 Em projetos reais usa-se o `Trainer` do `transformers` ou o `SFTTrainer` da biblioteca TRL, que recebe um dataset no formato `messages`, aplica o chat template, faz o masking e cuida de logging, checkpoints, evaluation e schedules. Cada argumento de `TrainingArguments` corresponde a algo que você escreveu à mão nesta semana e na Semana 10. Ferramentas como Unsloth e Axolotl são camadas de conveniência e otimização sobre os mesmos conceitos.
 
-> **No mundo real.** A maior parte dos guias oficiais de fine-tuning publicados para modelos abertos, como os da Hugging Face para as famílias Llama, Mistral e Gemma, usa o `SFTTrainer`. O benefício é a padronização; o risco conhecido é que os valores padrão mudam entre versões da biblioteca, por exemplo no tratamento do chat template e do EOS. Fixar as versões no `requirements.txt` evita que o mesmo script produza modelos diferentes.
+> **No mundo real.** A maior parte dos [guias oficiais de fine-tuning](https://huggingface.co/docs/trl/sft_trainer) publicados para modelos abertos, como os da Hugging Face para as famílias Llama, Mistral e Gemma, usa o `SFTTrainer`. O benefício é a padronização; o risco conhecido é que os valores padrão mudam entre versões da biblioteca, por exemplo no tratamento do chat template e do EOS. Fixar as versões no `requirements.txt` evita que o mesmo script produza modelos diferentes.
 
 ### 10. Antes e depois
 
@@ -145,7 +145,7 @@ Em projetos reais usa-se o `Trainer` do `transformers` ou o `SFTTrainer` da bibl
 
 A comparação honesta é com o mesmo prompt, o mesmo conjunto de validation e as mesmas métricas de tarefa, antes e depois. E a comparação que justifica o projeto é com zero-shot e few-shot bem feitos (Semana 21): fine-tuning que só empata com um bom prompt não se paga.
 
-> **No mundo real.** A demonstração original do **Alpaca** foi exatamente essa comparação: o LLaMA de 7 bilhões de parâmetros, sem ajuste, tendia a continuar o texto da instrução em vez de obedecê-la; depois do fine-tuning com 52 mil exemplos (cerca de três horas em oito GPUs, por menos de 100 dólares, segundo os autores), passava a responder de forma semelhante a um modelo comercial da época em avaliações cegas preliminares.
+> **No mundo real.** A [demonstração original do **Alpaca**](https://crfm.stanford.edu/2023/03/13/alpaca.html) foi exatamente essa comparação: o LLaMA de 7 bilhões de parâmetros, sem ajuste, tendia a continuar o texto da instrução em vez de obedecê-la; depois do fine-tuning com 52 mil exemplos (cerca de três horas em oito GPUs, por menos de 100 dólares, segundo os autores), passava a responder de forma semelhante a um modelo comercial da época em avaliações cegas preliminares.
 
 ## Erros comuns
 

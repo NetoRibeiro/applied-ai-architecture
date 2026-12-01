@@ -26,7 +26,7 @@ x = x + MLP(Norm(x))            # processamento de cada token
 - **Attention** move informação entre posições.
 - **MLP (feed-forward network, FFN)** processa cada posição isoladamente: expande para `4·d` (`intermediate_size`), aplica `GELU` e volta para `d`. É onde está a maior parte dos parâmetros e, segundo a pesquisa de interpretability, onde boa parte do conhecimento factual fica armazenada.
 
-> **No mundo real.** O **GPT-2 small** empilha 12 blocos; o **GPT-3** (2020), 96 blocos, com 175 bilhões de parâmetros. A estrutura de cada bloco é essencialmente a mesma nos dois. A diferença de capacidade entre um modelo que completa frases e um que escreve ensaios veio de repetir mais vezes o mesmo bloco, torná-lo mais largo e treiná-lo com mais dados, não de uma arquitetura nova.
+> **No mundo real.** O **GPT-2 small** empilha 12 blocos; o [**GPT-3**](https://arxiv.org/abs/2005.14165) (2020), 96 blocos, com 175 bilhões de parâmetros. A estrutura de cada bloco é essencialmente a mesma nos dois. A diferença de capacidade entre um modelo que completa frases e um que escreve ensaios veio de repetir mais vezes o mesmo bloco, torná-lo mais largo e treiná-lo com mais dados, não de uma arquitetura nova.
 
 ### 2. Residual connections e o residual stream
 
@@ -36,7 +36,7 @@ x = x + MLP(Norm(x))            # processamento de cada token
 
 Uma forma útil de pensar: existe um **residual stream** de dimensão `d` que atravessa o modelo inteiro. Cada sublayer **lê** dele, calcula algo e **escreve** de volta por soma. O token embedding é a primeira escrita; o LM head lê o resultado final. Isso explica por que técnicas como LoRA funcionam somando pequenas atualizações e por que é possível inspecionar hidden states de layers intermediárias.
 
-> **No mundo real.** A técnica **logit lens** (2020) explora essa esteira: aplicando a última etapa do GPT-2 ao conteúdo de camadas intermediárias, é possível ler o "palpite parcial" do modelo em cada andar. O que se observa é a previsão se formando aos poucos: nas primeiras camadas, um palpite vago; nas últimas, a palavra final. Só é possível porque todas as camadas escrevem no mesmo espaço compartilhado. A técnica é base de boa parte da pesquisa em interpretabilidade.
+> **No mundo real.** A técnica [**logit lens**](https://www.lesswrong.com/posts/AcKRB8wDpdaN6v6ru/interpreting-gpt-the-logit-lens) (2020) explora essa esteira: aplicando a última etapa do GPT-2 ao conteúdo de camadas intermediárias, é possível ler o "palpite parcial" do modelo em cada andar. O que se observa é a previsão se formando aos poucos: nas primeiras camadas, um palpite vago; nas últimas, a palavra final. Só é possível porque todas as camadas escrevem no mesmo espaço compartilhado. A técnica é base de boa parte da pesquisa em interpretabilidade.
 
 ### 3. Normalization
 
@@ -48,7 +48,7 @@ Uma forma útil de pensar: existe um **residual stream** de dimensão `d` que at
 - **Pre-norm** (GPT-2 em diante): `x = x + f(Norm(x))`. O residual stream nunca é normalizado diretamente; treino mais estável. É o padrão.
 - **RMSNorm** (Llama, Qwen, Gemma): só divide pela root mean square, sem centrar. Mais barato e igualmente eficaz.
 
-> **No mundo real.** O **GPT-2** mudou a posição da normalização em relação ao Transformer original: passou a aplicá-la **antes** de cada subcamada (**pre-norm**), o que tornou o treino de modelos profundos mais estável e virou padrão. A família **Llama** foi além e trocou a `LayerNorm` pela **RMSNorm**, uma versão simplificada que faz menos contas com o mesmo efeito prático. São detalhes pequenos que aparecem em todo `config.json` atual.
+> **No mundo real.** O **GPT-2** mudou a posição da normalização em relação ao Transformer original: passou a aplicá-la **antes** de cada subcamada (**pre-norm**), o que tornou o treino de modelos profundos mais estável e virou padrão. A família **Llama** foi além e trocou a `LayerNorm` pela [**RMSNorm**](https://arxiv.org/abs/1910.07467), uma versão simplificada que faz menos contas com o mesmo efeito prático. São detalhes pequenos que aparecem em todo `config.json` atual.
 
 ### 4. O modelo completo
 
@@ -60,7 +60,7 @@ token IDs → token embedding (+ position) → [Block] × N → final Norm → L
 
 O **LM head** frequentemente compartilha pesos com a embedding table (**weight tying**): a mesma matriz `V × d` que transforma token em vetor é usada, transposta, para transformar vetor em logits. Economiza `V·d` parâmetros, o que em modelos pequenos é uma fração grande.
 
-> **No mundo real.** No **GPT-2**, a tabela usada para transformar tokens em vetores na entrada é a mesma usada, ao contrário, para transformar vetores em tokens na saída. Esse reaproveitamento, chamado **weight tying** (Press e Wolf, 2017), economiza 38,6 milhões de parâmetros no modelo de 124 milhões e melhora a qualidade. É uma das razões de modelos pequenos conseguirem ter vocabulários grandes.
+> **No mundo real.** No **GPT-2**, a tabela usada para transformar tokens em vetores na entrada é a mesma usada, ao contrário, para transformar vetores em tokens na saída. Esse reaproveitamento, chamado **weight tying** ([Press e Wolf, 2017](https://arxiv.org/abs/1608.05859)), economiza 38,6 milhões de parâmetros no modelo de 124 milhões e melhora a qualidade. É uma das razões de modelos pequenos conseguirem ter vocabulários grandes.
 
 ### 5. Contando parâmetros
 
@@ -78,7 +78,7 @@ A fórmula assume `intermediate_size = 4d`. Modelos recentes variam: usam activa
 
 Memória dos pesos: `parâmetros × bytes por parâmetro` (4 em fp32, 2 em fp16, cerca de 0,5 em 4-bit).
 
-> **No mundo real.** Quando a OpenAI lançou o **GPT-2**, o menor modelo foi anunciado com 117 milhões de parâmetros. A contagem estava errada: o número real é **124 milhões**, e a própria OpenAI corrigiu a informação depois. A fórmula desta semana (`V·d + 12·N·d²`, com 50.257 tokens, largura 768 e 12 blocos) dá 124 milhões. É um bom exemplo de por que vale saber fazer a conta em vez de confiar no número do anúncio.
+> **No mundo real.** Quando a OpenAI lançou o **GPT-2**, o menor modelo foi anunciado com 117 milhões de parâmetros. A contagem estava errada: o número real é **124 milhões**, e a própria OpenAI [corrigiu a informação](https://github.com/openai/gpt-2) depois. A fórmula desta semana (`V·d + 12·N·d²`, com 50.257 tokens, largura 768 e 12 blocos) dá 124 milhões. É um bom exemplo de por que vale saber fazer a conta em vez de confiar no número do anúncio.
 
 ### 6. Hyperparameters e o que cada um custa
 
@@ -92,7 +92,7 @@ Memória dos pesos: `parâmetros × bytes por parâmetro` (4 em fp32, 2 em fp16,
 | `block_size` / context length | Quanto o modelo enxerga | Memória de attention cresce com `T²` |
 | `vocab_size` | Granularidade dos tokens | `V·d` parâmetros; softmax mais caro |
 
-> **No mundo real.** A família **GPT-2** foi publicada em quatro tamanhos, variando só essas medidas: *small* (12 blocos, largura 768, 124 milhões de parâmetros), *medium* (24 blocos, 1.024, 355 milhões), *large* (36 blocos, 1.280, 774 milhões) e *XL* (48 blocos, 1.600, 1,5 bilhão). Mesma arquitetura, mesmo código, mesmos dados. A qualidade do texto gerado melhora de forma visível a cada degrau.
+> **No mundo real.** A família [**GPT-2**](https://github.com/openai/gpt-2) foi publicada em quatro tamanhos, variando só essas medidas: *small* (12 blocos, largura 768, 124 milhões de parâmetros), *medium* (24 blocos, 1.024, 355 milhões), *large* (36 blocos, 1.280, 774 milhões) e *XL* (48 blocos, 1.600, 1,5 bilhão). Mesma arquitetura, mesmo código, mesmos dados. A qualidade do texto gerado melhora de forma visível a cada degrau.
 
 ### 7. Variantes que você encontrará em modelos atuais
 
@@ -105,7 +105,7 @@ Memória dos pesos: `parâmetros × bytes por parâmetro` (4 em fp32, 2 em fp16,
 
 A estrutura de blocks com residual stream é a mesma em todos.
 
-> **No mundo real.** O **Llama 2** (Meta, 2023) e o **Mistral 7B** (2023) adotam esse conjunto: pre-norm com RMSNorm, SwiGLU e RoPE; o Mistral 7B e as versões maiores do Llama usam também Grouped-Query Attention, que reduz a memória gasta durante a geração. Ao abrir o `config.json` de quase qualquer modelo aberto lançado desde então, você encontra as mesmas escolhas. Conhecer esse "pacote padrão" permite ler um modelo novo em minutos.
+> **No mundo real.** O **Llama 2** ([Meta, 2023](https://arxiv.org/abs/2307.09288)) e o [**Mistral 7B**](https://arxiv.org/abs/2310.06825) (2023) adotam esse conjunto: pre-norm com RMSNorm, SwiGLU e RoPE; o Mistral 7B e as versões maiores do Llama usam também Grouped-Query Attention, que reduz a memória gasta durante a geração. Ao abrir o `config.json` de quase qualquer modelo aberto lançado desde então, você encontra as mesmas escolhas. Conhecer esse "pacote padrão" permite ler um modelo novo em minutos.
 
 ### 8. Detalhes de treino que fazem diferença
 
@@ -116,7 +116,7 @@ A estrutura de blocks com residual stream é a mesma em todos.
 - **AdamW** com weight decay e, em treinos longos, **warmup** seguido de cosine decay.
 - **Train vs. validation loss:** em um corpus pequeno, o mini-GPT decora rapidamente; a validation loss mostra quando.
 
-> **No mundo real.** O paper do **GPT-3** (Brown et al., 2020) lista a receita usada em todos os tamanhos do modelo: otimizador Adam, gradient clipping com norma máxima 1,0, warmup no início e decaimento da learning rate em forma de cosseno, além de weight decay. São praticamente os mesmos itens que você configura no notebook desta semana e, mais adiante, no fine-tuning. A receita mudou muito pouco desde então.
+> **No mundo real.** O paper do **GPT-3** ([Brown et al., 2020](https://arxiv.org/abs/2005.14165)) lista a receita usada em todos os tamanhos do modelo: otimizador Adam, gradient clipping com norma máxima 1,0, warmup no início e decaimento da learning rate em forma de cosseno, além de weight decay. São praticamente os mesmos itens que você configura no notebook desta semana e, mais adiante, no fine-tuning. A receita mudou muito pouco desde então.
 
 ### 9. Generation
 
@@ -140,7 +140,7 @@ Sem KV cache (como no notebook), cada novo token reprocessa a sequência inteira
 
 Decoder-only dominou porque uma única arquitetura e um único objetivo escalam bem e cobrem qualquer tarefa formulada como texto. Encoders continuam sendo a escolha certa quando se quer um vetor ou uma classe, com custo muito menor.
 
-> **No mundo real.** Em outubro de 2019, o **Google** anunciou que passara a usar o **BERT**, um encoder, para interpretar as buscas, e que a mudança afetava cerca de 1 em cada 10 consultas em inglês nos EUA. O exemplo divulgado: em *"2019 brazil traveler to usa need a visa"*, o sistema antigo ignorava a palavra *to* e devolvia resultados sobre americanos viajando ao Brasil; com o BERT, passou a entender a direção da viagem.
+> **No mundo real.** Em outubro de 2019, o **Google** [anunciou que passara a usar o **BERT**](https://blog.google/products-and-platforms/products/search/search-language-understanding-bert/), um encoder, para interpretar as buscas, e que a mudança afetava cerca de 1 em cada 10 consultas em inglês nos EUA. O exemplo divulgado: em *"2019 brazil traveler to usa need a visa"*, o sistema antigo ignorava a palavra *to* e devolvia resultados sobre americanos viajando ao Brasil; com o BERT, passou a entender a direção da viagem.
 
 ### 11. Scaling
 
@@ -148,7 +148,7 @@ Decoder-only dominou porque uma única arquitetura e um único objetivo escalam 
 
 Em nível prático: mais parâmetros, mais dados e mais compute melhoram a loss de forma previsível (**scaling laws**). Para um arquiteto, a consequência é saber que modelos menores, bem ajustados a uma tarefa estreita (Fase 4), muitas vezes igualam modelos grandes genéricos naquela tarefa, por uma fração do custo.
 
-> **No mundo real.** O paper **Chinchilla** (Hoffmann et al., DeepMind, 2022) testou essa proporção. Com o mesmo orçamento de computação do modelo Gopher, de 280 bilhões de parâmetros, treinou um modelo quatro vezes menor (70 bilhões) com quatro vezes mais dados (1,4 trilhão de tokens). O modelo menor venceu em praticamente todas as avaliações. A conclusão mudou a prática da indústria: muitos modelos grandes da época estavam subtreinados.
+> **No mundo real.** O paper **Chinchilla** ([Hoffmann et al., DeepMind, 2022](https://arxiv.org/abs/2203.15556)) testou essa proporção. Com o mesmo orçamento de computação do modelo Gopher, de 280 bilhões de parâmetros, treinou um modelo quatro vezes menor (70 bilhões) com quatro vezes mais dados (1,4 trilhão de tokens). O modelo menor venceu em praticamente todas as avaliações. A conclusão mudou a prática da indústria: muitos modelos grandes da época estavam subtreinados.
 
 ## Erros comuns
 

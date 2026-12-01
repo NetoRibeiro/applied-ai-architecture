@@ -18,7 +18,7 @@ A qualidade de um RAG é limitada pelo que o retriever traz: o LLM não responde
 
 Um embedding model codifica query e documento **separadamente** no mesmo vector space. Os documentos são codificados uma vez, na ingestão (offline); em query time só a pergunta passa pelo modelo. É isso que torna a busca escalável: comparar com um milhão de documentos é uma matrix multiplication, não um milhão de forwards. O contraste é o cross-encoder (Semana 14).
 
-> **No mundo real.** O paper **Dense Passage Retrieval** (Karpukhin et al., Facebook AI, 2020) aplicou um bi-encoder a 21 milhões de trechos da Wikipedia. No dataset Natural Questions, formado por perguntas reais feitas ao Google, o trecho com a resposta estava entre os 20 primeiros resultados em 78,4% dos casos, contra 59,1% do BM25, a busca por palavras-chave. Foi o resultado que colocou a busca por embeddings no centro dos sistemas de perguntas e respostas.
+> **No mundo real.** O paper **Dense Passage Retrieval** ([Karpukhin et al., Facebook AI, 2020](https://arxiv.org/abs/2004.04906)) aplicou um bi-encoder a 21 milhões de trechos da Wikipedia. No dataset Natural Questions, formado por perguntas reais feitas ao Google, o trecho com a resposta estava entre os 20 primeiros resultados em 78,4% dos casos, contra 59,1% do BM25, a busca por palavras-chave. Foi o resultado que colocou a busca por embeddings no centro dos sistemas de perguntas e respostas.
 
 ### 2. Como embedding models são treinados
 
@@ -32,7 +32,7 @@ Consequências práticas:
 - A similarity metric correta (cosine ou dot product) é a usada no treino.
 - Alguns modelos são **assimétricos** e exigem prefixos ou instruções diferentes para query e documento (`query:` / `passage:`). Omiti-los degrada o retrieval sem erro.
 
-> **No mundo real.** O `all-MiniLM-L6-v2`, um dos embedding models mais baixados do Hugging Face Hub, foi treinado com mais de **1 bilhão de pares** de frases reunidos de fontes públicas: perguntas e respostas do Reddit e do Stack Exchange, títulos e resumos de artigos científicos, perguntas duplicadas do Quora, entre outras. Ninguém rotulou esses pares à mão: eles já existiam na estrutura dos sites. A técnica central é usar os outros exemplos do mesmo batch como negativos (**in-batch negatives**).
+> **No mundo real.** O `all-MiniLM-L6-v2`, [um dos embedding models mais baixados do Hugging Face Hub](https://huggingface.co/sentence-transformers/all-MiniLM-L6-v2), foi treinado com mais de **1 bilhão de pares** de frases reunidos de fontes públicas: perguntas e respostas do Reddit e do Stack Exchange, títulos e resumos de artigos científicos, perguntas duplicadas do Quora, entre outras. Ninguém rotulou esses pares à mão: eles já existiam na estrutura dos sites. A técnica central é usar os outros exemplos do mesmo batch como negativos (**in-batch negatives**).
 
 ### 3. Como escolher um embedding model
 
@@ -52,7 +52,7 @@ O **MTEB** (Massive Text Embedding Benchmark) compara modelos em retrieval, clus
 
 Trocar de embedding model obriga a **re-embed toda a base**: vetores de modelos diferentes não são comparáveis.
 
-> **No mundo real.** O benchmark **MTEB** (Muennighoff et al., 2022) avaliou dezenas de modelos em 8 tipos de tarefa e 58 datasets, cobrindo mais de cem idiomas. A conclusão principal do paper é que nenhum modelo vence em todas as tarefas: o melhor em busca não é o melhor em clustering ou em classificação. O leaderboard público do MTEB virou a referência inicial para escolher modelos, com a ressalva de que posição no ranking não garante resultado no seu domínio.
+> **No mundo real.** O benchmark **MTEB** ([Muennighoff et al., 2022](https://arxiv.org/abs/2210.07316)) avaliou dezenas de modelos em 8 tipos de tarefa e 58 datasets, cobrindo mais de cem idiomas. A conclusão principal do paper é que nenhum modelo vence em todas as tarefas: o melhor em busca não é o melhor em clustering ou em classificação. O leaderboard público do MTEB virou a referência inicial para escolher modelos, com a ressalva de que posição no ranking não garante resultado no seu domínio.
 
 ### 4. Exact search (flat index)
 
@@ -60,7 +60,7 @@ Trocar de embedding model obriga a **re-embed toda a base**: vetores de modelos 
 
 Comparar a query com todos os `N` vetores: `O(N · d)`. Recall perfeito por definição. Viável até algumas centenas de milhares de vetores, e mais além com GPU. Sempre comece por ela: é o **ground truth** contra o qual se mede qualquer ANN index. No FAISS: `IndexFlatIP` (inner product) e `IndexFlatL2`.
 
-> **No mundo real.** A biblioteca **FAISS**, da Meta, descrita no paper *Billion-scale similarity search with GPUs* (Johnson, Douze e Jégou, 2017), chama esse index de `IndexFlat`. A documentação o recomenda como ponto de partida e como referência de qualidade. Uma conta com dados reais: 1 milhão de vetores de 384 dimensões (o tamanho do `all-MiniLM-L6-v2`) ocupam cerca de 1,5 GB, e uma busca exata nesse volume leva dezenas de milissegundos em uma CPU moderna.
+> **No mundo real.** A biblioteca **FAISS**, da Meta, descrita no paper [*Billion-scale similarity search with GPUs*](https://arxiv.org/abs/1702.08734) (Johnson, Douze e Jégou, 2017), chama esse index de `IndexFlat`. A documentação o recomenda como ponto de partida e como referência de qualidade. Uma conta com dados reais: 1 milhão de vetores de 384 dimensões (o tamanho do `all-MiniLM-L6-v2`) ocupam cerca de 1,5 GB, e uma busca exata nesse volume leva dezenas de milissegundos em uma CPU moderna.
 
 ### 5. HNSW (Hierarchical Navigable Small World)
 
@@ -76,7 +76,7 @@ Um graph em camadas. A camada inferior contém todos os vetores, cada um ligado 
 
 Características operacionais: busca em tempo aproximadamente logarítmico; o graph fica em RAM; inserções são baratas; deleções são custosas (em geral marcadas e limpas depois). É o index padrão de pgvector, Qdrant, Weaviate, Milvus e OpenSearch.
 
-> **No mundo real.** O algoritmo foi publicado por Malkov e Yashunin (2016) e se tornou o index padrão de quase todo o mercado: é usado no **Lucene** (e, portanto, no Elasticsearch e no OpenSearch), no **Qdrant**, no **Weaviate** e, desde a versão 0.5.0 (2023), no **pgvector**. No comparativo público **ANN-Benchmarks**, implementações de HNSW aparecem de forma consistente entre as melhores na relação entre recall e consultas por segundo.
+> **No mundo real.** O algoritmo foi publicado por [Malkov e Yashunin (2016)](https://arxiv.org/abs/1603.09320) e se tornou o index padrão de quase todo o mercado: é usado no **Lucene** (e, portanto, no Elasticsearch e no OpenSearch), no **Qdrant**, no **Weaviate** e, desde a versão 0.5.0 (2023), no **pgvector**. No comparativo público **ANN-Benchmarks**, implementações de HNSW aparecem de forma consistente entre as melhores na relação entre recall e consultas por segundo.
 
 ### 6. Outras famílias de index
 
@@ -89,7 +89,7 @@ Características operacionais: busca em tempo aproximadamente logarítmico; o gr
 
 Combinação comum: buscar em vetores comprimidos e fazer **rescoring** dos top candidatos com os vetores originais.
 
-> **No mundo real.** O **DiskANN** (Microsoft Research, NeurIPS 2019) mostrou que é possível indexar **1 bilhão de vetores** em uma única máquina com 64 GB de RAM, mantendo o grafo em SSD e só vetores comprimidos na memória, com recall acima de 95% e latência de poucos milissegundos. Antes disso, um acervo desse tamanho exigia um cluster com centenas de gigabytes de RAM. A técnica é usada em produtos de busca da Microsoft.
+> **No mundo real.** O [**DiskANN**](https://papers.nips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html) (Microsoft Research, NeurIPS 2019) mostrou que é possível indexar **1 bilhão de vetores** em uma única máquina com 64 GB de RAM, mantendo o grafo em SSD e só vetores comprimidos na memória, com recall acima de 95% e latência de poucos milissegundos. Antes disso, um acervo desse tamanho exigia um cluster com centenas de gigabytes de RAM. A técnica é usada em produtos de busca da Microsoft.
 
 ### 7. O triângulo recall × latency × memory
 
@@ -104,7 +104,7 @@ Atenção ao vocabulário: aqui, **recall@k do index** é a fração dos verdade
 
 Antes de trocar de modelo, rode a mesma query com exact search. Se o resultado melhora, o problema é o index.
 
-> **No mundo real.** O projeto **ANN-Benchmarks** (Aumüller, Bernhardsson e Faithfull) publica, para dezenas de bibliotecas e datasets reais, gráficos de recall contra consultas por segundo. Em todas as curvas se vê o mesmo formato: passar de 90% para 99% de recall custa uma queda grande de velocidade, muitas vezes de várias vezes. É a evidência empírica de que os últimos pontos de recall são os mais caros e de que o alvo precisa ser decidido com o negócio.
+> **No mundo real.** O projeto [**ANN-Benchmarks**](https://arxiv.org/abs/1807.05614) (Aumüller, Bernhardsson e Faithfull) publica, para dezenas de bibliotecas e datasets reais, gráficos de recall contra consultas por segundo. Em todas as curvas se vê o mesmo formato: passar de 90% para 99% de recall custa uma queda grande de velocidade, muitas vezes de várias vezes. É a evidência empírica de que os últimos pontos de recall são os mais caros e de que o alvo precisa ser decidido com o negócio.
 
 ### 8. Dimensionando memória
 
@@ -120,7 +120,7 @@ Vetores `float32`: `N × d × 4` bytes. O graph HNSW acrescenta cerca de `N × M
 
 A partir de dezenas de milhões, quantization e sharding deixam de ser opcionais.
 
-> **No mundo real.** A OpenAI oferece o `text-embedding-3-small`, com 1.536 dimensões, e o `text-embedding-3-large`, com 3.072. Para 1 milhão de documentos, são cerca de 6 GB contra 12 GB só de vetores, antes do index. Os dois modelos aceitam o parâmetro `dimensions`, que encurta o vetor com pouca perda de qualidade, técnica conhecida como **Matryoshka Representation Learning**. A escolha de dimensão é, na prática, uma decisão de custo de infraestrutura.
+> **No mundo real.** [A OpenAI oferece](https://openai.com/index/new-embedding-models-and-api-updates/) o `text-embedding-3-small`, com 1.536 dimensões, e o `text-embedding-3-large`, com 3.072. Para 1 milhão de documentos, são cerca de 6 GB contra 12 GB só de vetores, antes do index. Os dois modelos aceitam o parâmetro `dimensions`, que encurta o vetor com pouca perda de qualidade, técnica conhecida como [**Matryoshka Representation Learning**](https://arxiv.org/abs/2205.13147). A escolha de dimensão é, na prática, uma decisão de custo de infraestrutura.
 
 ### 9. Semantic vs. lexical
 
@@ -128,7 +128,7 @@ A partir de dezenas de milhões, quantization e sharding deixam de ser opcionais
 
 Dense retrieval captura paráfrase e sinônimos ("descanso anual" → "férias") e funciona entre idiomas. Em compensação, é fraco em **exact match**: códigos, siglas, números de processo, nomes próprios raros. O notebook mostra os dois lados; a solução é hybrid search (Semana 14).
 
-> **No mundo real.** O benchmark **BEIR** (Thakur et al., 2021) testou modelos de busca em 18 datasets de domínios variados, sem treino específico em cada um. O resultado surpreendeu: o BM25, técnica lexical dos anos 1990, superou vários modelos de embeddings em boa parte dos datasets. Modelos densos treinados em um domínio perdiam desempenho ao mudar de assunto. O estudo é o principal argumento empírico a favor da busca híbrida (Semana 14).
+> **No mundo real.** O benchmark **BEIR** ([Thakur et al., 2021](https://arxiv.org/abs/2104.08663)) testou modelos de busca em 18 datasets de domínios variados, sem treino específico em cada um. O resultado surpreendeu: o BM25, técnica lexical dos anos 1990, superou vários modelos de embeddings em boa parte dos datasets. Modelos densos treinados em um domínio perdiam desempenho ao mudar de assunto. O estudo é o principal argumento empírico a favor da busca híbrida (Semana 14).
 
 ## Erros comuns
 
