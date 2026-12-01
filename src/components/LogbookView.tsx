@@ -123,7 +123,7 @@ export default function LogbookView({
     return (
       <div className="mx-auto max-w-[900px] px-6 py-12 space-y-6">
         <div className="bg-white border border-slate-200 rounded-xl p-8 space-y-5">
-          <div className="flex items-center gap-3 text-[#14213D]">
+          <div className="flex items-center gap-3 text-tinta">
             <Lock className="w-5 h-5" />
             <h1 className="text-xl font-bold tracking-tight">
               LogBook com Acesso Controlado
@@ -138,7 +138,7 @@ export default function LogbookView({
               <button
                 type="button"
                 onClick={() => void onSignIn()}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 <span>Entrar com Google</span>
@@ -152,7 +152,7 @@ export default function LogbookView({
               <button
                 type="button"
                 onClick={onOpenAccess}
-                className="px-4 py-2 text-xs font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 cursor-pointer"
               >
                 Ver Status da Conta
               </button>
@@ -165,7 +165,7 @@ export default function LogbookView({
               <button
                 type="button"
                 onClick={onOpenAccess}
-                className="px-4 py-2 text-xs font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] cursor-pointer"
+                className="px-4 py-2 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 cursor-pointer"
               >
                 Gerenciar Conta &amp; Acesso
               </button>
@@ -309,7 +309,7 @@ export default function LogbookView({
       {/* Header + Export Actions */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+          <h1 className="text-2xl font-bold text-tinta tracking-tight">
             LogBook de Progresso &amp; Passos
           </h1>
           <p className="text-sm text-slate-600 mt-1">
@@ -340,7 +340,7 @@ export default function LogbookView({
           <button
             type="button"
             onClick={() => handleDownload('LOGBOOK.md', buildFullLogbookMarkdown())}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-[#14213D] text-white hover:bg-[#1E3158] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-tinta text-white hover:bg-tinta-2 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
             <span>Baixar LOGBOOK.md</span>
@@ -352,7 +352,7 @@ export default function LogbookView({
         {firebaseConfigured ? (
           <>
             <div className="flex items-center gap-2">
-              <Cloud className="w-4 h-4 text-[#0284C7] shrink-0" />
+              <Cloud className="w-4 h-4 text-sinapse shrink-0" />
               <span>
                 Sincronizado em tempo real na conta <strong>{user?.email}</strong> (Firestore)
               </span>
@@ -362,7 +362,7 @@ export default function LogbookView({
                 type="button"
                 disabled={migrating}
                 onClick={() => void onMigrateLocal()}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#14213D] text-white rounded-md hover:bg-[#1E3158] cursor-pointer disabled:opacity-50 self-start sm:self-auto"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-tinta text-white rounded-md hover:bg-tinta-2 cursor-pointer disabled:opacity-50 self-start sm:self-auto"
               >
                 <UploadCloud className="w-3.5 h-3.5" />
                 <span>
@@ -394,13 +394,13 @@ export default function LogbookView({
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 tabular-nums">
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <div className="text-xs text-slate-500">Passos Concluídos</div>
-          <div className="text-2xl font-bold font-mono text-[#0F172A] mt-1">
+          <div className="text-2xl font-bold font-mono text-tinta mt-1">
             {completedStepsCount}{' '}
             <span className="text-sm font-normal text-slate-400">/ {totalSteps}</span>
           </div>
           <div className="mt-2 h-1.5 w-full bg-slate-100 rounded-full overflow-hidden">
             <div
-              className="h-full bg-[#0284C7] transition-all"
+              className="h-full bg-sinapse transition-all"
               style={{ width: `${Math.round((completedStepsCount / Math.max(1, totalSteps)) * 100)}%` }}
             />
           </div>
@@ -417,7 +417,7 @@ export default function LogbookView({
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <div className="text-xs text-slate-500">Horas Registradas</div>
-          <div className="text-2xl font-bold font-mono text-[#0F172A] mt-1">
+          <div className="text-2xl font-bold font-mono text-tinta mt-1">
             {totalHours.toFixed(1)}h
           </div>
           <div className="text-xs text-slate-500 mt-1.5">Meta sugerida: ~14h / semana</div>
@@ -425,7 +425,7 @@ export default function LogbookView({
 
         <div className="bg-white border border-slate-200 rounded-xl p-5">
           <div className="text-xs text-slate-500">Sessões no Diário</div>
-          <div className="text-2xl font-bold font-mono text-[#0F172A] mt-1">
+          <div className="text-2xl font-bold font-mono text-tinta mt-1">
             {logEntries.length}
           </div>
           <div className="text-xs text-slate-500 mt-1.5">Entradas cronológicas salvas</div>
@@ -439,7 +439,7 @@ export default function LogbookView({
             type="button"
             onClick={() => setSubTab('steps')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              subTab === 'steps' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-slate-600 hover:text-[#0F172A]'
+              subTab === 'steps' ? 'bg-white text-tinta shadow-sm' : 'text-slate-600 hover:text-tinta'
             }`}
           >
             Controle Passo a Passo (32 Semanas)
@@ -448,7 +448,7 @@ export default function LogbookView({
             type="button"
             onClick={() => setSubTab('journal')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              subTab === 'journal' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-slate-600 hover:text-[#0F172A]'
+              subTab === 'journal' ? 'bg-white text-tinta shadow-sm' : 'text-slate-600 hover:text-tinta'
             }`}
           >
             Diário Cronológico &amp; Comandos ({logEntries.length})
@@ -461,7 +461,7 @@ export default function LogbookView({
               value={cycleFilter}
               onChange={(e) => setCycleFilter(e.target.value)}
               aria-label="Filtrar por ciclo"
-              className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-[#0F172A]"
+              className="px-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg text-tinta"
             >
               <option value="all">Todos os Ciclos (1–4)</option>
               <option value="c1">Ciclo 1 · Base Matemática (Sem. 1–4)</option>
@@ -484,8 +484,8 @@ export default function LogbookView({
                   onClick={() => setStatusFilter(st.id)}
                   className={`px-2.5 py-1 text-xs font-medium rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     statusFilter === st.id
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-slate-600 hover:text-[#0F172A]'
+                      ? 'bg-white text-tinta shadow-sm'
+                      : 'text-slate-600 hover:text-tinta'
                   }`}
                 >
                   {st.label}
@@ -516,7 +516,7 @@ export default function LogbookView({
                   {/* Week Info */}
                   <div className="space-y-1 min-w-0">
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 tabular-nums">
-                      <span className="font-mono font-semibold text-[#0F172A]">
+                      <span className="font-mono font-semibold text-tinta">
                         Semana {String(week.week).padStart(2, '0')}
                       </span>
                       <span aria-hidden="true">·</span>
@@ -532,7 +532,7 @@ export default function LogbookView({
                         </>
                       )}
                     </div>
-                    <div className="text-base font-semibold text-[#0F172A]">{week.title}</div>
+                    <div className="text-base font-semibold text-tinta">{week.title}</div>
                   </div>
 
                   {/* 6 Step Checkboxes */}
@@ -696,7 +696,7 @@ export default function LogbookView({
                           <button
                             type="button"
                             onClick={() => setSubTab('journal')}
-                            className="font-medium text-[#14213D] hover:underline underline-offset-2 cursor-pointer"
+                            className="font-medium text-tinta hover:underline underline-offset-2 cursor-pointer"
                           >
                             Ver respostas no Diário
                           </button>
@@ -718,7 +718,7 @@ export default function LogbookView({
             onSubmit={handleSubmitEntry}
             className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-4"
           >
-            <h2 className="text-base font-semibold text-[#0F172A] border-b border-slate-200 pb-3">
+            <h2 className="text-base font-semibold text-tinta border-b border-slate-200 pb-3">
               Registrar Sessão de Estudo
             </h2>
 
@@ -802,7 +802,7 @@ export default function LogbookView({
 
             <button
               type="submit"
-              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] cursor-pointer"
+              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 cursor-pointer"
             >
               <Plus className="w-4 h-4" />
               <span>Salvar no LogBook</span>
@@ -811,7 +811,7 @@ export default function LogbookView({
 
           <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-4">
             <div className="border-b border-slate-200 pb-3 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#0F172A]">
+              <h2 className="text-base font-semibold text-tinta">
                 Histórico Cronológico ({logEntries.length})
               </h2>
               <span className="text-xs text-slate-500 tabular-nums">
@@ -844,10 +844,10 @@ export default function LogbookView({
                         <Trash2 className="w-4 h-4" />
                       </button>
                     </div>
-                    <h3 className="text-sm font-semibold text-[#0F172A]">{entry.title}</h3>
+                    <h3 className="text-sm font-semibold text-tinta">{entry.title}</h3>
                     <p className="text-sm text-slate-600 whitespace-pre-line">{entry.notes}</p>
                     {entry.commandSnippet && (
-                      <pre className="text-xs font-mono bg-[#0F172A] text-slate-100 p-3 rounded-lg overflow-x-auto">
+                      <pre className="text-xs font-mono bg-tinta text-slate-100 p-3 rounded-lg overflow-x-auto">
                         <code>{entry.commandSnippet}</code>
                       </pre>
                     )}

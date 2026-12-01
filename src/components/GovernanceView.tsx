@@ -118,7 +118,7 @@ export default function GovernanceView({
     <div className="mx-auto max-w-[1280px] px-6 py-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+          <h1 className="text-2xl font-bold text-tinta tracking-tight">
             Governança: ADR &amp; RFC Builders
           </h1>
           <p className="text-sm text-slate-600 mt-1">
@@ -131,7 +131,7 @@ export default function GovernanceView({
             type="button"
             onClick={() => setTab('adr')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              tab === 'adr' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-slate-600 hover:text-[#0F172A]'
+              tab === 'adr' ? 'bg-white text-tinta shadow-sm' : 'text-slate-600 hover:text-tinta'
             }`}
           >
             ADR Builder
@@ -140,7 +140,7 @@ export default function GovernanceView({
             type="button"
             onClick={() => setTab('rfc')}
             className={`px-3.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-              tab === 'rfc' ? 'bg-white text-[#0F172A] shadow-sm' : 'text-slate-600 hover:text-[#0F172A]'
+              tab === 'rfc' ? 'bg-white text-tinta shadow-sm' : 'text-slate-600 hover:text-tinta'
             }`}
           >
             RFC Builder
@@ -159,7 +159,7 @@ export default function GovernanceView({
           <button
             type="button"
             onClick={onOpenAccess}
-            className="px-3 py-1.5 font-medium bg-[#14213D] text-white rounded-md hover:bg-[#1E3158] whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+            className="px-3 py-1.5 font-medium bg-tinta text-white rounded-md hover:bg-tinta-2 whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
           >
             Conta &amp; Acesso
           </button>
@@ -167,7 +167,7 @@ export default function GovernanceView({
       ) : (
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-2.5 flex items-center justify-between text-xs text-slate-600">
           <div className="flex items-center gap-2">
-            <Cloud className="w-4 h-4 text-[#0284C7]" />
+            <Cloud className="w-4 h-4 text-sinapse" />
             <span>Rascunhos sincronizados na sua conta (Firestore)</span>
           </div>
           <span className="font-mono text-slate-500">
@@ -207,7 +207,7 @@ export default function GovernanceView({
             <button
               type="button"
               onClick={() => handleDownload(`${tab}-deliverable.md`, currentMarkdown)}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#14213D] text-white hover:bg-[#1E3158] rounded-md cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-tinta text-white hover:bg-tinta-2 rounded-md cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
               <span>Baixar .md</span>
@@ -222,7 +222,7 @@ export default function GovernanceView({
               value={currentMarkdown}
               onChange={(e) => handleDraftChange(e.target.value)}
               rows={22}
-              className="w-full flex-1 font-mono text-xs leading-relaxed p-3 bg-slate-50 border border-slate-200 rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#0284C7]"
+              className="w-full flex-1 font-mono text-xs leading-relaxed p-3 bg-slate-50 border border-slate-200 rounded-lg text-tinta focus:outline-none focus:ring-2 focus:ring-sinapse"
             />
           </div>
 

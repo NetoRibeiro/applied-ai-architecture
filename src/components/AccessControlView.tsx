@@ -241,7 +241,7 @@ export default function AccessControlView({
     <div className="mx-auto max-w-[1200px] px-6 py-8 space-y-8">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+          <h1 className="text-2xl font-bold text-tinta tracking-tight">
             Conta, Banco de Dados &amp; Controle de Acesso
           </h1>
           <p className="text-sm text-slate-600 mt-1">
@@ -266,7 +266,7 @@ export default function AccessControlView({
             <code className="font-mono text-xs bg-amber-100 px-1.5 py-0.5 rounded">firebase-applet-config.json</code>{' '}
             fica fora do repositório Git, é necessário informar as credenciais públicas do seu Firebase nas variáveis de ambiente do EasyPanel:
           </p>
-          <pre className="text-xs font-mono bg-[#0F172A] text-slate-100 p-4 rounded-lg overflow-x-auto">
+          <pre className="text-xs font-mono bg-tinta text-slate-100 p-4 rounded-lg overflow-x-auto">
             <code>{`VITE_ADMIN_EMAIL=seu-email-admin@exemplo.com
 FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain":"...","firestoreDatabaseId":"(default)"}`}</code>
           </pre>
@@ -279,7 +279,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
       {/* Unauthenticated State */}
       {firebaseConfigured && !authLoading && !user && (
         <div className="bg-white border border-slate-200 rounded-xl p-8 max-w-2xl space-y-5">
-          <div className="flex items-center gap-3 text-[#14213D]">
+          <div className="flex items-center gap-3 text-tinta">
             <KeyRound className="w-5 h-5" />
             <h2 className="text-lg font-semibold">Entrar para salvar progresso na nuvem</h2>
           </div>
@@ -289,7 +289,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
           <button
             type="button"
             onClick={() => void onSignIn()}
-            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] transition-colors cursor-pointer"
+            className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 transition-colors cursor-pointer"
           >
             <LogIn className="w-4 h-4" />
             <span>Entrar com Google</span>
@@ -309,14 +309,14 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                 className="w-12 h-12 rounded-lg border border-slate-200 object-cover shrink-0"
               />
             ) : (
-              <div className="w-12 h-12 rounded-lg bg-[#14213D] text-white flex items-center justify-center font-semibold text-base shrink-0">
+              <div className="w-12 h-12 rounded-lg bg-tinta text-white flex items-center justify-center font-semibold text-base shrink-0">
                 {(profile?.displayName || user.email || 'U').slice(0, 1).toUpperCase()}
               </div>
             )}
 
             <div className="space-y-1">
               <div className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
-                <h2 className="text-base font-semibold text-[#0F172A]">
+                <h2 className="text-base font-semibold text-tinta">
                   {profile?.displayName || user.displayName || 'Usuário'}
                 </h2>
                 <span className="text-xs text-slate-400" aria-hidden="true">·</span>
@@ -326,7 +326,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs">
                 <span className="inline-flex items-center gap-1.5 font-medium text-slate-700">
                   {isAdmin ? (
-                    <ShieldCheck className="w-3.5 h-3.5 text-[#0284C7]" />
+                    <ShieldCheck className="w-3.5 h-3.5 text-sinapse" />
                   ) : (
                     <Users className="w-3.5 h-3.5 text-slate-500" />
                   )}
@@ -360,7 +360,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
               <button
                 type="button"
                 onClick={onOpenLogbook}
-                className="px-4 py-2 text-xs font-medium bg-[#14213D] text-white hover:bg-[#1E3158] rounded-lg cursor-pointer"
+                className="px-4 py-2 text-xs font-medium bg-tinta text-white hover:bg-tinta-2 rounded-lg cursor-pointer"
               >
                 Abrir Meu LogBook
               </button>
@@ -403,7 +403,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <h2 className="text-base font-semibold text-[#0F172A]">
+                <h2 className="text-base font-semibold text-tinta">
                   Política de Entrada de Novos Usuários
                 </h2>
                 <p className="text-xs text-slate-600 mt-1">
@@ -418,8 +418,8 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                     onClick={() => void handleTogglePolicy('open_authenticated')}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                       registrationMode === 'open_authenticated'
-                        ? 'bg-white text-[#0F172A] shadow-sm'
-                        : 'text-slate-600 hover:text-[#0F172A]'
+                        ? 'bg-white text-tinta shadow-sm'
+                        : 'text-slate-600 hover:text-tinta'
                     }`}
                   >
                     Acesso Aberto (Login Google)
@@ -430,8 +430,8 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                     onClick={() => void handleTogglePolicy('approval_required')}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                       registrationMode === 'approval_required'
-                        ? 'bg-white text-[#0F172A] shadow-sm'
-                        : 'text-slate-600 hover:text-[#0F172A]'
+                        ? 'bg-white text-tinta shadow-sm'
+                        : 'text-slate-600 hover:text-tinta'
                     }`}
                   >
                     Aprovação Manual
@@ -453,7 +453,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-4 tabular-nums">
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                 <div className="text-xs text-slate-500">Total Cadastrados</div>
-                <div className="text-xl font-bold font-mono text-[#0F172A] mt-0.5">{allUsers.length}</div>
+                <div className="text-xl font-bold font-mono text-tinta mt-0.5">{allUsers.length}</div>
               </div>
               <div className="p-3 bg-slate-50 border border-slate-200 rounded-lg">
                 <div className="text-xs text-slate-500">Aprovados</div>
@@ -474,7 +474,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
           <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-5">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-200 pb-4">
               <div>
-                <h2 className="text-base font-semibold text-[#0F172A]">
+                <h2 className="text-base font-semibold text-tinta">
                   Exportação de Material Editorial (PDF &amp; eBook)
                 </h2>
                 <p className="text-xs text-slate-600 mt-1">
@@ -487,8 +487,8 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                   onClick={() => setExportScope('week')}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     exportScope === 'week'
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-slate-600 hover:text-[#0F172A]'
+                      ? 'bg-white text-tinta shadow-sm'
+                      : 'text-slate-600 hover:text-tinta'
                   }`}
                 >
                   Por Semana
@@ -498,8 +498,8 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                   onClick={() => setExportScope('phase')}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     exportScope === 'phase'
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-slate-600 hover:text-[#0F172A]'
+                      ? 'bg-white text-tinta shadow-sm'
+                      : 'text-slate-600 hover:text-tinta'
                   }`}
                 >
                   Por Fase
@@ -509,8 +509,8 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                   onClick={() => setExportScope('full')}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer ${
                     exportScope === 'full'
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-slate-600 hover:text-[#0F172A]'
+                      ? 'bg-white text-tinta shadow-sm'
+                      : 'text-slate-600 hover:text-tinta'
                   }`}
                 >
                   Completo (32 semanas)
@@ -526,7 +526,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                     <select
                       value={exportWeek}
                       onChange={(e) => setExportWeek(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#14213D]/20 focus:border-[#14213D]"
+                      className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-tinta focus:outline-none focus:ring-2 focus:ring-tinta/20 focus:border-tinta"
                     >
                       {weeks.map((w) => (
                         <option key={w.week} value={w.week}>
@@ -543,7 +543,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                     <select
                       value={exportPhase}
                       onChange={(e) => setExportPhase(Number(e.target.value))}
-                      className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-[#0F172A] focus:outline-none focus:ring-2 focus:ring-[#14213D]/20 focus:border-[#14213D]"
+                      className="w-full px-3 py-2 text-sm bg-white border border-slate-300 rounded-lg text-tinta focus:outline-none focus:ring-2 focus:ring-tinta/20 focus:border-tinta"
                     >
                       {phases.map((p) => (
                         <option key={p.id} value={p.id}>
@@ -556,7 +556,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
 
                 {exportScope === 'full' && (
                   <div className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">
-                    <span className="font-semibold text-[#0F172A]">Edição Completa:</span>{' '}
+                    <span className="font-semibold text-tinta">Edição Completa:</span>{' '}
                     Todas as {phases.length} fases · {weeks.length} semanas integradas em um único volume.
                   </div>
                 )}
@@ -567,10 +567,10 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                   type="checkbox"
                   checked={includeNotebooks}
                   onChange={(e) => setIncludeNotebooks(e.target.checked)}
-                  className="mt-0.5 rounded border-slate-300 text-[#14213D] focus:ring-[#14213D]"
+                  className="mt-0.5 rounded border-slate-300 text-tinta focus:ring-tinta"
                 />
                 <span className="text-xs text-slate-700 leading-relaxed">
-                  <strong className="text-[#0F172A]">Incluir Apêndice de Notebooks &amp; Gabaritos</strong>
+                  <strong className="text-tinta">Incluir Apêndice de Notebooks &amp; Gabaritos</strong>
                   <span className="block text-slate-500">
                     Adiciona o código resolvido e os testes práticos de entrevista (Live Coding) ao final.
                   </span>
@@ -584,7 +584,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                   type="button"
                   disabled={exportBusy !== null}
                   onClick={() => void handleExportPdf()}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-[#14213D] text-white hover:bg-[#1E3158] rounded-lg cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-tinta text-white hover:bg-tinta-2 rounded-lg cursor-pointer disabled:opacity-50"
                 >
                   {exportBusy === 'pdf' ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -598,7 +598,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                   type="button"
                   disabled={exportBusy !== null}
                   onClick={() => void handleExportEpub()}
-                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-white text-[#14213D] border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer disabled:opacity-50"
+                  className="inline-flex items-center gap-2 px-4 py-2 text-xs font-semibold bg-white text-tinta border border-slate-300 hover:bg-slate-50 rounded-lg cursor-pointer disabled:opacity-50"
                 >
                   {exportBusy === 'epub' ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -624,7 +624,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
           {/* Registered Users Table */}
           <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
             <div className="px-6 py-4 border-b border-slate-200 flex items-center justify-between">
-              <h2 className="text-base font-semibold text-[#0F172A]">
+              <h2 className="text-base font-semibold text-tinta">
                 Usuários Autenticados ({allUsers.length})
               </h2>
               <span className="text-xs text-slate-500">
@@ -654,7 +654,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                       return (
                         <tr key={u.uid} className="hover:bg-slate-50/60">
                           <td className="py-3.5 px-5">
-                            <div className="font-medium text-[#0F172A]">{u.displayName}</div>
+                            <div className="font-medium text-tinta">{u.displayName}</div>
                             <div className="text-xs font-mono text-slate-500">{u.email}</div>
                           </td>
                           <td className="py-3.5 px-4 text-xs font-medium text-slate-700">

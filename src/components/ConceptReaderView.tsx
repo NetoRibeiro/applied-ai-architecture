@@ -15,7 +15,9 @@ import {
   EyeOff,
   FlaskConical,
   LogIn,
+  Moon,
   PenLine,
+  Sun,
   Trash2,
 } from 'lucide-react';
 import { WEEKLY_STEPS, countCompletedSteps, createEmptyWeekLog } from './LogbookView';
@@ -219,6 +221,22 @@ export default function ConceptReaderView({
   const [error, setError] = useState<string | null>(null);
   const [revealedCells, setRevealedCells] = useState<Record<number, boolean>>({});
   const [revealAll, setRevealAll] = useState(false);
+  // Modo de leitura: claro para ler de dia, escuro para codar/estudar à noite.
+  // Padrão: a preferência do sistema; a escolha do aluno fica salva no navegador.
+  const [readerTheme, setReaderTheme] = useState<'claro' | 'escuro'>(() => {
+    if (typeof window === 'undefined') return 'claro';
+    const saved = window.localStorage.getItem('estudiar:reader-theme');
+    if (saved === 'claro' || saved === 'escuro') return saved;
+    return window.matchMedia?.('(prefers-color-scheme: dark)').matches ? 'escuro' : 'claro';
+  });
+  const toggleReaderTheme = () => {
+    setReaderTheme((prev) => {
+      const next = prev === 'claro' ? 'escuro' : 'claro';
+      window.localStorage.setItem('estudiar:reader-theme', next);
+      return next;
+    });
+  };
+  const readerThemeClass = readerTheme === 'escuro' ? 'reader-escuro' : '';
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [editingKey, setEditingKey] = useState<string | null>(null);
   const [draftAnswer, setDraftAnswer] = useState('');
@@ -391,7 +409,7 @@ export default function ConceptReaderView({
                 setRevealAll(isGabarito);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="text-[#0284C7] hover:text-[#0369A1] underline underline-offset-2 font-medium cursor-pointer"
+              className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
             >
               {children}
             </button>
@@ -409,7 +427,7 @@ export default function ConceptReaderView({
                 setTab('concept');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
               }}
-              className="text-[#0284C7] hover:text-[#0369A1] underline underline-offset-2 font-medium cursor-pointer"
+              className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
             >
               {children}
             </button>
@@ -421,7 +439,7 @@ export default function ConceptReaderView({
             <button
               type="button"
               onClick={() => onOpenCurriculum()}
-              className="text-[#0284C7] hover:text-[#0369A1] underline underline-offset-2 font-medium cursor-pointer"
+              className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
             >
               {children}
             </button>
@@ -433,7 +451,7 @@ export default function ConceptReaderView({
             <button
               type="button"
               onClick={() => onOpenGovernance()}
-              className="text-[#0284C7] hover:text-[#0369A1] underline underline-offset-2 font-medium cursor-pointer"
+              className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
             >
               {children}
             </button>
@@ -479,7 +497,7 @@ export default function ConceptReaderView({
                       onClick={() => onSelectWeek(w.week)}
                       className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                         active
-                          ? 'bg-[#14213D] text-white font-medium'
+                          ? 'bg-tinta text-white font-medium'
                           : 'text-slate-700 hover:bg-slate-100'
                       }`}
                     >
@@ -492,7 +510,7 @@ export default function ConceptReaderView({
                       {done && (
                         <Check
                           className={`w-3.5 h-3.5 shrink-0 ${
-                            active ? 'text-[#FCA311]' : 'text-[#059669]'
+                            active ? 'text-marca-texto' : 'text-[#059669]'
                           }`}
                         />
                       )}
@@ -536,7 +554,7 @@ export default function ConceptReaderView({
                     <span aria-hidden="true">·</span>
                     <span>{detail.validationStatus}</span>
                   </div>
-                  <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+                  <h1 className="text-2xl font-bold text-tinta tracking-tight">
                     {detail.title}
                   </h1>
                   {detail.validationNote && (
@@ -550,7 +568,7 @@ export default function ConceptReaderView({
                   className={`inline-flex items-center gap-2 px-4 py-2 text-xs font-medium rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     isCompleted
                       ? 'bg-emerald-50 text-[#059669] border border-emerald-200 hover:bg-emerald-100'
-                      : 'bg-[#14213D] text-white hover:bg-[#1E3158]'
+                      : 'bg-tinta text-white hover:bg-tinta-2'
                   }`}
                 >
                   <Check className="w-3.5 h-3.5" />
@@ -595,8 +613,8 @@ export default function ConceptReaderView({
                     onClick={() => setTab('concept')}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       tab === 'concept'
-                        ? 'bg-white text-[#0F172A] shadow-sm'
-                        : 'text-slate-600 hover:text-[#0F172A]'
+                        ? 'bg-white text-tinta shadow-sm'
+                        : 'text-slate-600 hover:text-tinta'
                     }`}
                   >
                     Leitura de Conceito
@@ -606,8 +624,8 @@ export default function ConceptReaderView({
                     onClick={() => setTab('notebook')}
                     className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                       tab === 'notebook'
-                        ? 'bg-white text-[#0F172A] shadow-sm'
-                        : 'text-slate-600 hover:text-[#0F172A]'
+                        ? 'bg-white text-tinta shadow-sm'
+                        : 'text-slate-600 hover:text-tinta'
                     }`}
                   >
                     Exercício vs. Gabarito ({detail.exerciseCells.length} células)
@@ -615,11 +633,19 @@ export default function ConceptReaderView({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    onClick={toggleReaderTheme}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  >
+                    {readerTheme === 'escuro' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
+                    <span>{readerTheme === 'escuro' ? 'Modo claro' : 'Modo escuro'}</span>
+                  </button>
                   {detail.hasInteractiveLab && detail.labId && (
                     <button
                       type="button"
                       onClick={() => onOpenLab(detail.labId!)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0284C7] bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sinapse bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <FlaskConical className="w-3.5 h-3.5" />
                       <span>Abrir Lab Interativo</span>
@@ -651,7 +677,7 @@ export default function ConceptReaderView({
 
             {/* Concept Reading Tab */}
             {tab === 'concept' && parsedConcept && (
-              <article className="bg-white border border-slate-200 rounded-xl p-6 sm:p-10 space-y-8">
+              <article className={`bg-white border border-slate-200 rounded-xl p-6 sm:p-10 space-y-8 ${readerThemeClass}`}>
                 <div className="reading-prose mx-auto">
                   <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
                     {parsedConcept.before}
@@ -681,10 +707,10 @@ export default function ConceptReaderView({
                           <div key={qKey} className="p-4 sm:p-5 space-y-3">
                             <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
                               <div className="flex items-start gap-2.5 min-w-0">
-                                <span className="font-mono text-xs font-semibold text-[#14213D] tabular-nums pt-0.5 shrink-0">
+                                <span className="font-mono text-xs font-semibold text-tinta tabular-nums pt-0.5 shrink-0">
                                   {String(question.number).padStart(2, '0')}.
                                 </span>
-                                <div className="text-sm font-medium text-[#0F172A] leading-relaxed [&_code]:font-mono [&_code]:text-[0.85em] [&_code]:bg-slate-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded">
+                                <div className="text-sm font-medium text-tinta leading-relaxed [&_code]:font-mono [&_code]:text-[0.85em] [&_code]:bg-slate-100 [&_code]:px-1.5 [&_code]:py-0.5 [&_code]:rounded">
                                   <ReactMarkdown
                                     remarkPlugins={[remarkGfm]}
                                     components={{ p: ({ children }) => <span>{children}</span> }}
@@ -704,7 +730,7 @@ export default function ConceptReaderView({
                                     handleOpenAnswerBox(kind, question);
                                   }
                                 }}
-                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#14213D] bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 self-start cursor-pointer"
+                                className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 self-start cursor-pointer"
                               >
                                 <PenLine className="w-3.5 h-3.5" />
                                 <span>
@@ -739,7 +765,7 @@ export default function ConceptReaderView({
                                       ? 'Estruture sua resposta como em uma entrevista técnica e pressione Enter...'
                                       : 'Digite sua resposta aqui e pressione Enter ou clique em Salvar...'
                                   }
-                                  className="w-full px-3.5 py-2 text-sm text-[#0F172A] bg-white border border-slate-300 focus:border-[#14213D] focus:outline-none rounded-lg"
+                                  className="w-full px-3.5 py-2 text-sm text-tinta bg-white border border-slate-300 focus:border-tinta focus:outline-none rounded-lg"
                                 />
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <span className="text-xs text-slate-500 tabular-nums">
@@ -753,7 +779,7 @@ export default function ConceptReaderView({
                                         setEditingKey(null);
                                         setDraftAnswer('');
                                       }}
-                                      className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-[#0F172A] cursor-pointer"
+                                      className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-tinta cursor-pointer"
                                     >
                                       Cancelar
                                     </button>
@@ -761,7 +787,7 @@ export default function ConceptReaderView({
                                       type="button"
                                       disabled={!draftAnswer.trim() || isSaving}
                                       onClick={() => void handleSaveQuestionAnswer(kind, question)}
-                                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-[#14213D] hover:bg-[#1E3158] disabled:opacity-50 rounded-md transition-colors cursor-pointer"
+                                      className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-tinta hover:bg-tinta-2 disabled:opacity-50 rounded-md transition-colors cursor-pointer"
                                     >
                                       <Check className="w-3.5 h-3.5" />
                                       <span>{isSaving ? 'Salvando...' : 'Salvar no LogBook'}</span>
@@ -772,7 +798,7 @@ export default function ConceptReaderView({
                             )}
 
                             {!isEditing && savedEntry && (
-                              <div className="ml-6 bg-[#F8FAFC] border border-slate-200 rounded-lg px-4 py-3 space-y-1.5">
+                              <div className="ml-6 bg-papel border border-slate-200 rounded-lg px-4 py-3 space-y-1.5">
                                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 tabular-nums">
                                   <span>
                                     LogBook · {savedEntry.date} · Fase {detail.phase} · Semana{' '}
@@ -782,7 +808,7 @@ export default function ConceptReaderView({
                                     <button
                                       type="button"
                                       onClick={() => onOpenLogbook('journal')}
-                                      className="text-[#14213D] hover:underline underline-offset-2 font-medium cursor-pointer"
+                                      className="text-tinta hover:underline underline-offset-2 font-medium cursor-pointer"
                                     >
                                       Ver no LogBook
                                     </button>
@@ -796,7 +822,7 @@ export default function ConceptReaderView({
                                     </button>
                                   </div>
                                 </div>
-                                <p className="text-sm text-[#0F172A] leading-relaxed whitespace-pre-line">
+                                <p className="text-sm text-tinta leading-relaxed whitespace-pre-line">
                                   {savedText}
                                 </p>
                               </div>
@@ -822,7 +848,7 @@ export default function ConceptReaderView({
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="space-y-1">
-                              <h2 className="text-xl font-semibold text-[#14213D] tracking-tight">
+                              <h2 className="text-xl font-semibold text-tinta tracking-tight">
                                 Perguntas de autoavaliação
                               </h2>
                               <p className="text-xs text-slate-500 tabular-nums">
@@ -839,7 +865,7 @@ export default function ConceptReaderView({
                             <button
                               type="button"
                               onClick={() => onOpenLogbook('journal')}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#14213D] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
                             >
                               <BookOpen className="w-3.5 h-3.5" />
                               <span>Abrir no LogBook</span>
@@ -848,7 +874,7 @@ export default function ConceptReaderView({
                           </div>
 
                           {firebaseConfigured && !canPersistToCloud && (
-                            <div className="bg-[#F8FAFC] border border-slate-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
+                            <div className="bg-papel border border-slate-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
                               <span>
                                 {!user
                                   ? 'Suas respostas ficam salvas neste navegador e serão vinculadas ao seu LogBook. Entre com Google para salvar na nuvem.'
@@ -858,7 +884,7 @@ export default function ConceptReaderView({
                                 <button
                                   type="button"
                                   onClick={() => void onSignIn()}
-                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 font-medium text-white bg-[#14213D] hover:bg-[#1E3158] rounded-md whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
+                                  className="inline-flex items-center gap-1.5 px-3 py-1.5 font-medium text-white bg-tinta hover:bg-tinta-2 rounded-md whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
                                 >
                                   <LogIn className="w-3.5 h-3.5" />
                                   <span>Entrar com Google</span>
@@ -903,8 +929,8 @@ export default function ConceptReaderView({
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="space-y-1">
                               <div className="flex items-center gap-2">
-                                <Briefcase className="w-4 h-4 text-[#14213D] shrink-0" />
-                                <h2 className="text-xl font-semibold text-[#14213D] tracking-tight">
+                                <Briefcase className="w-4 h-4 text-tinta shrink-0" />
+                                <h2 className="text-xl font-semibold text-tinta tracking-tight">
                                   Perguntas do entrevistador
                                 </h2>
                               </div>
@@ -926,7 +952,7 @@ export default function ConceptReaderView({
                             <button
                               type="button"
                               onClick={() => onOpenLogbook('journal')}
-                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#14213D] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
                             >
                               <BookOpen className="w-3.5 h-3.5" />
                               <span>Abrir no LogBook</span>
@@ -969,7 +995,7 @@ export default function ConceptReaderView({
 
             {/* Notebook Exercise vs Gabarito Tab */}
             {tab === 'notebook' && (
-              <div className="space-y-4">
+              <div className={`space-y-4 ${readerThemeClass}`}>
                 <div className="bg-white border border-slate-200 rounded-xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
                   <div className="text-sm text-slate-600">
                     Compare as células de exercício (
@@ -985,7 +1011,7 @@ export default function ConceptReaderView({
                             .getElementById('interview-live-coding-test')
                             ?.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#14213D] bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Briefcase className="w-3.5 h-3.5" />
                         <span>Teste Prático de Entrevista</span>
@@ -994,7 +1020,7 @@ export default function ConceptReaderView({
                     <button
                       type="button"
                       onClick={() => setRevealAll((prev) => !prev)}
-                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-[#14213D] text-white rounded-md hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-tinta text-white rounded-md hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       {revealAll ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       <span>
@@ -1022,7 +1048,7 @@ export default function ConceptReaderView({
                         className="bg-white border border-slate-200 rounded-xl px-6 py-5"
                       >
                         {isInterviewMd && (
-                          <div className="flex items-center gap-2 text-xs font-medium text-[#14213D] pb-3 mb-3 border-b border-slate-200">
+                          <div className="flex items-center gap-2 text-xs font-medium text-tinta pb-3 mb-3 border-b border-slate-200">
                             <Briefcase className="w-3.5 h-3.5 shrink-0" />
                             <span>Simulação de Entrevista Técnica · Live Coding</span>
                           </div>
@@ -1047,7 +1073,7 @@ export default function ConceptReaderView({
                           {isInterviewCode && (
                             <>
                               <span aria-hidden="true">·</span>
-                              <span className="inline-flex items-center gap-1 text-[#14213D] font-medium">
+                              <span className="inline-flex items-center gap-1 text-tinta font-medium">
                                 <Briefcase className="w-3 h-3" />
                                 <span>Teste Prático de Entrevista</span>
                               </span>
@@ -1073,7 +1099,7 @@ export default function ConceptReaderView({
                                   [idx]: !prev[idx],
                                 }))
                               }
-                              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-[#0284C7] bg-sky-50 hover:bg-sky-100 rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                              className="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-sinapse bg-sky-50 hover:bg-sky-100 rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                             >
                               {isRevealed ? (
                                 <EyeOff className="w-3.5 h-3.5" />
@@ -1106,7 +1132,7 @@ export default function ConceptReaderView({
                             : ''
                         }
                       >
-                        <div className="bg-[#0F172A] text-slate-100 p-4 overflow-x-auto">
+                        <div className="bg-tinta text-slate-100 p-4 overflow-x-auto">
                           {isRevealed && hasDiff && (
                             <div className="text-[11px] font-mono text-amber-300 mb-2">
                               Exercício
@@ -1118,7 +1144,7 @@ export default function ConceptReaderView({
                         </div>
 
                         {isRevealed && hasDiff && gabCell && (
-                          <div className="bg-[#0B1324] text-emerald-100 p-4 overflow-x-auto">
+                          <div className="bg-noite text-emerald-100 p-4 overflow-x-auto">
                             <div className="text-[11px] font-mono text-emerald-400 mb-2">
                               Gabarito Resolvido
                             </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { onAuthStateChanged, type User } from 'firebase/auth';
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 import { AlertTriangle, X } from 'lucide-react';
+import Logo from './components/Logo';
 import AccessControlView from './components/AccessControlView';
 import ConceptReaderView from './components/ConceptReaderView';
 import CurriculumView from './components/CurriculumView';
@@ -568,7 +569,7 @@ export default function App() {
             : 'Conta · Nuvem';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F8FAFC] text-[#0F172A]">
+    <div className="min-h-screen flex flex-col bg-papel text-tinta">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="mx-auto max-w-[1320px] px-6 py-3.5 flex items-center justify-between gap-8">
@@ -576,9 +577,10 @@ export default function App() {
           <button
             type="button"
             onClick={() => setView('landing')}
-            className="text-base sm:text-lg font-bold tracking-tight text-[#14213D] whitespace-nowrap shrink-0 cursor-pointer"
+            aria-label="EstudIAr — página inicial"
+            className="whitespace-nowrap shrink-0 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sinapse"
           >
-            AI Architect Foundations
+            <Logo markSize={32} wordmarkClassName="text-xl sm:text-2xl" />
           </button>
 
           {/* Zone 2: Concise single-line nav links */}
@@ -586,9 +588,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setView('landing')}
-              className={`hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'landing'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#FCA311]'
+                  ? 'text-tinta grifo'
                   : ''
               }`}
             >
@@ -597,9 +599,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setView('curriculum')}
-              className={`hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'curriculum'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#FCA311]'
+                  ? 'text-tinta grifo'
                   : ''
               }`}
             >
@@ -608,9 +610,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setView('reader')}
-              className={`hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'reader'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#FCA311]'
+                  ? 'text-tinta grifo'
                   : ''
               }`}
             >
@@ -619,9 +621,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setView('labs')}
-              className={`hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'labs'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#FCA311]'
+                  ? 'text-tinta grifo'
                   : ''
               }`}
             >
@@ -630,9 +632,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setView('logbook')}
-              className={`hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'logbook'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#FCA311]'
+                  ? 'text-tinta grifo'
                   : ''
               }`}
             >
@@ -641,9 +643,9 @@ export default function App() {
             <button
               type="button"
               onClick={() => setView('governance')}
-              className={`hover:text-[#0F172A] transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+              className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'governance'
-                  ? 'text-[#0F172A] underline underline-offset-8 decoration-2 decoration-[#FCA311]'
+                  ? 'text-tinta grifo'
                   : ''
               }`}
             >
@@ -662,7 +664,7 @@ export default function App() {
                   void handleSignIn();
                 }
               }}
-              className="px-4 py-2 text-xs font-medium text-white bg-[#14213D] rounded-lg hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-4 py-2 text-xs font-medium text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {authLoading ? 'Carregando...' : accountButtonLabel}
             </button>
@@ -674,49 +676,49 @@ export default function App() {
           <button
             type="button"
             onClick={() => setView('landing')}
-            className={`whitespace-nowrap shrink-0 py-1 ${view === 'landing' ? 'text-[#0F172A] font-semibold' : ''}`}
+            className={`whitespace-nowrap shrink-0 py-1 ${view === 'landing' ? 'text-tinta font-semibold' : ''}`}
           >
             Início
           </button>
           <button
             type="button"
             onClick={() => setView('curriculum')}
-            className={`whitespace-nowrap shrink-0 py-1 ${view === 'curriculum' ? 'text-[#0F172A] font-semibold' : ''}`}
+            className={`whitespace-nowrap shrink-0 py-1 ${view === 'curriculum' ? 'text-tinta font-semibold' : ''}`}
           >
             Currículo
           </button>
           <button
             type="button"
             onClick={() => setView('reader')}
-            className={`whitespace-nowrap shrink-0 py-1 ${view === 'reader' ? 'text-[#0F172A] font-semibold' : ''}`}
+            className={`whitespace-nowrap shrink-0 py-1 ${view === 'reader' ? 'text-tinta font-semibold' : ''}`}
           >
             Leitura &amp; Notebooks
           </button>
           <button
             type="button"
             onClick={() => setView('labs')}
-            className={`whitespace-nowrap shrink-0 py-1 ${view === 'labs' ? 'text-[#0F172A] font-semibold' : ''}`}
+            className={`whitespace-nowrap shrink-0 py-1 ${view === 'labs' ? 'text-tinta font-semibold' : ''}`}
           >
             Labs Interativos
           </button>
           <button
             type="button"
             onClick={() => setView('logbook')}
-            className={`whitespace-nowrap shrink-0 py-1 ${view === 'logbook' ? 'text-[#0F172A] font-semibold' : ''}`}
+            className={`whitespace-nowrap shrink-0 py-1 ${view === 'logbook' ? 'text-tinta font-semibold' : ''}`}
           >
             LogBook
           </button>
           <button
             type="button"
             onClick={() => setView('governance')}
-            className={`whitespace-nowrap shrink-0 py-1 ${view === 'governance' ? 'text-[#0F172A] font-semibold' : ''}`}
+            className={`whitespace-nowrap shrink-0 py-1 ${view === 'governance' ? 'text-tinta font-semibold' : ''}`}
           >
             Governança
           </button>
           <button
             type="button"
             onClick={() => setView('access')}
-            className={`whitespace-nowrap shrink-0 py-1 ${view === 'access' ? 'text-[#0F172A] font-semibold' : ''}`}
+            className={`whitespace-nowrap shrink-0 py-1 ${view === 'access' ? 'text-tinta font-semibold' : ''}`}
           >
             Acesso
           </button>
@@ -735,7 +737,7 @@ export default function App() {
                 <button
                   type="button"
                   onClick={() => void handleSignInRedirect()}
-                  className="px-3 py-1.5 font-medium bg-[#14213D] text-white rounded-md hover:bg-[#1E3158] whitespace-nowrap cursor-pointer"
+                  className="px-3 py-1.5 font-medium bg-tinta text-white rounded-md hover:bg-tinta-2 whitespace-nowrap cursor-pointer"
                 >
                   Login por Redirecionamento
                 </button>
@@ -919,12 +921,12 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="mx-auto max-w-[1320px] px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <span>Estudar Inteligência Artificial · estudiar.cloud · Trilha aberta de 32 semanas (Apache 2.0)</span>
+          <span>EstudIAr — Estude Inteligência Artificial · estudiar.cloud · Trilha aberta de 32 semanas (Apache 2.0)</span>
           <a
             href="https://github.com/NetoRibeiro/applied-ai-architecture"
             target="_blank"
             rel="noreferrer"
-            className="text-slate-600 hover:text-[#0F172A] underline underline-offset-2"
+            className="text-slate-600 hover:text-tinta underline underline-offset-2"
           >
             Repositório no GitHub
           </a>

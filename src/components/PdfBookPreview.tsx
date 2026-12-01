@@ -29,13 +29,13 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
   const handleDownloadHtml = () => {
     const coverGrid = Array.from({ length: 32 }, (_, idx) => {
       const isOn = activeSet.has(idx + 1);
-      return `<span style="display:inline-block;width:24px;height:24px;border:2px solid ${isOn ? '#FCA311' : '#3D5A80'};background:${isOn ? '#FCA311' : 'transparent'};"></span>`;
+      return `<span style="display:inline-block;width:24px;height:24px;border:2px solid ${isOn ? '#C6F432' : '#3D5A80'};background:${isOn ? '#C6F432' : 'transparent'};"></span>`;
     }).join('');
 
     const tocHtml = bundle.chapters
       .map(
         (ch) =>
-          `<li style="margin:6px 0;"><a href="#${escapeHtml(ch.id)}" style="color:#14213D;text-decoration:none;">${escapeHtml(ch.title)}</a></li>`,
+          `<li style="margin:6px 0;"><a href="#${escapeHtml(ch.id)}" style="color:#0B1F3A;text-decoration:none;">${escapeHtml(ch.title)}</a></li>`,
       )
       .join('\n');
 
@@ -54,29 +54,29 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
 <style>
   @page { size: A4; margin: 16mm 16mm 18mm 16mm; }
   body { font-family: Georgia, Cambria, "Times New Roman", serif; color: #1d1d1f; line-height: 1.55; max-width: 820px; margin: 0 auto; padding: 24px; }
-  .cover { background: #14213D; color: #F5F3EE; padding: 56px 48px; min-height: 240mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .cover { background: #0B1F3A; color: #F4F6F9; padding: 56px 48px; min-height: 240mm; display: flex; flex-direction: column; justify-content: space-between; break-after: page; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .toc { break-after: page; }
   .pdf-chapter { break-before: page; }
-  h1 { font-family: system-ui, sans-serif; border-bottom: 2px solid #FCA311; padding-bottom: 8px; color: #0F172A; }
-  h2, h3 { font-family: system-ui, sans-serif; color: #14213D; break-after: avoid; }
+  h1 { font-family: system-ui, sans-serif; border-bottom: 2px solid #C6F432; padding-bottom: 8px; color: #0B1F3A; }
+  h2, h3 { font-family: system-ui, sans-serif; color: #0B1F3A; break-after: avoid; }
   blockquote { margin: 1em 0; padding: 0.65em 0.95em; background: #F4F6FA; border-left: 3px solid #3D5A80; font-family: system-ui, sans-serif; break-inside: avoid; }
   code { font-family: ui-monospace, monospace; background: #F1EFE8; padding: 0.1em 0.3em; font-size: 0.88em; }
   pre { font-family: ui-monospace, monospace; background: #F7F6F2; border-left: 3px solid #D9D4C5; padding: 0.75em 0.9em; white-space: pre-wrap; word-break: break-word; font-size: 0.82em; }
   pre code { background: transparent; padding: 0; }
   table { border-collapse: collapse; width: 100%; font-family: system-ui, sans-serif; font-size: 0.86em; margin: 1em 0; break-inside: avoid; }
   th, td { border-bottom: 1px solid #E2E8F0; padding: 6px 8px; text-align: left; vertical-align: top; }
-  th { border-bottom: 1.5px solid #14213D; }
+  th { border-bottom: 1.5px solid #0B1F3A; }
   a { color: #1F4E8C; }
 </style>
 </head>
 <body>
   <div class="cover">
     <div>
-      <div style="font-family:system-ui,sans-serif;letter-spacing:0.18em;text-transform:uppercase;font-size:12px;color:#FCA311;">ENTERPRISE AI ARCHITECT · TRILHA DE 32 SEMANAS</div>
-      <h1 style="color:#F5F3EE;border:none;font-family:Georgia,serif;font-weight:400;font-size:38px;line-height:1.14;margin:20px 0 0 0;padding:0;">${escapeHtml(bundle.title)}</h1>
-      <div style="width:96px;height:4px;background:#FCA311;margin:28px 0;"></div>
+      <div style="font-family:system-ui,sans-serif;letter-spacing:0.18em;text-transform:uppercase;font-size:12px;color:#C6F432;">ENTERPRISE AI ARCHITECT · TRILHA DE 32 SEMANAS</div>
+      <h1 style="color:#F4F6F9;border:none;font-family:Georgia,serif;font-weight:400;font-size:38px;line-height:1.14;margin:20px 0 0 0;padding:0;">${escapeHtml(bundle.title)}</h1>
+      <div style="width:96px;height:4px;background:#C6F432;margin:28px 0;"></div>
       <div style="font-family:system-ui,sans-serif;font-size:15px;color:#C9CFDB;">${escapeHtml(bundle.scopeLabel)} · ${escapeHtml(bundle.weeksRange)}</div>
-      <h2 style="color:#F5F3EE;font-family:Georgia,serif;font-weight:400;font-size:24px;margin:10px 0 0 0;">${escapeHtml(bundle.subtitle)}</h2>
+      <h2 style="color:#F4F6F9;font-family:Georgia,serif;font-weight:400;font-size:24px;margin:10px 0 0 0;">${escapeHtml(bundle.subtitle)}</h2>
     </div>
     <div>
       <div style="display:grid;grid-template-columns:repeat(8,24px);gap:8px;margin-bottom:24px;">${coverGrid}</div>
@@ -108,9 +108,9 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
       className="fixed inset-0 z-50 overflow-y-auto bg-slate-900/75 backdrop-blur-xs p-0 sm:p-6"
     >
       {/* Toolbar hidden on print */}
-      <div className="no-print sticky top-0 z-10 mx-auto max-w-[900px] mb-4 bg-[#0F172A] text-white rounded-none sm:rounded-xl px-5 py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
+      <div className="no-print sticky top-0 z-10 mx-auto max-w-[900px] mb-4 bg-tinta text-white rounded-none sm:rounded-xl px-5 py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
-          <div className="text-xs font-mono text-[#FCA311]">
+          <div className="text-xs font-mono text-marca-texto">
             Pré-visualização para PDF · {bundle.weeksRange}
           </div>
           <div className="text-sm font-semibold truncate">{bundle.subtitle}</div>
@@ -119,7 +119,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
           <button
             type="button"
             onClick={() => window.print()}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-[#FCA311] text-[#0F172A] hover:bg-amber-400 rounded-lg cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-marca-texto text-tinta hover:bg-marca-texto-2 rounded-lg cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Salvar como PDF (Imprimir)</span>
@@ -152,17 +152,17 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
         {/* Editorial Cover */}
         <section className="pdf-book-cover p-10 sm:p-14 flex flex-col justify-between min-h-[760px]">
           <div>
-            <div className="text-xs font-sans font-semibold tracking-[0.18em] uppercase text-[#FCA311]">
+            <div className="text-xs font-sans font-semibold tracking-[0.18em] uppercase text-marca-texto">
               Enterprise AI Architect · Trilha de 32 semanas
             </div>
-            <h1 className="mt-5 font-serif text-3xl sm:text-5xl font-normal leading-tight text-[#F5F3EE]">
+            <h1 className="mt-5 font-serif text-3xl sm:text-5xl font-normal leading-tight text-papel">
               {bundle.title}
             </h1>
-            <div className="w-24 h-1 bg-[#FCA311] my-7" />
-            <div className="text-sm font-sans text-[#C9CFDB]">
+            <div className="w-24 h-1 bg-marca-texto my-7" />
+            <div className="text-sm font-sans text-[#A9B8CF]">
               {bundle.scopeLabel} · {bundle.weeksRange}
             </div>
-            <h2 className="mt-2 font-serif text-xl sm:text-2xl font-normal text-[#F5F3EE]">
+            <h2 className="mt-2 font-serif text-xl sm:text-2xl font-normal text-papel">
               {bundle.subtitle}
             </h2>
           </div>
@@ -176,14 +176,14 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
                     key={idx}
                     className={`aspect-square border-2 ${
                       isOn
-                        ? 'bg-[#FCA311] border-[#FCA311]'
-                        : 'border-[#3D5A80] bg-transparent'
+                        ? 'bg-marca-texto border-marca-texto'
+                        : 'border-tinta-suave bg-transparent'
                     }`}
                   />
                 );
               })}
             </div>
-            <p className="text-sm font-sans tracking-wider text-[#F5F3EE]">
+            <p className="text-sm font-sans tracking-wider text-papel">
               {bundle.author}
             </p>
           </div>
@@ -198,7 +198,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
                 <li key={ch.id}>
                   <a
                     href={`#${ch.id}`}
-                    className="!no-underline hover:!underline text-[#14213D]"
+                    className="!no-underline hover:!underline text-tinta"
                   >
                     {ch.title}
                   </a>

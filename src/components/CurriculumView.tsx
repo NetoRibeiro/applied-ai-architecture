@@ -129,7 +129,7 @@ export default function CurriculumView({
             <p className="text-xs font-medium text-slate-500 tabular-nums">
               32 semanas · 4 ciclos integradores · Open-weight models · Google Colab T4 &amp; CPU
             </p>
-            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-[#0F172A] [text-wrap:balance]">
+            <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-tinta [text-wrap:balance]">
               Enterprise AI Architect — Foundations
             </h1>
             <p className="text-base leading-relaxed text-slate-600 max-w-2xl">
@@ -142,12 +142,12 @@ export default function CurriculumView({
           <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 tabular-nums">
               <div>
-                <span className="font-semibold text-[#0F172A]">{completedSet.size}/32</span>{' '}
+                <span className="font-semibold text-tinta">{completedSet.size}/32</span>{' '}
                 <span>semanas</span>
               </div>
               <span aria-hidden="true" className="text-slate-300">·</span>
               <div>
-                <span className="font-semibold text-[#0F172A]">
+                <span className="font-semibold text-tinta">
                   {totalStepsDone}/{weeks.length * WEEKLY_STEPS.length}
                 </span>{' '}
                 <span>passos ({progressPct}%)</span>
@@ -157,14 +157,14 @@ export default function CurriculumView({
               <button
                 type="button"
                 onClick={() => onOpenWeek(1, 'concept')}
-                className="px-4 py-2 text-sm font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="px-4 py-2 text-sm font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 Abrir Semana 1
               </button>
               <button
                 type="button"
                 onClick={onOpenLogbook}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-[#0F172A] bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <ClipboardList className="w-4 h-4" />
                 <span>Abrir LogBook</span>
@@ -174,7 +174,7 @@ export default function CurriculumView({
         </div>
 
         {/* 8x4 32-Week Matrix inspired by book/assets/cover.html */}
-        <div className="lg:col-span-5 bg-[#14213D] text-[#F5F3EE] rounded-xl p-7 flex flex-col justify-between">
+        <div className="lg:col-span-5 bg-tinta text-papel rounded-xl p-7 flex flex-col justify-between">
           <div className="flex items-baseline justify-between gap-4">
             <div>
               <h2 className="text-base font-semibold text-white">Matriz de Progresso</h2>
@@ -182,7 +182,7 @@ export default function CurriculumView({
                 Clique em qualquer semana para ler o conceito ou acompanhar passos.
               </p>
             </div>
-            <span className="text-xs font-mono text-[#FCA311] tabular-nums whitespace-nowrap shrink-0">
+            <span className="text-xs font-mono text-marca-texto tabular-nums whitespace-nowrap shrink-0">
               {completedSet.size} / 32
             </span>
           </div>
@@ -201,12 +201,12 @@ export default function CurriculumView({
                   title={`Semana ${w.week}: ${w.title} (${stepsDone}/6 passos)`}
                   className={`aspect-square rounded border text-xs font-mono tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
                     isDone
-                      ? 'bg-[#FCA311] border-[#FCA311] text-[#14213D] font-semibold'
+                      ? 'bg-marca-texto border-marca-texto text-tinta font-semibold'
                       : isInProgress
-                        ? 'bg-[#1E3A5F] border-[#0EA5E9] text-white font-medium'
+                        ? 'bg-tinta-3 border-sinapse text-white font-medium'
                         : isInTrack
-                          ? 'border-[#3D5A80] text-slate-200 hover:border-[#FCA311] hover:text-white'
-                          : 'border-[#253652] text-slate-500 opacity-45 hover:opacity-80'
+                          ? 'border-tinta-suave text-slate-200 hover:border-marca-texto hover:text-white'
+                          : 'border-tinta-3 text-slate-500 opacity-45 hover:opacity-80'
                   }`}
                 >
                   {String(w.week).padStart(2, '0')}
@@ -215,7 +215,7 @@ export default function CurriculumView({
             })}
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-300 border-t border-[#294066] pt-4">
+          <div className="flex items-center justify-between text-xs text-slate-300 border-t border-tinta-3 pt-4">
             <span>Amarelo: concluída</span>
             <span>Azul: em andamento</span>
             <span className="tabular-nums">~14h / semana</span>
@@ -244,7 +244,7 @@ export default function CurriculumView({
         ) : !user ? (
           <>
             <div className="flex items-start sm:items-center gap-3 text-sm text-slate-700">
-              <Cloud className="w-4 h-4 text-[#0284C7] shrink-0 mt-0.5 sm:mt-0" />
+              <Cloud className="w-4 h-4 text-sinapse shrink-0 mt-0.5 sm:mt-0" />
               <span>
                 <strong>Estude com sua própria conta:</strong> faça login com o Google para ter seu LogBook individual de 192 passos, horas e rascunhos ADR/RFC salvos na nuvem.
               </span>
@@ -252,7 +252,7 @@ export default function CurriculumView({
             <button
               type="button"
               onClick={() => void onSignIn()}
-              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
+              className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
             >
               <LogIn className="w-3.5 h-3.5" />
               <span>Entrar com Google</span>
@@ -277,7 +277,7 @@ export default function CurriculumView({
                 <button
                   type="button"
                   onClick={onOpenLogbook}
-                  className="px-3.5 py-1.5 text-xs font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] whitespace-nowrap cursor-pointer"
+                  className="px-3.5 py-1.5 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 whitespace-nowrap cursor-pointer"
                 >
                   Meu LogBook
                 </button>
@@ -329,7 +329,7 @@ export default function CurriculumView({
             className="text-left bg-white border border-slate-200 hover:border-slate-300 rounded-xl p-5 transition-colors cursor-pointer space-y-1.5"
           >
             <div className="text-xs font-mono text-slate-500 tabular-nums">{cycle.weeksLabel}</div>
-            <div className="text-sm font-semibold text-[#0F172A]">{cycle.title}</div>
+            <div className="text-sm font-semibold text-tinta">{cycle.title}</div>
             <p className="text-xs text-slate-600 leading-relaxed">{cycle.milestone}</p>
           </button>
         ))}
@@ -349,8 +349,8 @@ export default function CurriculumView({
                   onClick={() => setActiveTrack(track.id)}
                   className={`px-3 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                     active
-                      ? 'bg-white text-[#0F172A] shadow-sm'
-                      : 'text-slate-600 hover:text-[#0F172A]'
+                      ? 'bg-white text-tinta shadow-sm'
+                      : 'text-slate-600 hover:text-tinta'
                   }`}
                 >
                   {track.label}
@@ -368,7 +368,7 @@ export default function CurriculumView({
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar conceitos (ex: LoRA, HNSW, OEC)..."
               aria-label="Buscar conceitos nas 32 semanas"
-              className="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-200 rounded-lg text-[#0F172A] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0284C7]"
+              className="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-200 rounded-lg text-tinta placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sinapse"
             />
             {searchQuery && (
               <button
@@ -409,7 +409,7 @@ export default function CurriculumView({
                   className="w-full text-left py-3 hover:bg-slate-50 px-2 rounded-md transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-4">
-                    <span className="text-sm font-semibold text-[#0F172A]">
+                    <span className="text-sm font-semibold text-tinta">
                       Semana {String(hit.week).padStart(2, '0')} — {hit.title}
                     </span>
                     <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap shrink-0">
@@ -442,7 +442,7 @@ export default function CurriculumView({
                   <div className="text-xs text-slate-500 tabular-nums">
                     Fase {phase.id} · {phase.weeksRange}
                   </div>
-                  <h2 className="text-lg font-semibold text-[#0F172A] mt-0.5">{phase.title}</h2>
+                  <h2 className="text-lg font-semibold text-tinta mt-0.5">{phase.title}</h2>
                   <p className="text-sm text-slate-600 mt-0.5">{phase.subtitle}</p>
                 </div>
                 <div className="text-xs font-mono text-slate-600 tabular-nums whitespace-nowrap shrink-0">
@@ -487,7 +487,7 @@ export default function CurriculumView({
                             <span aria-hidden="true">·</span>
                             <span>{week.validationStatus}</span>
                             <span aria-hidden="true">·</span>
-                            <span className={stepsDone > 0 ? 'text-[#0284C7] font-medium' : ''}>
+                            <span className={stepsDone > 0 ? 'text-sinapse font-medium' : ''}>
                               {stepsDone}/6 passos
                             </span>
                             {isDone && (
@@ -500,7 +500,7 @@ export default function CurriculumView({
                           <button
                             type="button"
                             onClick={() => onOpenWeek(week.week, 'concept')}
-                            className="text-left text-base font-medium text-[#0F172A] hover:text-[#0284C7] transition-colors mt-0.5 cursor-pointer"
+                            className="text-left text-base font-medium text-tinta hover:text-sinapse transition-colors mt-0.5 cursor-pointer"
                           >
                             {week.title}
                           </button>
@@ -512,7 +512,7 @@ export default function CurriculumView({
                           <button
                             type="button"
                             onClick={() => onOpenLab(week.labId!)}
-                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-[#0284C7] bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                            className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sinapse bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <FlaskConical className="w-3.5 h-3.5" />
                             <span>Lab</span>

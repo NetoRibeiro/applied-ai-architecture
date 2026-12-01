@@ -112,7 +112,7 @@ function ThresholdCostLab() {
         <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-6">
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
-              <h2 className="text-lg font-semibold text-[#0F172A]">
+              <h2 className="text-lg font-semibold text-tinta">
                 Curva Precision-Recall &amp; Custo Total de Negócio
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
@@ -135,7 +135,7 @@ function ThresholdCostLab() {
                 <line x1="40" y1="210" x2="290" y2="210" stroke="#CBD5E1" strokeWidth="1" />
                 <line x1="40" y1="122" x2="290" y2="122" stroke="#E2E8F0" strokeDasharray="3 3" />
                 <line x1="165" y1="35" x2="165" y2="210" stroke="#E2E8F0" strokeDasharray="3 3" />
-                <path d={prPath} fill="none" stroke="#0284C7" strokeWidth="2.5" />
+                <path d={prPath} fill="none" stroke="#2A5FE8" strokeWidth="2.5" />
                 <circle cx={curPrX} cy={curPrY} r="5.5" fill="#D97706" stroke="#FFFFFF" strokeWidth="2" />
                 <text x="165" y="234" textAnchor="middle" fontSize="11" fill="#475569">
                   Recall (Sensibilidade)
@@ -165,7 +165,7 @@ function ThresholdCostLab() {
                 <line x1="40" y1="35" x2="40" y2="210" stroke="#CBD5E1" strokeWidth="1" />
                 <line x1="40" y1="210" x2="290" y2="210" stroke="#CBD5E1" strokeWidth="1" />
                 <line x1="40" y1="122" x2="290" y2="122" stroke="#E2E8F0" strokeDasharray="3 3" />
-                <path d={costPath} fill="none" stroke="#14213D" strokeWidth="2.5" />
+                <path d={costPath} fill="none" stroke="#0B1F3A" strokeWidth="2.5" />
                 <circle cx={optCostX} cy={optCostY} r="5" fill="#059669" stroke="#FFFFFF" strokeWidth="1.5" />
                 <circle cx={curCostX} cy={curCostY} r="5.5" fill="#D97706" stroke="#FFFFFF" strokeWidth="2" />
                 <text x="165" y="234" textAnchor="middle" fontSize="11" fill="#475569">
@@ -196,7 +196,7 @@ function ThresholdCostLab() {
               <div className="grid grid-cols-2 gap-2 text-center tabular-nums">
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
                   <div className="text-xs text-slate-500">True Negative (TN)</div>
-                  <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+                  <div className="text-xl font-bold font-mono text-tinta mt-1">
                     {current.tn.toLocaleString('pt-BR')}
                   </div>
                 </div>
@@ -224,25 +224,25 @@ function ThresholdCostLab() {
             <div className="md:col-span-6 grid grid-cols-2 gap-3 tabular-nums">
               <div className="border border-slate-200 rounded-lg p-3.5">
                 <div className="text-xs text-slate-500">Precision</div>
-                <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+                <div className="text-xl font-bold font-mono text-tinta mt-1">
                   {(current.precision * 100).toFixed(1)}%
                 </div>
               </div>
               <div className="border border-slate-200 rounded-lg p-3.5">
                 <div className="text-xs text-slate-500">Recall</div>
-                <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+                <div className="text-xl font-bold font-mono text-tinta mt-1">
                   {(current.recall * 100).toFixed(1)}%
                 </div>
               </div>
               <div className="border border-slate-200 rounded-lg p-3.5">
                 <div className="text-xs text-slate-500">F1-Score / Accuracy</div>
-                <div className="text-lg font-bold font-mono text-[#0F172A] mt-1">
+                <div className="text-lg font-bold font-mono text-tinta mt-1">
                   {current.f1.toFixed(3)} / {(current.accuracy * 100).toFixed(2)}%
                 </div>
               </div>
               <div className="border border-slate-200 rounded-lg p-3.5 bg-slate-50">
                 <div className="text-xs text-slate-500">Custo Total (FP·{costFP} + FN·{costFN})</div>
-                <div className="text-xl font-bold font-mono text-[#14213D] mt-1">
+                <div className="text-xl font-bold font-mono text-tinta mt-1">
                   R$ {current.totalCost.toLocaleString('pt-BR')}
                 </div>
               </div>
@@ -254,7 +254,7 @@ function ThresholdCostLab() {
       {/* Right Control & Concept Deck */}
       <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 space-y-6">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <h3 className="text-sm font-semibold text-[#0F172A]">Parâmetros do Modelo</h3>
+          <h3 className="text-sm font-semibold text-tinta">Parâmetros do Modelo</h3>
           <button
             type="button"
             onClick={() => setThreshold(optimalPoint.thr)}
@@ -313,7 +313,7 @@ function ThresholdCostLab() {
         </div>
 
         <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs leading-relaxed text-slate-600 space-y-2">
-          <p className="font-semibold text-[#0F172A]">Por que t = 0,50 raramente é ótimo</p>
+          <p className="font-semibold text-tinta">Por que t = 0,50 raramente é ótimo</p>
           <p>
             Quando o False Negative custa {Math.round(costFN / costFP)}x mais que o False Positive,
             o ponto ótimo se desloca para baixo. Reduzir o threshold captura mais fraudes sem
@@ -346,7 +346,7 @@ function VectorCosineLab() {
       <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
-            <h2 className="text-lg font-semibold text-[#0F172A]">
+            <h2 className="text-lg font-semibold text-tinta">
               Espaço Vetorial 2D: Dot Product vs. Cosine Similarity
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -405,12 +405,12 @@ function VectorCosineLab() {
                 y1="160"
                 x2={toSvgX(ux)}
                 y2={toSvgY(uy)}
-                stroke="#0284C7"
+                stroke="#2A5FE8"
                 strokeWidth="3"
                 strokeLinecap="round"
               />
-              <circle cx={toSvgX(ux)} cy={toSvgY(uy)} r="5" fill="#0284C7" />
-              <text x={toSvgX(ux) + 8} y={toSvgY(uy) - 6} fontSize="12" fontWeight="600" fill="#0284C7">
+              <circle cx={toSvgX(ux)} cy={toSvgY(uy)} r="5" fill="#2A5FE8" />
+              <text x={toSvgX(ux) + 8} y={toSvgY(uy) - 6} fontSize="12" fontWeight="600" fill="#2A5FE8">
                 u ({ux.toFixed(1)}, {uy.toFixed(1)})
               </text>
 
@@ -433,20 +433,20 @@ function VectorCosineLab() {
           <div className="md:col-span-5 space-y-3 tabular-nums">
             <div className="border border-slate-200 rounded-lg p-3.5">
               <div className="text-xs text-slate-500">Cosine Similarity (u·v / ||u||||v||)</div>
-              <div className="text-2xl font-bold font-mono text-[#0F172A] mt-1">
+              <div className="text-2xl font-bold font-mono text-tinta mt-1">
                 {cosine.toFixed(4)}
               </div>
               <div className="text-xs text-slate-500 mt-1">Ângulo θ = {angleDeg.toFixed(1)}°</div>
             </div>
             <div className="border border-slate-200 rounded-lg p-3.5">
               <div className="text-xs text-slate-500">Dot Product (u · v)</div>
-              <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+              <div className="text-xl font-bold font-mono text-tinta mt-1">
                 {dot.toFixed(3)}
               </div>
             </div>
             <div className="border border-slate-200 rounded-lg p-3.5">
               <div className="text-xs text-slate-500">Distância Euclidiana (L2)</div>
-              <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+              <div className="text-xl font-bold font-mono text-tinta mt-1">
                 {l2.toFixed(3)}
               </div>
             </div>
@@ -455,7 +455,7 @@ function VectorCosineLab() {
       </div>
 
       <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <h3 className="text-sm font-semibold text-[#0F172A] border-b border-slate-200 pb-3">
+        <h3 className="text-sm font-semibold text-tinta border-b border-slate-200 pb-3">
           Coordenadas dos Embeddings
         </h3>
         <SliderControl label="Vetor Query u_x" value={ux} display={ux.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setUx} />
@@ -531,7 +531,7 @@ function GradientDescentLab() {
       <div className="lg:col-span-8 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
-            <h2 className="text-lg font-semibold text-[#0F172A]">
+            <h2 className="text-lg font-semibold text-tinta">
               Loss Surface L(w) = 2(w − 1.5)² + 0.5
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -547,7 +547,7 @@ function GradientDescentLab() {
           <svg viewBox="0 0 400 245" className="w-full h-auto">
             <line x1="40" y1="210" x2="360" y2="210" stroke="#CBD5E1" strokeWidth="1" />
             <line x1="40" y1="35" x2="40" y2="210" stroke="#CBD5E1" strokeWidth="1" />
-            <path d={curveD} fill="none" stroke="#14213D" strokeWidth="2.5" />
+            <path d={curveD} fill="none" stroke="#0B1F3A" strokeWidth="2.5" />
             <circle cx={mapX(1.5)} cy={mapY(0.5)} r="4" fill="#059669" />
             {history.map((w, idx) => {
               const x = mapX(w);
@@ -562,7 +562,7 @@ function GradientDescentLab() {
                       y1={mapY(lossFn(prevW))}
                       x2={x}
                       y2={y}
-                      stroke="#0284C7"
+                      stroke="#2A5FE8"
                       strokeWidth="1.5"
                       strokeDasharray="3 3"
                     />
@@ -571,7 +571,7 @@ function GradientDescentLab() {
                     cx={x}
                     cy={y}
                     r={isLast ? 6 : 3}
-                    fill={isLast ? '#D97706' : '#0284C7'}
+                    fill={isLast ? '#D97706' : '#2A5FE8'}
                     stroke={isLast ? '#FFFFFF' : 'none'}
                     strokeWidth="2"
                   />
@@ -587,19 +587,19 @@ function GradientDescentLab() {
         <div className="grid grid-cols-3 gap-4 tabular-nums">
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">Peso Atual (w)</div>
-            <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+            <div className="text-xl font-bold font-mono text-tinta mt-1">
               {currentW.toFixed(4)}
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">Loss L(w)</div>
-            <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+            <div className="text-xl font-bold font-mono text-tinta mt-1">
               {currentLoss.toFixed(4)}
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">Gradiente L&apos;(w)</div>
-            <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+            <div className="text-xl font-bold font-mono text-tinta mt-1">
               {currentGrad.toFixed(4)}
             </div>
           </div>
@@ -611,7 +611,7 @@ function GradientDescentLab() {
           <button
             type="button"
             onClick={() => setIsPlaying((p) => !p)}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-[#14213D] text-white rounded-lg hover:bg-[#1E3158] cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 cursor-pointer"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
             <span>{isPlaying ? 'Pausar' : 'Simular'}</span>
@@ -619,7 +619,7 @@ function GradientDescentLab() {
           <button
             type="button"
             onClick={stepOnce}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-[#0F172A] rounded-lg cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-tinta rounded-lg cursor-pointer"
           >
             <StepForward className="w-3.5 h-3.5" />
             <span>1 Passo</span>
@@ -627,7 +627,7 @@ function GradientDescentLab() {
           <button
             type="button"
             onClick={() => reset()}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-[#0F172A] rounded-lg cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-tinta rounded-lg cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
             <span>Reset</span>
@@ -695,7 +695,7 @@ function RankingMetricsLab() {
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
       <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-6">
         <div className="border-b border-slate-200 pb-4">
-          <h2 className="text-lg font-semibold text-[#0F172A]">
+          <h2 className="text-lg font-semibold text-tinta">
             Avaliação de Retrieval Top-{k} (Recall@K, MRR, NDCG@K)
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
@@ -716,7 +716,7 @@ function RankingMetricsLab() {
                   <span className="font-mono text-xs font-semibold text-slate-500 tabular-nums">
                     Rank #{idx + 1}
                   </span>
-                  <span className="text-sm font-medium text-[#0F172A]">
+                  <span className="text-sm font-medium text-tinta">
                     Chunk Recuperado {idx + 1}
                   </span>
                 </div>
@@ -739,8 +739,8 @@ function RankingMetricsLab() {
                         }
                         className={`px-2.5 py-1 text-xs font-medium rounded transition-colors cursor-pointer ${
                           rel === opt.val
-                            ? 'bg-white text-[#0F172A] shadow-sm'
-                            : 'text-slate-600 hover:text-[#0F172A]'
+                            ? 'bg-white text-tinta shadow-sm'
+                            : 'text-slate-600 hover:text-tinta'
                         }`}
                       >
                         {opt.label}
@@ -755,32 +755,32 @@ function RankingMetricsLab() {
       </div>
 
       <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <h3 className="text-sm font-semibold text-[#0F172A] border-b border-slate-200 pb-3">
+        <h3 className="text-sm font-semibold text-tinta border-b border-slate-200 pb-3">
           Métricas Calculadas
         </h3>
 
         <div className="grid grid-cols-2 gap-3 tabular-nums">
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">NDCG@{k}</div>
-            <div className="text-2xl font-bold font-mono text-[#0284C7] mt-1">
+            <div className="text-2xl font-bold font-mono text-sinapse mt-1">
               {ndcg.toFixed(4)}
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">MRR</div>
-            <div className="text-2xl font-bold font-mono text-[#0F172A] mt-1">
+            <div className="text-2xl font-bold font-mono text-tinta mt-1">
               {mrr.toFixed(4)}
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">Recall@{k}</div>
-            <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+            <div className="text-xl font-bold font-mono text-tinta mt-1">
               {(recallAtK * 100).toFixed(1)}%
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">Precision@{k}</div>
-            <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+            <div className="text-xl font-bold font-mono text-tinta mt-1">
               {(precisionAtK * 100).toFixed(1)}%
             </div>
           </div>
@@ -797,7 +797,7 @@ function RankingMetricsLab() {
         />
 
         <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs leading-relaxed text-slate-600 space-y-1.5">
-          <p className="font-mono text-[#0F172A]">
+          <p className="font-mono text-tinta">
             DCG@{k} = {dcg.toFixed(3)} · IDCG@{k} = {idcg.toFixed(3)}
           </p>
           <p>
@@ -839,7 +839,7 @@ function LlmServingLab() {
       <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
-            <h2 className="text-lg font-semibold text-[#0F172A]">
+            <h2 className="text-lg font-semibold text-tinta">
               Capacity Planning: VRAM, KV-Cache &amp; Continuous Batching
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
@@ -868,24 +868,24 @@ function LlmServingLab() {
           <div className="h-8 w-full bg-slate-100 border border-slate-200 rounded-lg overflow-hidden flex">
             <div
               style={{ width: `${Math.min(100, (weightsGb / Math.max(totalGb, 16)) * 100)}%` }}
-              className="bg-[#14213D] h-full transition-all"
+              className="bg-tinta h-full transition-all"
               title={`Pesos: ${weightsGb.toFixed(2)} GB`}
             />
             <div
               style={{ width: `${Math.min(100, (kvCacheGb / Math.max(totalGb, 16)) * 100)}%` }}
-              className="bg-[#0284C7] h-full transition-all"
+              className="bg-sinapse h-full transition-all"
               title={`KV-Cache: ${kvCacheGb.toFixed(2)} GB`}
             />
             <div
               style={{ width: `${Math.min(100, (overheadGb / Math.max(totalGb, 16)) * 100)}%` }}
-              className="bg-[#FCA311] h-full transition-all"
+              className="bg-marca-texto h-full transition-all"
               title={`Ativações/CUDA: ${overheadGb.toFixed(2)} GB`}
             />
           </div>
           <div className="flex flex-wrap gap-5 text-xs text-slate-600 tabular-nums pt-1">
             <span>Pesos ({weightsGb.toFixed(2)} GB)</span>
             <span aria-hidden="true">·</span>
-            <span className="text-[#0284C7] font-medium">KV-Cache ({kvCacheGb.toFixed(2)} GB)</span>
+            <span className="text-sinapse font-medium">KV-Cache ({kvCacheGb.toFixed(2)} GB)</span>
             <span aria-hidden="true">·</span>
             <span className="text-amber-700">CUDA Overhead ({overheadGb.toFixed(2)} GB)</span>
           </div>
@@ -894,19 +894,19 @@ function LlmServingLab() {
         <div className="grid grid-cols-3 gap-4 tabular-nums">
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">VRAM Total</div>
-            <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+            <div className="text-xl font-bold font-mono text-tinta mt-1">
               {totalGb.toFixed(2)} GB
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">KV-Cache Share</div>
-            <div className="text-xl font-bold font-mono text-[#0284C7] mt-1">
+            <div className="text-xl font-bold font-mono text-sinapse mt-1">
               {((kvCacheGb / totalGb) * 100).toFixed(1)}%
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
             <div className="text-xs text-slate-500">Throughput Estimado</div>
-            <div className="text-xl font-bold font-mono text-[#0F172A] mt-1">
+            <div className="text-xl font-bold font-mono text-tinta mt-1">
               ~{estTokPerSec} tok/s
             </div>
           </div>
@@ -914,7 +914,7 @@ function LlmServingLab() {
       </div>
 
       <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
-        <h3 className="text-sm font-semibold text-[#0F172A] border-b border-slate-200 pb-3">
+        <h3 className="text-sm font-semibold text-tinta border-b border-slate-200 pb-3">
           Configuração do Deployment
         </h3>
 
@@ -923,7 +923,7 @@ function LlmServingLab() {
           <select
             value={modelId}
             onChange={(e) => setModelId(e.target.value)}
-            className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-[#0F172A]"
+            className="w-full px-3 py-2 text-sm bg-white border border-slate-200 rounded-lg text-tinta"
           >
             {MODELS.map((m) => (
               <option key={m.id} value={m.id}>
@@ -947,8 +947,8 @@ function LlmServingLab() {
                 onClick={() => setBytesPerParam(q.bytes)}
                 className={`py-1.5 text-xs font-medium rounded-md transition-colors cursor-pointer ${
                   bytesPerParam === q.bytes
-                    ? 'bg-white text-[#0F172A] shadow-sm'
-                    : 'text-slate-600 hover:text-[#0F172A]'
+                    ? 'bg-white text-tinta shadow-sm'
+                    : 'text-slate-600 hover:text-tinta'
                 }`}
               >
                 {q.label}
@@ -1001,7 +1001,7 @@ function SliderControl({
     <label className="block space-y-1.5">
       <div className="flex items-center justify-between text-xs">
         <span className="font-medium text-slate-700">{label}</span>
-        <span className="font-mono font-semibold text-[#0F172A] tabular-nums">{display}</span>
+        <span className="font-mono font-semibold text-tinta tabular-nums">{display}</span>
       </div>
       <input
         type="range"
@@ -1010,7 +1010,7 @@ function SliderControl({
         step={step}
         value={value}
         onChange={(e) => onChange(Number(e.target.value))}
-        className="w-full accent-[#14213D] cursor-pointer"
+        className="w-full accent-tinta cursor-pointer"
       />
     </label>
   );
@@ -1027,7 +1027,7 @@ export default function InteractiveLabsView({
     <div className="mx-auto max-w-[1280px] px-6 py-8 space-y-6">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
-          <h1 className="text-2xl font-bold text-[#0F172A] tracking-tight">
+          <h1 className="text-2xl font-bold text-tinta tracking-tight">
             Laboratórios Interativos
           </h1>
           <p className="text-sm text-slate-600 mt-1">
@@ -1037,7 +1037,7 @@ export default function InteractiveLabsView({
         <button
           type="button"
           onClick={() => onOpenWeek(currentLab.week)}
-          className="px-4 py-2 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-[#0F172A] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+          className="px-4 py-2 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-tinta rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
           Ver Leitura da Semana {currentLab.week}
         </button>
@@ -1054,8 +1054,8 @@ export default function InteractiveLabsView({
               onClick={() => onSelectLab(lab.id)}
               className={`px-3 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 active
-                  ? 'bg-white text-[#0F172A] shadow-sm'
-                  : 'text-slate-600 hover:text-[#0F172A]'
+                  ? 'bg-white text-tinta shadow-sm'
+                  : 'text-slate-600 hover:text-tinta'
               }`}
             >
               {lab.label}

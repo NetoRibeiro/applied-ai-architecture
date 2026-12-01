@@ -131,10 +131,10 @@ export default function LandingView({
               estudiar.cloud · Trilha aberta de Arquitetura de IA · {totalWeeks} semanas · {phases.length || 7} fases
             </p>
             <div className="space-y-2.5">
-              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-[#0F172A] leading-[1.08] [text-wrap:balance]">
-                Estudar Inteligência Artificial
+              <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-tinta leading-[1.08] [text-wrap:balance]">
+                Estude <span className="grifo">Inteligência Artificial</span>
               </h1>
-              <p className="text-lg sm:text-xl font-semibold text-[#14213D] leading-snug [text-wrap:balance]">
+              <p className="text-lg sm:text-xl font-semibold text-tinta leading-snug [text-wrap:balance]">
                 Estude com método semanal e salve seu LogBook na nuvem
               </p>
             </div>
@@ -153,7 +153,7 @@ export default function LandingView({
                   <button
                     type="button"
                     onClick={handlePrimaryAccountAction}
-                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#14213D] rounded-lg hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     <LogIn className="w-4 h-4" />
                     {firebaseConfigured
@@ -163,7 +163,7 @@ export default function LandingView({
                   <button
                     type="button"
                     onClick={onOpenCurriculum}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 hover:text-[#0F172A] underline underline-offset-4 decoration-slate-300 hover:decoration-[#14213D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 hover:text-tinta underline underline-offset-4 decoration-slate-300 hover:decoration-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Explorar Currículo primeiro
                     <ArrowRight className="w-4 h-4" />
@@ -174,7 +174,7 @@ export default function LandingView({
                   <button
                     type="button"
                     onClick={onOpenCurriculum}
-                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-[#14213D] rounded-lg hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Ir para o Currículo
                     <ArrowRight className="w-4 h-4" />
@@ -182,7 +182,7 @@ export default function LandingView({
                   <button
                     type="button"
                     onClick={onOpenLogbook}
-                    className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 hover:text-[#0F172A] underline underline-offset-4 decoration-slate-300 hover:decoration-[#14213D] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                    className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 hover:text-tinta underline underline-offset-4 decoration-slate-300 hover:decoration-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     Abrir meu LogBook
                   </button>
@@ -204,7 +204,7 @@ export default function LandingView({
         <aside className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 sm:p-8 flex flex-col justify-between gap-6">
           <div className="space-y-4">
             <div className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-3">
-              <h2 className="text-base font-semibold text-[#0F172A]">
+              <h2 className="text-base font-semibold text-tinta">
                 Cadência semanal recomendada
               </h2>
               <span className="text-xs font-mono text-slate-500 tabular-nums shrink-0">
@@ -215,11 +215,11 @@ export default function LandingView({
             <ol className="divide-y divide-slate-100">
               {WEEKLY_STEPS.map((step, idx) => (
                 <li key={step.id} className="py-2.5 flex items-start gap-3">
-                  <span className="font-mono text-xs font-semibold text-[#14213D] tabular-nums pt-0.5 shrink-0">
+                  <span className="font-mono text-xs font-semibold text-tinta tabular-nums pt-0.5 shrink-0">
                     {String(idx + 1).padStart(2, '0')}.
                   </span>
                   <div className="min-w-0">
-                    <p className="text-sm font-medium text-[#0F172A]">
+                    <p className="text-sm font-medium text-tinta">
                       {step.fullLabel.replace(/^\d+\.\s*/, '')}
                     </p>
                     <p className="text-xs text-slate-500 leading-relaxed">
@@ -234,19 +234,19 @@ export default function LandingView({
           <div className="border-t border-slate-200 pt-4 grid grid-cols-3 gap-4">
             <div>
               <p className="text-xs text-slate-500">Semanas</p>
-              <p className="text-lg font-bold text-[#0F172A] font-mono tabular-nums">
+              <p className="text-lg font-bold text-tinta font-mono tabular-nums">
                 {completedWeeks.length}/{totalWeeks}
               </p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Etapas</p>
-              <p className="text-lg font-bold text-[#0F172A] font-mono tabular-nums">
+              <p className="text-lg font-bold text-tinta font-mono tabular-nums">
                 {totalStepsDone}/{totalPossibleSteps}
               </p>
             </div>
             <div>
               <p className="text-xs text-slate-500">Salvamento</p>
-              <p className="text-sm font-semibold text-[#14213D] pt-1 flex items-center gap-1.5">
+              <p className="text-sm font-semibold text-tinta pt-1 flex items-center gap-1.5">
                 {isApprovedAccount ? (
                   <>
                     <Cloud className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
@@ -267,7 +267,7 @@ export default function LandingView({
       {/* Section 1: How to get the most out of the Study Track */}
       <section className="space-y-6">
         <div className="max-w-2xl space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] [text-wrap:balance]">
+          <h2 className="text-2xl font-bold tracking-tight text-tinta [text-wrap:balance]">
             Como tirar o melhor proveito da trilha
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
@@ -286,7 +286,7 @@ export default function LandingView({
                 <p className="font-mono text-xs font-semibold text-[#B45309] tabular-nums">
                   {pillar.index}.
                 </p>
-                <h3 className="text-lg font-semibold text-[#0F172A] leading-snug">
+                <h3 className="text-lg font-semibold text-tinta leading-snug">
                   {pillar.title}
                 </h3>
                 <p className="text-sm leading-relaxed text-slate-600">{pillar.description}</p>
@@ -295,7 +295,7 @@ export default function LandingView({
                 <button
                   type="button"
                   onClick={() => handlePillarAction(pillar.target)}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#14213D] hover:text-[#1E3158] underline underline-offset-4 decoration-slate-300 hover:decoration-[#14213D] transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-tinta hover:text-tinta-2 underline underline-offset-4 decoration-slate-300 hover:decoration-tinta transition-colors cursor-pointer"
                 >
                   {pillar.actionLabel}
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -311,7 +311,7 @@ export default function LandingView({
         <section className="space-y-6">
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
-              <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] [text-wrap:balance]">
+              <h2 className="text-2xl font-bold tracking-tight text-tinta [text-wrap:balance]">
                 Estrutura da jornada em {phases.length} ciclos
               </h2>
               <p className="text-sm leading-relaxed text-slate-600">
@@ -322,7 +322,7 @@ export default function LandingView({
             <button
               type="button"
               onClick={onOpenCurriculum}
-              className="inline-flex items-center gap-1.5 text-sm font-semibold text-[#14213D] hover:text-[#1E3158] underline underline-offset-4 shrink-0 cursor-pointer"
+              className="inline-flex items-center gap-1.5 text-sm font-semibold text-tinta hover:text-tinta-2 underline underline-offset-4 shrink-0 cursor-pointer"
             >
               Ver todas as semanas
               <ArrowRight className="w-4 h-4" />
@@ -341,7 +341,7 @@ export default function LandingView({
                     <p className="text-xs font-mono text-slate-500 tabular-nums">
                       Ciclo {phase.id} · {phase.weeksRange}
                     </p>
-                    <h3 className="text-base font-semibold text-[#0F172A] leading-snug">
+                    <h3 className="text-base font-semibold text-tinta leading-snug">
                       {phase.title}
                     </h3>
                     <p className="text-xs leading-relaxed text-slate-600">{phase.subtitle}</p>
@@ -359,7 +359,7 @@ export default function LandingView({
       {/* Section 3: Why Create an Account + LogBook Cloud Sync */}
       <section className="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 space-y-8">
         <div className="max-w-2xl space-y-2">
-          <h2 className="text-2xl font-bold tracking-tight text-[#0F172A] [text-wrap:balance]">
+          <h2 className="text-2xl font-bold tracking-tight text-tinta [text-wrap:balance]">
             Crie sua conta para não perder seu LogBook e seu andamento
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
@@ -370,7 +370,7 @@ export default function LandingView({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          <div className="bg-[#F8FAFC] border border-slate-200 rounded-xl p-6 space-y-3">
+          <div className="bg-papel border border-slate-200 rounded-xl p-6 space-y-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <Laptop className="w-4 h-4 text-slate-500 shrink-0" />
               <span>Sem conta (Modo visitante local)</span>
@@ -382,9 +382,9 @@ export default function LandingView({
             </ul>
           </div>
 
-          <div className="bg-[#F8FAFC] border border-[#14213D]/25 rounded-xl p-6 space-y-3">
-            <div className="flex items-center gap-2 text-sm font-semibold text-[#14213D]">
-              <ShieldCheck className="w-4 h-4 text-[#14213D] shrink-0" />
+          <div className="bg-papel border border-tinta/25 rounded-xl p-6 space-y-3">
+            <div className="flex items-center gap-2 text-sm font-semibold text-tinta">
+              <ShieldCheck className="w-4 h-4 text-tinta shrink-0" />
               <span>Com sua conta Google (LogBook em nuvem)</span>
             </div>
             <ul className="space-y-2 text-xs text-slate-700 leading-relaxed">
@@ -406,7 +406,7 @@ export default function LandingView({
 
         <div className="border-t border-slate-200 pt-6 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="space-y-1">
-            <p className="text-sm font-semibold text-[#0F172A]">
+            <p className="text-sm font-semibold text-tinta">
               {user
                 ? 'Conta conectada e pronta para registrar seus estudos'
                 : 'Passo 1: entre com sua conta Google · Passo 2: abra o Currículo e marque a Semana 1'}
@@ -423,7 +423,7 @@ export default function LandingView({
               <button
                 type="button"
                 onClick={handlePrimaryAccountAction}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#14213D] rounded-lg hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
                 {firebaseConfigured ? 'Criar conta e salvar LogBook' : 'Ver instruções de conta'}
@@ -432,7 +432,7 @@ export default function LandingView({
               <button
                 type="button"
                 onClick={onOpenCurriculum}
-                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#14213D] rounded-lg hover:bg-[#1E3158] transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
                 Continuar no Currículo
@@ -460,7 +460,7 @@ export default function LandingView({
           <button
             type="button"
             onClick={onOpenCurriculum}
-            className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-[#0F172A] cursor-pointer"
+            className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-tinta cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
             Currículo
@@ -468,7 +468,7 @@ export default function LandingView({
           <button
             type="button"
             onClick={onOpenLabs}
-            className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-[#0F172A] cursor-pointer"
+            className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-tinta cursor-pointer"
           >
             <FlaskConical className="w-3.5 h-3.5" />
             Labs Interativos
