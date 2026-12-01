@@ -48,10 +48,10 @@ Como `firebase-applet-config.json`, `firestore.rules` e `.env` ficam no `.gitign
 1. Conecte o repositório usando o `Dockerfile`.
 2. Na aba **Environment / .env** do EasyPanel, adicione:
    ```env
-   VITE_ADMIN_EMAIL=seu-email-admin@exemplo.com
    FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain":"...","firestoreDatabaseId":"(default)"}
    ```
-3. Publique as regras de `firestore.rules.example` (substituindo `admin@exemplo.com` pelo seu e-mail) no projeto Firebase e adicione o domínio do EasyPanel em **Firebase Console → Authentication → Settings → Authorized domains**.
+3. Publique as regras de `firestore.rules.example` no projeto Firebase e adicione o domínio do EasyPanel em **Firebase Console → Authentication → Settings → Authorized domains**.
+4. Defina o primeiro admin: entre no site uma vez com Google, abra **Firebase Console → Firestore → `users/{seu uid}`** e mude `role` para `"admin"` e `status` para `"approved"`. Quem é admin fica só no Firestore; nenhum e-mail vai para o código ou para as variáveis de ambiente. Depois disso, os outros admins são promovidos pelo painel do site.
 
 **Opção B — Docker Compose direto na VPS:**
 ```bash

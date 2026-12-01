@@ -55,7 +55,6 @@ function getBundledFirebaseConfig(): FirebaseClientConfig | null {
   return null;
 }
 
-let runtimeAdminEmail = (import.meta.env.VITE_ADMIN_EMAIL ?? '').trim().toLowerCase();
 let app: FirebaseApp | null = null;
 export let db: Firestore | null = null;
 export let auth: Auth | null = null;
@@ -64,14 +63,13 @@ googleProvider.setCustomParameters({ prompt: 'select_account' });
 
 let initPromise: Promise<void> | null = null;
 
-export function getAdminBootstrapEmail(): string {
-  return runtimeAdminEmail;
-}
-
-export function isBootstrapAdminEmail(email?: string | null): boolean {
-  return Boolean(
-    runtimeAdminEmail && email && email.trim().toLowerCase() === runtimeAdminEmail,
-  );
+/**
+ * Admin é quem tem `role: 'admin'` e `status: 'approved'` em `users/{uid}`.
+ * Esta checagem só controla o que a interface mostra; quem bloqueia de
+ * verdade são as regras do Firestore (`firestore.rules.example`).
+ */
+export function isAdminProfile(profile?: UserProfile | null): boolean {
+  return profile?.role === 'admin' && profile?.status === 'approved';
 }
 
 export function isFirebaseConfigured(): boolean {
@@ -147,18 +145,14 @@ export async function initFirebase(): Promise<void> {
   initPromise = (async () => {
     let config = getBundledFirebaseConfig();
 
-    if (!config || !runtimeAdminEmail) {
+    if (!config) {
       try {
         const res = await fetch('/api/public-config');
         if (res.ok) {
           const data = (await res.json()) as {
-            adminEmail?: string;
             firebase?: FirebaseClientConfig | null;
           };
-          if (!runtimeAdminEmail && data.adminEmail) {
-            runtimeAdminEmail = data.adminEmail.trim().toLowerCase();
-          }
-          if (!config && data.firebase?.apiKey && data.firebase?.projectId && data.firebase?.appId) {
+          if (data.firebase?.apiKey && data.firebase?.projectId && data.firebase?.appId) {
             config = data.firebase;
           }
         }
@@ -248,7 +242,6 @@ export async function ensureUserProfile(user: User): Promise<void> {
   const firestore = getReadyDb();
   const userPath = `users/${user.uid}`;
   const userRef = doc(firestore, 'users', user.uid);
-  const isOwnerAdmin = isBootstrapAdminEmail(user.email) && user.emailVerified;
 
   let existingSnap;
   try {
@@ -264,28 +257,23 @@ export async function ensureUserProfile(user: User): Promise<void> {
       : undefined;
 
   if (!existingSnap.exists()) {
+    // Todo cadastro nasce como student; o papel de admin é dado por outro
+    // admin (ou, para o primeiro, à mão no Firebase Console).
     let initialStatus: UserStatus = 'approved';
-    let initialRole: UserRole = 'student';
-
-    if (isOwnerAdmin) {
-      initialStatus = 'approved';
-      initialRole = 'admin';
-    } else {
-      try {
-        const configSnap = await getDoc(doc(firestore, 'config', 'access'));
-        if (configSnap.exists() && configSnap.data()?.registrationMode === 'approval_required') {
-          initialStatus = 'pending';
-        }
-      } catch (error) {
-        handleFirestoreError(error, OperationType.GET, 'config/access');
+    try {
+      const configSnap = await getDoc(doc(firestore, 'config', 'access'));
+      if (configSnap.exists() && configSnap.data()?.registrationMode === 'approval_required') {
+        initialStatus = 'pending';
       }
+    } catch (error) {
+      handleFirestoreError(error, OperationType.GET, 'config/access');
     }
 
     const createPayload: Record<string, unknown> = {
       uid: user.uid,
       email: user.email || '',
       displayName: cleanName,
-      role: initialRole,
+      role: 'student',
       status: initialStatus,
       createdAt: serverTimestamp(),
       updatedAt: serverTimestamp(),
@@ -299,22 +287,6 @@ export async function ensureUserProfile(user: User): Promise<void> {
       await setDoc(userRef, createPayload);
     } catch (error) {
       handleFirestoreError(error, OperationType.CREATE, userPath);
-    }
-
-    if (isOwnerAdmin) {
-      try {
-        const configRef = doc(firestore, 'config', 'access');
-        const configSnap = await getDoc(configRef);
-        if (!configSnap.exists()) {
-          await setDoc(configRef, {
-            registrationMode: 'open_authenticated',
-            updatedBy: user.uid,
-            updatedAt: serverTimestamp(),
-          });
-        }
-      } catch (error) {
-        handleFirestoreError(error, OperationType.WRITE, 'config/access');
-      }
     }
     return;
   }
@@ -332,22 +304,6 @@ export async function ensureUserProfile(user: User): Promise<void> {
     await updateDoc(userRef, updatePayload);
   } catch (error) {
     handleFirestoreError(error, OperationType.UPDATE, userPath);
-  }
-
-  if (isOwnerAdmin) {
-    try {
-      const configRef = doc(firestore, 'config', 'access');
-      const configSnap = await getDoc(configRef);
-      if (!configSnap.exists()) {
-        await setDoc(configRef, {
-          registrationMode: 'open_authenticated',
-          updatedBy: user.uid,
-          updatedAt: serverTimestamp(),
-        });
-      }
-    } catch (error) {
-      handleFirestoreError(error, OperationType.WRITE, 'config/access');
-    }
   }
 }
 
@@ -573,44 +529,24 @@ export async function updateAccessPolicy(
 export async function adminUpdateUser(
   targetUser: UserProfile,
   patch: { status?: UserStatus; role?: UserRole },
-  adminUid: string,
-  canManageAdminMarkers: boolean,
 ): Promise<void> {
   const firestore = getReadyDb();
   const userPath = `users/${targetUser.uid}`;
-  const nextStatus = patch.status ?? targetUser.status;
-  const nextRole = patch.role ?? targetUser.role;
 
-  const batch = writeBatch(firestore);
   const userUpdate: Record<string, unknown> = {
     updatedAt: serverTimestamp(),
   };
   if (patch.status !== undefined) {
-    userUpdate.status = nextStatus;
+    userUpdate.status = patch.status;
   }
   if (patch.role !== undefined) {
-    userUpdate.role = nextRole;
-  }
-  batch.update(doc(firestore, 'users', targetUser.uid), userUpdate);
-
-  if (canManageAdminMarkers && patch.role !== undefined && patch.role !== targetUser.role) {
-    const adminRef = doc(firestore, 'admins', targetUser.uid);
-    if (nextRole === 'admin') {
-      batch.set(adminRef, {
-        uid: targetUser.uid,
-        email: targetUser.email,
-        grantedBy: adminUid,
-        createdAt: serverTimestamp(),
-      });
-    } else {
-      batch.delete(adminRef);
-    }
+    userUpdate.role = patch.role;
   }
 
   try {
-    await batch.commit();
+    await updateDoc(doc(firestore, 'users', targetUser.uid), userUpdate);
   } catch (error) {
-    handleFirestoreError(error, OperationType.WRITE, userPath);
+    handleFirestoreError(error, OperationType.UPDATE, userPath);
   }
 }
 

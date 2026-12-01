@@ -23,7 +23,7 @@ import {
   ensureUserProfile,
   formatAuthError,
   handleFirestoreError,
-  isBootstrapAdminEmail,
+  isAdminProfile,
   isFirebaseConfigured,
   migrateLocalProgressToCloud,
   removeLogEntry,
@@ -250,9 +250,7 @@ export default function App() {
     };
   }, [firebaseReady, user]);
 
-  const isAdmin =
-    Boolean(user?.emailVerified && isBootstrapAdminEmail(user.email)) ||
-    profile?.role === 'admin';
+  const isAdmin = Boolean(user?.emailVerified) && isAdminProfile(profile);
 
   const canPersistToCloud = Boolean(
     firebaseReady && user && user.emailVerified && profile?.status === 'approved',

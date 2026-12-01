@@ -21,7 +21,7 @@ import {
   adminApproveAllPending,
   adminDeleteUser,
   adminUpdateUser,
-  isBootstrapAdminEmail,
+  isAdminProfile,
   updateAccessPolicy,
 } from '../firebase';
 import type {
@@ -89,8 +89,7 @@ export default function AccessControlView({
   const [exportFeedback, setExportFeedback] = useState<string | null>(null);
   const [pdfBundle, setPdfBundle] = useState<ExportBundlePayload | null>(null);
 
-  const isBootstrappedAdmin = isBootstrapAdminEmail(user?.email) && user?.emailVerified;
-  const isAdmin = profile?.role === 'admin' || isBootstrappedAdmin;
+  const isAdmin = Boolean(user?.emailVerified) && isAdminProfile(profile);
 
   const approvedCount = allUsers.filter((u) => u.status === 'approved').length;
   const pendingCount = allUsers.filter((u) => u.status === 'pending').length;
@@ -119,7 +118,7 @@ export default function AccessControlView({
     setBusyUid(target.uid);
     setActionFeedback(null);
     try {
-      await adminUpdateUser(target, { status }, user.uid, Boolean(isBootstrappedAdmin));
+      await adminUpdateUser(target, { status });
       setActionFeedback(`Status de ${target.email} atualizado para ${STATUS_LABELS[status]}.`);
     } catch (err) {
       setActionFeedback(err instanceof Error ? err.message : 'Não foi possível atualizar o usuário.');
@@ -129,11 +128,11 @@ export default function AccessControlView({
   };
 
   const handleUserRole = async (target: UserProfile, role: UserRole) => {
-    if (!user || !isBootstrappedAdmin) return;
+    if (!user || !isAdmin) return;
     setBusyUid(target.uid);
     setActionFeedback(null);
     try {
-      await adminUpdateUser(target, { role }, user.uid, true);
+      await adminUpdateUser(target, { role });
       setActionFeedback(`Papel de ${target.email} atualizado para ${ROLE_LABELS[role]}.`);
     } catch (err) {
       setActionFeedback(err instanceof Error ? err.message : 'Não foi possível alterar o papel.');
@@ -267,8 +266,7 @@ export default function AccessControlView({
             fica fora do repositório Git, é necessário informar as credenciais públicas do seu Firebase nas variáveis de ambiente do EasyPanel:
           </p>
           <pre className="text-xs font-mono bg-tinta text-slate-100 p-4 rounded-lg overflow-x-auto">
-            <code>{`VITE_ADMIN_EMAIL=seu-email-admin@exemplo.com
-FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain":"...","firestoreDatabaseId":"(default)"}`}</code>
+            <code>{`FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain":"...","firestoreDatabaseId":"(default)"}`}</code>
           </pre>
           <p className="text-xs text-amber-900">
             Após salvar as variáveis no EasyPanel e reiniciar o serviço, o login com Google e o Firestore serão ativados automaticamente sem precisar alterar o código.
@@ -649,7 +647,9 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                   </thead>
                   <tbody className="divide-y divide-slate-200">
                     {allUsers.map((u) => {
-                      const isOwnerRow = isBootstrapAdminEmail(u.email);
+                      // Ninguém altera o próprio papel/status nem se apaga (as regras
+                      // do Firestore também bloqueiam), e admins não são apagados.
+                      const isSelfRow = u.uid === user?.uid;
                       const isBusy = busyUid === u.uid;
                       return (
                         <tr key={u.uid} className="hover:bg-slate-50/60">
@@ -673,7 +673,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                           </td>
                           <td className="py-3.5 px-5">
                             <div className="flex items-center justify-end gap-2">
-                              {!isOwnerRow && u.status !== 'approved' && (
+                              {!isSelfRow && u.status !== 'approved' && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
@@ -684,7 +684,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                                   <span>Aprovar</span>
                                 </button>
                               )}
-                              {!isOwnerRow && u.status !== 'revoked' && (
+                              {!isSelfRow && u.status !== 'revoked' && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
@@ -695,7 +695,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                                   <span>Suspender</span>
                                 </button>
                               )}
-                              {!isOwnerRow && isBootstrappedAdmin && (
+                              {!isSelfRow && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
@@ -707,7 +707,7 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                                   {u.role === 'admin' ? 'Remover Admin' : 'Tornar Admin'}
                                 </button>
                               )}
-                              {!isOwnerRow && u.uid !== user?.uid && (
+                              {!isSelfRow && u.role !== 'admin' && (
                                 <button
                                   type="button"
                                   disabled={isBusy}
@@ -718,8 +718,8 @@ FIREBASE_CONFIG_JSON={"projectId":"...","appId":"...","apiKey":"...","authDomain
                                   <Trash2 className="w-4 h-4" />
                                 </button>
                               )}
-                              {isOwnerRow && (
-                                <span className="text-xs text-slate-400">Admin Principal</span>
+                              {isSelfRow && (
+                                <span className="text-xs text-slate-400">Você</span>
                               )}
                             </div>
                           </td>

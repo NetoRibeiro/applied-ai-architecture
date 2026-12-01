@@ -1,8 +1,15 @@
 rules_version = '2';
 
 // Modelo de regras Firestore para forks/novos deploys.
-// Antes de publicar com `firebase deploy --only firestore:rules`, substitua
-// `admin@exemplo.com` pelo mesmo e-mail configurado em `VITE_ADMIN_EMAIL` no `.env`.
+// Publique com `firebase deploy --only firestore:rules` ou cole em
+// Firebase Console → Firestore → Rules.
+//
+// Quem é admin é decidido só pelo campo `role` do documento `users/{uid}`.
+// Nenhum e-mail fica fixo aqui nem no código do site. O primeiro admin é
+// definido à mão no Firebase Console (o console ignora estas regras):
+// entre no site uma vez, abra `users/{seu uid}` e ponha
+// `role: "admin"` e `status: "approved"`. Pelo site, ninguém se promove:
+// todo cadastro nasce como `student`, e só um admin muda o papel de outro.
 service cloud.firestore {
   match /databases/{database}/documents {
     // Global Safety Net
@@ -35,13 +42,16 @@ service cloud.firestore {
       return isVerified() && request.auth.uid == userId;
     }
 
-    function isBootstrappedAdmin() {
-      return isVerified() && request.auth.token.email == 'admin@exemplo.com';
+    function userDoc(uid) {
+      return get(/databases/$(database)/documents/users/$(uid));
     }
 
+    // Admin = login verificado + users/{uid}.role == 'admin' + status aprovado.
     function isAdmin() {
-      return isBootstrappedAdmin() ||
-        (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      return isVerified() &&
+        exists(/databases/$(database)/documents/users/$(request.auth.uid)) &&
+        userDoc(request.auth.uid).data.role == 'admin' &&
+        userDoc(request.auth.uid).data.status == 'approved';
     }
 
     function isApprovedOwner(userId) {
@@ -59,15 +69,6 @@ service cloud.firestore {
         data.registrationMode in ['approval_required', 'open_authenticated'] &&
         data.updatedBy is string && data.updatedBy == request.auth.uid && data.updatedBy.size() <= 128 &&
         data.updatedAt is timestamp;
-    }
-
-    function isValidAdminRecord(data, adminId) {
-      return data.keys().hasAll(['uid', 'email', 'grantedBy', 'createdAt']) &&
-        data.keys().hasOnly(['uid', 'email', 'grantedBy', 'createdAt']) &&
-        data.uid is string && data.uid == adminId && isValidId(data.uid) &&
-        data.email is string && data.email.size() > 0 && data.email.size() <= 200 &&
-        data.grantedBy is string && data.grantedBy == request.auth.uid && data.grantedBy.size() <= 128 &&
-        data.createdAt is timestamp;
     }
 
     function isValidUserProfile(data, userId) {
@@ -172,22 +173,10 @@ service cloud.firestore {
       allow delete: if false;
     }
 
-    // Explicit Admin markers
-    match /admins/{adminId} {
-      allow get: if isValidId(adminId) && (isOwner(adminId) || isAdmin());
-      allow list: if isBootstrappedAdmin();
-      allow create: if isValidId(adminId) &&
-        isBootstrappedAdmin() &&
-        isValidAdminRecord(incoming(), adminId) &&
-        incoming().createdAt == request.time;
-      allow update: if false;
-      allow delete: if isValidId(adminId) && isBootstrappedAdmin() && adminId != request.auth.uid;
-    }
-
     // User Profiles & Controlled Access
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
-      allow list: if isBootstrappedAdmin() || (isVerified() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+      allow list: if isAdmin();
       allow create: if isValidId(userId) &&
         isOwner(userId) &&
         isValidUserProfile(incoming(), userId) &&
@@ -195,19 +184,15 @@ service cloud.firestore {
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
         incoming().lastLoginAt == request.time &&
+        // Todo cadastro nasce como student; só um admin muda o papel depois.
+        incoming().role == 'student' &&
         (
-          (isBootstrappedAdmin() && incoming().role == 'admin' && incoming().status == 'approved') ||
+          incoming().status == 'pending' ||
           (
-            incoming().role == 'student' &&
+            incoming().status == 'approved' &&
             (
-              incoming().status == 'pending' ||
-              (
-                incoming().status == 'approved' &&
-                (
-                  !exists(/databases/$(database)/documents/config/access) ||
-                  get(/databases/$(database)/documents/config/access).data.registrationMode == 'open_authenticated'
-                )
-              )
+              !exists(/databases/$(database)/documents/config/access) ||
+              get(/databases/$(database)/documents/config/access).data.registrationMode == 'open_authenticated'
             )
           )
         );
@@ -220,9 +205,11 @@ service cloud.firestore {
         incoming().updatedAt == request.time &&
         (
           (
+            // Um admin muda papel/status de outra pessoa, nunca o próprio
+            // (evita ficar sem nenhum admin por engano).
             isAdmin() &&
-            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'updatedAt']) &&
-            (existing().email != 'admin@exemplo.com' || (incoming().role == 'admin' && incoming().status == 'approved'))
+            userId != request.auth.uid &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['role', 'status', 'updatedAt'])
           ) ||
           (
             isOwner(userId) &&
@@ -232,7 +219,8 @@ service cloud.firestore {
             incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'photoURL', 'lastLoginAt', 'updatedAt'])
           )
         );
-      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid && existing().email != 'admin@exemplo.com';
+      // Admins não podem ser apagados: primeiro rebaixe para student.
+      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid && existing().role != 'admin';
 
       // Subcollection: Weekly 6-step logs
       match /weekLogs/{weekId} {

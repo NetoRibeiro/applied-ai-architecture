@@ -215,8 +215,8 @@ async function startServer() {
     const normalizeAuthDomain = (val: string) =>
       cleanEnv(val).replace(/^https?:\/\//i, '').replace(/\/+$/, '');
 
-    const adminEmail = cleanEnv(process.env.VITE_ADMIN_EMAIL || process.env.ADMIN_EMAIL).toLowerCase();
-
+    // Só a config pública do Firebase. Quem é admin fica no Firestore
+    // (users/{uid}.role), nunca neste endpoint.
     let firebase: Record<string, string> | null = null;
 
     if (process.env.FIREBASE_CONFIG_JSON) {
@@ -278,7 +278,7 @@ async function startServer() {
       }
     }
 
-    res.json({ adminEmail, firebase });
+    res.json({ firebase });
   });
 
   app.get('/api/curriculum', (_req, res) => {
