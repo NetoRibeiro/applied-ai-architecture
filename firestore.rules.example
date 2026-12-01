@@ -209,6 +209,20 @@ service cloud.firestore {
         resource.data.ownerUid == request.auth.uid;
     }
 
+    // Lista de bloqueio: e-mails de contas suspensas. A suspensão vale para
+    // o e-mail, não só para o uid; assim, apagar a conta de login e entrar de
+    // novo (uid novo) não anula a suspensão. O ID do documento é o e-mail em
+    // minúsculas. Só admins leem e escrevem.
+    match /revokedEmails/{email} {
+      allow get, list: if isAdmin();
+      allow create, update: if isAdmin() &&
+        incoming().keys().hasAll(['revokedBy', 'createdAt']) &&
+        incoming().keys().hasOnly(['revokedBy', 'createdAt']) &&
+        incoming().revokedBy == request.auth.uid &&
+        incoming().createdAt == request.time;
+      allow delete: if isAdmin();
+    }
+
     // User Profiles & Controlled Access
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -217,6 +231,8 @@ service cloud.firestore {
         isOwner(userId) &&
         isValidUserProfile(incoming(), userId) &&
         incoming().email == request.auth.token.email &&
+        // E-mail suspenso não se cadastra de novo.
+        !exists(/databases/$(database)/documents/revokedEmails/$(request.auth.token.email.lower())) &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
         incoming().lastLoginAt == request.time &&

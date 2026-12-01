@@ -293,6 +293,16 @@ export async function ensureUserProfile(user: User): Promise<void> {
     try {
       await setDoc(userRef, createPayload);
     } catch (error) {
+      const code =
+        typeof error === 'object' && error !== null && 'code' in error
+          ? String((error as { code?: unknown }).code)
+          : '';
+      if (code === 'permission-denied') {
+        // Caso mais comum: e-mail na lista de bloqueio (conta suspensa).
+        throw new Error(
+          'Não foi possível criar seu cadastro na nuvem. Se sua conta foi suspensa, faça um pedido na página de Privacidade.',
+        );
+      }
       handleFirestoreError(error, OperationType.CREATE, userPath);
     }
     return;
@@ -539,6 +549,7 @@ export async function adminUpdateUser(
 ): Promise<void> {
   const firestore = getReadyDb();
   const userPath = `users/${targetUser.uid}`;
+  const batch = writeBatch(firestore);
 
   const userUpdate: Record<string, unknown> = {
     updatedAt: serverTimestamp(),
@@ -549,11 +560,24 @@ export async function adminUpdateUser(
   if (patch.role !== undefined) {
     userUpdate.role = patch.role;
   }
+  batch.update(doc(firestore, 'users', targetUser.uid), userUpdate);
+
+  // A suspensão vale para o e-mail (lista de bloqueio), não só para o uid:
+  // apagar a conta de login e entrar de novo não anula a suspensão.
+  if (patch.status !== undefined && patch.status !== targetUser.status && targetUser.email) {
+    const blockRef = doc(firestore, 'revokedEmails', targetUser.email.trim().toLowerCase());
+    const adminUid = auth?.currentUser?.uid;
+    if (patch.status === 'revoked' && adminUid) {
+      batch.set(blockRef, { revokedBy: adminUid, createdAt: serverTimestamp() });
+    } else if (targetUser.status === 'revoked') {
+      batch.delete(blockRef);
+    }
+  }
 
   try {
-    await updateDoc(doc(firestore, 'users', targetUser.uid), userUpdate);
+    await batch.commit();
   } catch (error) {
-    handleFirestoreError(error, OperationType.UPDATE, userPath);
+    handleFirestoreError(error, OperationType.WRITE, userPath);
   }
 }
 

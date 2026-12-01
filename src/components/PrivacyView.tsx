@@ -171,6 +171,11 @@ export default function PrivacyView({
             progresso, seu LogBook, seus rascunhos e seus pedidos do banco de dados, e também a
             conta de login.
           </p>
+          <p>
+            Se uma conta for suspensa por um administrador, guardamos o e-mail dela numa lista de
+            bloqueio enquanto a suspensão durar, para impedir um novo cadastro com o mesmo e-mail.
+            O e-mail sai da lista quando o acesso é reativado.
+          </p>
         </Section>
 
         <Section title="Seus direitos">
