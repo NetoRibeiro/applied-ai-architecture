@@ -10,6 +10,7 @@ import GovernanceView from './components/GovernanceView';
 import InteractiveLabsView from './components/InteractiveLabsView';
 import LandingView from './components/LandingView';
 import PrivacyView from './components/PrivacyView';
+import SiteMapView from './components/SiteMapView';
 import LogbookView, {
   WEEKLY_STEPS,
   countCompletedSteps,
@@ -53,7 +54,8 @@ type ViewMode =
   | 'logbook'
   | 'governance'
   | 'access'
-  | 'privacy';
+  | 'privacy'
+  | 'sitemap';
 
 const STORAGE_WEEK_LOGS_KEY = 'ai_architect_week_logs_v2';
 const STORAGE_COMPLETED_LEGACY_KEY = 'ai_architect_completed_weeks_v1';
@@ -106,6 +108,7 @@ const VIEW_PATHS: Record<Exclude<ViewMode, 'reader'>, string> = {
   governance: '/governanca',
   access: '/conta',
   privacy: '/privacidade',
+  sitemap: '/mapa-do-site',
 };
 
 const VIEW_TITLES: Record<Exclude<ViewMode, 'reader'>, string> = {
@@ -116,6 +119,7 @@ const VIEW_TITLES: Record<Exclude<ViewMode, 'reader'>, string> = {
   governance: 'Governança: ADR e RFC | EstudIAr',
   access: 'Conta | EstudIAr',
   privacy: 'Privacidade | EstudIAr',
+  sitemap: 'Mapa do site | EstudIAr',
 };
 
 function pathForView(view: ViewMode, week: number): string {
@@ -999,6 +1003,15 @@ export default function App() {
               />
             )}
 
+            {view === 'sitemap' && (
+              <SiteMapView
+                phases={phases}
+                weeks={weeks}
+                onOpenWeek={(w) => openWeek(w, 'concept')}
+                onOpenPath={(path) => setView(parseLocation(path).view)}
+              />
+            )}
+
             {view === 'privacy' && (
               <PrivacyView
                 firebaseConfigured={firebaseReady}
@@ -1029,6 +1042,17 @@ export default function App() {
             >
               Privacidade
             </button>
+            <a
+              href="/mapa-do-site"
+              onClick={(e) => {
+                e.preventDefault();
+                setView('sitemap');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="text-slate-600 hover:text-tinta underline underline-offset-2"
+            >
+              Mapa do site
+            </a>
             <a
               href="https://github.com/NetoRibeiro/applied-ai-architecture"
               target="_blank"

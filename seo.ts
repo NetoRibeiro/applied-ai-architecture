@@ -47,6 +47,12 @@ export const STATIC_ROUTES: StaticRoute[] = [
     inSitemap: true,
   },
   {
+    path: '/mapa-do-site',
+    title: 'Mapa do site | EstudIAr',
+    description: 'Todas as páginas do EstudIAr: as 32 semanas da trilha, organizadas por fase.',
+    inSitemap: true,
+  },
+  {
     path: '/privacidade',
     title: 'Privacidade | EstudIAr',
     description: 'Como o EstudIAr trata seus dados pessoais, de acordo com a LGPD.',
@@ -102,15 +108,40 @@ export function robotsTxt(siteUrl: string): string {
   ].join('\n');
 }
 
+/**
+ * O protocolo de sitemap não tem campo de título; o Google lê só <loc>.
+ * O título vai num elemento de extensão (namespace próprio, permitido pelo
+ * protocolo e ignorado pelo Google). Para pessoas, a versão legível com os
+ * títulos é a página /mapa-do-site.
+ */
+export const SITEMAP_NS = 'https://www.estudiar.cloud/ns/sitemap';
+
 export function sitemapXml(siteUrl: string, weeks: WeekMeta[]): string {
-  const urls = [
-    ...STATIC_ROUTES.filter((r) => r.inSitemap).map((r) => r.path),
-    ...weeks.map((w) => weekPath(w.week)),
+  const entries = [
+    ...STATIC_ROUTES.filter((r) => r.inSitemap).map((r) => ({
+      path: r.path,
+      title: r.title.replace(/ \| EstudIAr$/, ''),
+      section: 'Páginas',
+    })),
+    ...weeks.map((w) => ({
+      path: weekPath(w.week),
+      title: `Semana ${pad(w.week)} — ${w.title}`,
+      section: `Fase ${w.phase} — ${w.phaseTitle}`,
+    })),
   ];
-  const body = urls
-    .map((u) => `  <url><loc>${escapeHtml(siteUrl + (u === '/' ? '/' : u))}</loc></url>`)
+  const body = entries
+    .map(
+      (e) =>
+        `  <url>\n    <loc>${escapeHtml(siteUrl + e.path)}</loc>\n` +
+        `    <estudiar:title>${escapeHtml(e.title)}</estudiar:title>\n` +
+        `    <estudiar:section>${escapeHtml(e.section)}</estudiar:section>\n  </url>`,
+    )
     .join('\n');
-  return `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${body}\n</urlset>\n`;
+  return (
+    '<?xml version="1.0" encoding="UTF-8"?>\n' +
+    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:estudiar="${SITEMAP_NS}">\n` +
+    `${body}\n</urlset>\n`
+  );
 }
 
 // ---------------------------------------------------------------------------
@@ -304,7 +335,8 @@ export async function renderRoute(opts: {
 
   const route = STATIC_ROUTES.find((r) => r.path === clean);
   if (route) {
-    const showWeeks = route.path === '/' || route.path === '/curriculo';
+    const showWeeks =
+      route.path === '/' || route.path === '/curriculo' || route.path === '/mapa-do-site';
     const body =
       `<main><h1>${escapeHtml(route.title.replace(/ \| EstudIAr$/, ''))}</h1>` +
       `<p>${escapeHtml(route.description)}</p>` +
