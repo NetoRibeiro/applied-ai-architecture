@@ -230,3 +230,5 @@ firebase-applet-config.json
 firestore.rules
 public/assets/aistudio/
 
+# Configuração local do Claude Code (launch.json, relatórios, settings.local.json)
+.claude/

@@ -51,6 +51,6 @@ Facts in "No mundo real" callouts must be verifiable; don't invent figures.
 
 `book/` turns Phase 1 into a PDF and EPUB: `book/.venv/Scripts/python book/build.py` (setup in `book/README.md`; output in the git-ignored `book/_output/`). It assembles `book/fase-1/apresentacao.md`, the four readings and the gabarito notebooks, rewrites repo links (readings → internal anchors, notebooks → Colab, rest → GitHub), converts with Pandoc (`gfm+attributes`) and prints the PDF with the installed Chrome via Playwright, in two passes: the first finds each chapter's start page, the second prints the TOC with those page numbers (the build fails if the numbers shift). The book title lives in `BOOK_TITLE` in `build.py` and in `book/fase-1/metadata.yaml`. Let Pandoc write output files itself (`convert_file` with `outputfile`): round-tripping text through Python on Windows produces `\r\r\n` and doubles every line in code blocks.
 
-## Legacy / draft files
+## Logbook
 
-`ROADMAP.md` (English, older 5-phase plan), `Phase_01.md`, `01-Phase-1-Math-and-ML-Core/Phase-1.md`, `Plano de Estudo Completo` (no extension) and `setup.txt` are the author's original drafts and early folder sketches. They do not reflect the current 7-phase structure; `PLANO_DE_ESTUDO.md` is authoritative (its section "Onde entrou cada ideia do seu rascunho" maps draft ideas to weeks). `LOGBOOK.md` is the learner's personal log.
+`LOGBOOK.md` is the learner's personal log; the site reads it (`LogbookView`, `server.ts`) and the Dockerfile copies it. Draft files from the early 5-phase plan were removed; `PLANO_DE_ESTUDO.md` is authoritative (its section "Onde entrou cada ideia do seu rascunho" maps draft ideas to weeks).

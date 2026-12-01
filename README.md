@@ -190,8 +190,6 @@ A ordem recomendada segue os ciclos acima. Se o seu objetivo imediato for mais e
 
 O projeto final, descrito na [leitura da Semana 32](07-Phase-7-Governance-and-Scale/docs/Semana-32-Conceitos.md), junta todas as fases em um sistema pequeno e documentado.
 
-> **Nota sobre rascunhos históricos:** Os arquivos `Plano de Estudo Completo`, `Phase_01.md`, `01-Phase-1-Math-and-ML-Core/Phase-1.md` e `ROADMAP.md` foram preservados como rascunhos iniciais revisados (com notas de correção conceitual). O guia autoritativo das 32 semanas é o [`PLANO_DE_ESTUDO.md`](PLANO_DE_ESTUDO.md).
-
 ## Estrutura do repositório
 
 ```
