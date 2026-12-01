@@ -1,8 +1,10 @@
 import { getApps, initializeApp, type FirebaseApp } from 'firebase/app';
 import {
   GoogleAuthProvider,
+  deleteUser,
   getAuth,
   getRedirectResult,
+  reauthenticateWithPopup,
   signInWithPopup,
   signInWithRedirect,
   signOut,
@@ -15,15 +17,20 @@ import {
   doc,
   getDoc,
   getDocFromServer,
+  getDocs,
   getFirestore,
+  query,
   serverTimestamp,
   setDoc,
   updateDoc,
+  where,
   writeBatch,
   type Firestore,
 } from 'firebase/firestore';
 import type {
   LogbookEntry,
+  PrivacyRequestStatus,
+  PrivacyRequestType,
   RegistrationMode,
   UserProfile,
   UserRole,
@@ -579,6 +586,75 @@ export async function adminApproveAllPending(users: UserProfile[]): Promise<numb
   } catch (error) {
     handleFirestoreError(error, OperationType.WRITE, 'users');
   }
+}
+
+// ---------------------------------------------------------------------------
+// Privacidade (LGPD): pedidos do titular e exclusão da própria conta
+// ---------------------------------------------------------------------------
+
+export async function createPrivacyRequest(
+  user: User,
+  type: PrivacyRequestType,
+  message: string,
+): Promise<void> {
+  const firestore = getReadyDb();
+  const ref = doc(collection(firestore, 'privacyRequests'));
+  try {
+    await setDoc(ref, {
+      ownerUid: user.uid,
+      email: user.email || '',
+      type,
+      message: message.trim().slice(0, 2000),
+      status: 'open',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, `privacyRequests/${ref.id}`);
+  }
+}
+
+export async function adminSetPrivacyRequestStatus(
+  requestId: string,
+  status: PrivacyRequestStatus,
+): Promise<void> {
+  const firestore = getReadyDb();
+  const path = `privacyRequests/${requestId}`;
+  try {
+    await updateDoc(doc(firestore, 'privacyRequests', requestId), {
+      status,
+      updatedAt: serverTimestamp(),
+    });
+  } catch (error) {
+    handleFirestoreError(error, OperationType.UPDATE, path);
+  }
+}
+
+/**
+ * Apaga a conta da própria pessoa: progresso semanal, LogBook, rascunhos,
+ * pedidos de privacidade, perfil e, por fim, a conta de login do Firebase.
+ * Pede login de novo antes (o Firebase exige login recente para apagar a
+ * conta), assim nada é apagado se a confirmação falhar.
+ */
+export async function deleteOwnAccount(user: User): Promise<void> {
+  const firestore = getReadyDb();
+  await reauthenticateWithPopup(user, googleProvider);
+
+  const uid = user.uid;
+  for (const sub of ['weekLogs', 'logEntries', 'drafts'] as const) {
+    const snap = await getDocs(
+      query(collection(firestore, 'users', uid, sub), where('ownerUid', '==', uid)),
+    );
+    await Promise.all(snap.docs.map((d) => deleteDoc(d.ref)));
+  }
+
+  const requests = await getDocs(
+    query(collection(firestore, 'privacyRequests'), where('ownerUid', '==', uid)),
+  );
+  await Promise.all(requests.docs.map((d) => deleteDoc(d.ref)));
+
+  await deleteDoc(doc(firestore, 'users', uid));
+  await deleteUser(user);
 }
 
 export async function migrateLocalProgressToCloud(

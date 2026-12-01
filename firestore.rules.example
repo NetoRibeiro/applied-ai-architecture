@@ -71,6 +71,19 @@ service cloud.firestore {
         data.updatedAt is timestamp;
     }
 
+    // Pedido de privacidade (LGPD art. 18): acesso, correção, exclusão etc.
+    function isValidPrivacyRequest(data) {
+      return data.keys().hasAll(['ownerUid', 'email', 'type', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.keys().hasOnly(['ownerUid', 'email', 'type', 'message', 'status', 'createdAt', 'updatedAt']) &&
+        data.ownerUid is string && isValidId(data.ownerUid) &&
+        data.email is string && data.email.size() > 0 && data.email.size() <= 200 &&
+        data.type in ['access', 'correction', 'deletion', 'other'] &&
+        data.message is string && data.message.size() <= 2000 &&
+        data.status in ['open', 'done'] &&
+        data.createdAt is timestamp &&
+        data.updatedAt is timestamp;
+    }
+
     function isValidUserProfile(data, userId) {
       return data.keys().hasAll([
           'uid', 'email', 'displayName', 'role', 'status', 'createdAt', 'updatedAt', 'lastLoginAt'
@@ -173,6 +186,29 @@ service cloud.firestore {
       allow delete: if false;
     }
 
+    // Pedidos de privacidade: só quem fez login cria, e cria só em nome
+    // próprio. Cada pessoa vê os próprios pedidos; admins veem todos e só
+    // mudam o status. A própria pessoa apaga os seus ao excluir a conta.
+    match /privacyRequests/{requestId} {
+      allow get: if isValidId(requestId) && isVerified() &&
+        (resource.data.ownerUid == request.auth.uid || isAdmin());
+      allow list: if isAdmin() ||
+        (isVerified() && resource.data.ownerUid == request.auth.uid);
+      allow create: if isValidId(requestId) && isVerified() &&
+        isValidPrivacyRequest(incoming()) &&
+        incoming().ownerUid == request.auth.uid &&
+        incoming().email == request.auth.token.email &&
+        incoming().status == 'open' &&
+        incoming().createdAt == request.time &&
+        incoming().updatedAt == request.time;
+      allow update: if isValidId(requestId) && isAdmin() &&
+        isValidPrivacyRequest(incoming()) &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt']) &&
+        incoming().updatedAt == request.time;
+      allow delete: if isValidId(requestId) && isVerified() &&
+        resource.data.ownerUid == request.auth.uid;
+    }
+
     // User Profiles & Controlled Access
     match /users/{userId} {
       allow get: if isValidId(userId) && (isOwner(userId) || isAdmin());
@@ -220,7 +256,10 @@ service cloud.firestore {
           )
         );
       // Admins não podem ser apagados: primeiro rebaixe para student.
-      allow delete: if isValidId(userId) && isAdmin() && userId != request.auth.uid && existing().role != 'admin';
+      // A própria pessoa pode apagar o perfil (botão "Excluir minha conta"),
+      // em qualquer status; um admin precisa antes ser rebaixado por outro.
+      allow delete: if isValidId(userId) && existing().role != 'admin' &&
+        ((isAdmin() && userId != request.auth.uid) || isOwner(userId));
 
       // Subcollection: Weekly 6-step logs
       match /weekLogs/{weekId} {
@@ -241,7 +280,7 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'steps', 'hoursSpent', 'lastUpdated', 'deliverableSummary', 'notes', 'blockers', 'updatedAt'
           ]);
-        allow delete: if isValidId(userId) && isValidId(weekId) && isApprovedOwner(userId);
+        allow delete: if isValidId(userId) && isValidId(weekId) && isOwner(userId);
       }
 
       // Subcollection: Chronological journal entries
@@ -262,7 +301,7 @@ service cloud.firestore {
           incoming().diff(existing()).affectedKeys().hasOnly([
             'date', 'week', 'title', 'hours', 'notes', 'blockers', 'commandSnippet', 'updatedAt'
           ]);
-        allow delete: if isValidId(userId) && isValidId(entryId) && isApprovedOwner(userId);
+        allow delete: if isValidId(userId) && isValidId(entryId) && isOwner(userId);
       }
 
       // Subcollection: Governance ADR/RFC drafts
@@ -282,7 +321,7 @@ service cloud.firestore {
           incoming().createdAt == existing().createdAt &&
           incoming().updatedAt == request.time &&
           incoming().diff(existing()).affectedKeys().hasOnly(['content', 'updatedAt']);
-        allow delete: if isValidId(userId) && isValidId(draftId) && isApprovedOwner(userId);
+        allow delete: if isValidId(userId) && isValidId(draftId) && isOwner(userId);
       }
     }
   }

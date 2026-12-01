@@ -87,6 +87,20 @@ export interface LogbookEntry {
   commandSnippet?: string;
 }
 
+export type PrivacyRequestType = 'access' | 'correction' | 'deletion' | 'other';
+export type PrivacyRequestStatus = 'open' | 'done';
+
+export interface PrivacyRequest {
+  id: string;
+  ownerUid: string;
+  email: string;
+  type: PrivacyRequestType;
+  message: string;
+  status: PrivacyRequestStatus;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+}
+
 export type UserRole = 'admin' | 'student';
 export type UserStatus = 'pending' | 'approved' | 'revoked';
 export type RegistrationMode = 'approval_required' | 'open_authenticated';

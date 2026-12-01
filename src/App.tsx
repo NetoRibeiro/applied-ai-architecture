@@ -9,6 +9,7 @@ import CurriculumView from './components/CurriculumView';
 import GovernanceView from './components/GovernanceView';
 import InteractiveLabsView from './components/InteractiveLabsView';
 import LandingView from './components/LandingView';
+import PrivacyView from './components/PrivacyView';
 import LogbookView, {
   WEEKLY_STEPS,
   countCompletedSteps,
@@ -44,7 +45,15 @@ import type {
   WeeklyStepId,
 } from './types';
 
-type ViewMode = 'landing' | 'curriculum' | 'reader' | 'labs' | 'logbook' | 'governance' | 'access';
+type ViewMode =
+  | 'landing'
+  | 'curriculum'
+  | 'reader'
+  | 'labs'
+  | 'logbook'
+  | 'governance'
+  | 'access'
+  | 'privacy';
 
 const STORAGE_WEEK_LOGS_KEY = 'ai_architect_week_logs_v2';
 const STORAGE_COMPLETED_LEGACY_KEY = 'ai_architect_completed_weeks_v1';
@@ -911,6 +920,23 @@ export default function App() {
                 onSignIn={handleSignIn}
                 onSignOut={handleSignOut}
                 onOpenLogbook={() => setView('logbook')}
+                onOpenPrivacy={() => {
+                  setView('privacy');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
+              />
+            )}
+
+            {view === 'privacy' && (
+              <PrivacyView
+                firebaseConfigured={firebaseReady}
+                user={user}
+                profile={profile}
+                onSignIn={handleSignIn}
+                onOpenAccess={() => {
+                  setView('access');
+                  window.scrollTo({ top: 0, behavior: 'smooth' });
+                }}
               />
             )}
           </>
@@ -920,14 +946,26 @@ export default function App() {
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="mx-auto max-w-[1320px] px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span>EstudIAr — Estude Inteligência Artificial · estudiar.cloud · Trilha aberta de 32 semanas (Apache 2.0)</span>
-          <a
-            href="https://github.com/NetoRibeiro/applied-ai-architecture"
-            target="_blank"
-            rel="noreferrer"
-            className="text-slate-600 hover:text-tinta underline underline-offset-2"
-          >
-            Repositório no GitHub
-          </a>
+          <div className="flex items-center gap-4">
+            <button
+              type="button"
+              onClick={() => {
+                setView('privacy');
+                window.scrollTo({ top: 0, behavior: 'smooth' });
+              }}
+              className="text-slate-600 hover:text-tinta underline underline-offset-2 cursor-pointer"
+            >
+              Privacidade
+            </button>
+            <a
+              href="https://github.com/NetoRibeiro/applied-ai-architecture"
+              target="_blank"
+              rel="noreferrer"
+              className="text-slate-600 hover:text-tinta underline underline-offset-2"
+            >
+              Repositório no GitHub
+            </a>
+          </div>
         </div>
       </footer>
     </div>

@@ -1,5 +1,6 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import type { User } from 'firebase/auth';
+import { collection, onSnapshot } from 'firebase/firestore';
 import {
   BookOpen,
   CheckCircle2,
@@ -20,14 +21,20 @@ import {
 import {
   adminApproveAllPending,
   adminDeleteUser,
+  adminSetPrivacyRequestStatus,
   adminUpdateUser,
+  db,
+  deleteOwnAccount,
+  formatAuthError,
   isAdminProfile,
   updateAccessPolicy,
 } from '../firebase';
+import { PRIVACY_REQUEST_LABELS } from './PrivacyView';
 import type {
   ExportBundlePayload,
   ExportScope,
   PhaseInfo,
+  PrivacyRequest,
   RegistrationMode,
   UserProfile,
   UserRole,
@@ -50,6 +57,7 @@ interface AccessControlViewProps {
   onSignIn: () => Promise<void>;
   onSignOut: () => Promise<void>;
   onOpenLogbook: () => void;
+  onOpenPrivacy: () => void;
 }
 
 const STATUS_LABELS: Record<UserStatus, string> = {
@@ -77,7 +85,12 @@ export default function AccessControlView({
   onSignIn,
   onSignOut,
   onOpenLogbook,
+  onOpenPrivacy,
 }: AccessControlViewProps) {
+  const [deleteConfirm, setDeleteConfirm] = useState('');
+  const [deleting, setDeleting] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const [privacyRequests, setPrivacyRequests] = useState<PrivacyRequest[]>([]);
   const [busyUid, setBusyUid] = useState<string | null>(null);
   const [policyBusy, setPolicyBusy] = useState(false);
   const [actionFeedback, setActionFeedback] = useState<string | null>(null);
@@ -90,6 +103,46 @@ export default function AccessControlView({
   const [pdfBundle, setPdfBundle] = useState<ExportBundlePayload | null>(null);
 
   const isAdmin = Boolean(user?.emailVerified) && isAdminProfile(profile);
+
+  // Pedidos de privacidade (LGPD): só admins listam todos.
+  useEffect(() => {
+    if (!isAdmin || !db) {
+      setPrivacyRequests([]);
+      return;
+    }
+    return onSnapshot(
+      collection(db, 'privacyRequests'),
+      (snap) => {
+        const list = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<PrivacyRequest, 'id'>) }));
+        list.sort((a, b) => (a.status === b.status ? 0 : a.status === 'open' ? -1 : 1));
+        setPrivacyRequests(list);
+      },
+      () => setPrivacyRequests([]),
+    );
+  }, [isAdmin]);
+
+  const openPrivacyCount = privacyRequests.filter((r) => r.status === 'open').length;
+
+  const handleDeleteOwnAccount = async () => {
+    if (!user || deleting || deleteConfirm.trim().toUpperCase() !== 'EXCLUIR') return;
+    setDeleting(true);
+    setDeleteError(null);
+    try {
+      await deleteOwnAccount(user);
+    } catch (err) {
+      setDeleteError(formatAuthError(err));
+      setDeleting(false);
+    }
+  };
+
+  const handlePrivacyStatus = async (request: PrivacyRequest) => {
+    setActionFeedback(null);
+    try {
+      await adminSetPrivacyRequestStatus(request.id, request.status === 'open' ? 'done' : 'open');
+    } catch (err) {
+      setActionFeedback(err instanceof Error ? err.message : 'Não foi possível atualizar o pedido.');
+    }
+  };
 
   const approvedCount = allUsers.filter((u) => u.status === 'approved').length;
   const pendingCount = allUsers.filter((u) => u.status === 'pending').length;
@@ -292,6 +345,18 @@ export default function AccessControlView({
             <LogIn className="w-4 h-4" />
             <span>Entrar com Google</span>
           </button>
+          <p className="text-xs text-slate-500 leading-relaxed">
+            Ao entrar, guardamos seu nome, e-mail e foto do Google e o progresso que você salvar.
+            Veja o que fazemos com esses dados no{' '}
+            <button
+              type="button"
+              onClick={onOpenPrivacy}
+              className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
+            >
+              aviso de privacidade
+            </button>
+            .
+          </p>
         </div>
       )}
 
@@ -391,6 +456,110 @@ export default function AccessControlView({
           <p>
             O administrador suspendeu a permissão de gravação para <strong>{user.email}</strong>. Você ainda pode consultar o Currículo, Leituras e Labs Interativos abertos.
           </p>
+        </div>
+      )}
+
+      {/* Pedidos de privacidade (LGPD) — visão do admin */}
+      {isAdmin && (
+        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <h2 className="text-base font-semibold text-tinta">Pedidos de privacidade</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Pedidos de acesso, correção ou exclusão enviados pela página de Privacidade (LGPD,
+                art. 18). Responda pelo e-mail de cada pessoa e marque como concluído.
+              </p>
+            </div>
+            <span className="text-xs font-medium text-amber-700">
+              {openPrivacyCount} em aberto
+            </span>
+          </div>
+          {privacyRequests.length === 0 ? (
+            <p className="text-sm text-slate-500">Nenhum pedido até agora.</p>
+          ) : (
+            <ul className="divide-y divide-slate-100 text-sm">
+              {privacyRequests.map((r) => (
+                <li key={r.id} className="py-3 flex flex-col sm:flex-row sm:items-start justify-between gap-3">
+                  <div className="space-y-1 min-w-0">
+                    <div className="font-medium text-tinta">{PRIVACY_REQUEST_LABELS[r.type]}</div>
+                    <div className="text-xs font-mono text-slate-500">{r.email}</div>
+                    {r.message && (
+                      <p className="text-xs text-slate-700 whitespace-pre-wrap break-words">{r.message}</p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => void handlePrivacyStatus(r)}
+                    className={`shrink-0 px-2.5 py-1.5 text-xs font-medium rounded-md border cursor-pointer ${
+                      r.status === 'open'
+                        ? 'text-[#059669] bg-emerald-50 border-emerald-200 hover:bg-emerald-100'
+                        : 'text-slate-700 bg-white border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    {r.status === 'open' ? 'Marcar como concluído' : 'Reabrir'}
+                  </button>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
+
+      {/* Seus dados: aviso de privacidade e exclusão da própria conta */}
+      {user && (
+        <div className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
+          <div>
+            <h2 className="text-base font-semibold text-tinta">Seus dados e privacidade</h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Veja o{' '}
+              <button
+                type="button"
+                onClick={onOpenPrivacy}
+                className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
+              >
+                aviso de privacidade
+              </button>{' '}
+              ou faça um pedido de acesso ou correção dos seus dados por lá.
+            </p>
+          </div>
+
+          {profile?.role === 'admin' ? (
+            <p className="text-sm text-slate-600">
+              Contas de administrador não podem ser excluídas por aqui, para o site não ficar sem
+              admin. Peça a outro admin que mude seu papel para Estudante e depois exclua a conta.
+            </p>
+          ) : (
+            <div className="border border-red-200 bg-red-50/60 rounded-lg p-4 space-y-3">
+              <div className="text-sm font-semibold text-red-800">Excluir minha conta e meus dados</div>
+              <p className="text-xs text-red-900 leading-relaxed">
+                Apaga de forma permanente seu perfil, o progresso das 32 semanas, o LogBook, os
+                rascunhos de ADR/RFC, seus pedidos de privacidade e sua conta de login. Não dá para
+                desfazer. O Google vai pedir que você confirme o login antes.
+              </p>
+              <label className="block space-y-1">
+                <span className="text-xs text-red-900">
+                  Digite <strong>EXCLUIR</strong> para confirmar
+                </span>
+                <input
+                  type="text"
+                  value={deleteConfirm}
+                  onChange={(e) => setDeleteConfirm(e.target.value)}
+                  className="w-full sm:w-64 rounded-md border border-red-200 bg-white px-3 py-1.5 text-sm"
+                  autoComplete="off"
+                />
+              </label>
+              <button
+                type="button"
+                disabled={deleting || deleteConfirm.trim().toUpperCase() !== 'EXCLUIR'}
+                onClick={() => void handleDeleteOwnAccount()}
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium text-white bg-red-700 hover:bg-red-800 rounded-lg cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
+              >
+                <Trash2 className="w-3.5 h-3.5" />
+                <span>{deleting ? 'Excluindo...' : 'Excluir minha conta e meus dados'}</span>
+              </button>
+              {deleteError && <p className="text-xs text-red-800">{deleteError}</p>}
+            </div>
+          )}
         </div>
       )}
 
