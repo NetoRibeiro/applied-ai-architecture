@@ -74,7 +74,7 @@ Ganhos concretos:
 | `lora_alpha` | Escala da atualização | `2 × r` é convenção comum |
 | `target_modules` | Em quais matrizes inserir | `q_proj`, `v_proj` (mínimo); incluir `k_proj`, `o_proj` e as do MLP (`gate_proj`, `up_proj`, `down_proj`) aumenta a capacidade |
 | `lora_dropout` | Regularização | 0,05 |
-| Learning rate | Maior que no full fine-tuning | 1e-4 a 3e-4 |
+| Learning rate | Maior que no full fine-tuning | 1e-4 (0,0001) a 3e-4 (0,0003) |
 
 Sobre `alpha`: o que importa é a razão `α / r`. Manter `alpha` fixo e aumentar `r` reduz a escala efetiva; por isso a convenção de escalar os dois juntos. Na prática, `alpha` funciona como um multiplicador da learning rate do adapter.
 
@@ -129,7 +129,7 @@ Com um MLP pré-treinado em dígitos e uma tarefa nova (dígitos rotacionados), 
 - Esquecer de congelar o base model: vira full fine-tuning sem querer.
 - `target_modules` com nomes de outra arquitetura (o PEFT avisa, mas leia a mensagem).
 - Aplicar um adapter em um base model diferente (outra versão ou outra quantization) e esperar o mesmo resultado.
-- Learning rate de full fine-tuning (`2e-5`) em LoRA: aprende devagar demais.
+- Learning rate de full fine-tuning (`2e-5`, ou 0,00002) em LoRA: aprende devagar demais.
 
 ## Leitura e vídeos (fim de semana)
 

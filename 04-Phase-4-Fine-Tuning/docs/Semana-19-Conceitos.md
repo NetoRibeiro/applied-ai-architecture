@@ -85,7 +85,7 @@ Outros campos úteis: `bias="none"`; `modules_to_save` (layers treinadas por int
 
 | Item | Valor |
 |---|---|
-| Learning rate | 2e-4 (com warmup curto e cosine ou linear decay em treinos longos) |
+| Learning rate | 2e-4 (0,0002), com warmup curto e cosine ou linear decay em treinos longos |
 | Epochs | 1 a 3 |
 | Effective batch size | 8 a 32 (`per_device_batch_size × gradient_accumulation_steps`) |
 | Max length | Pelo p99 do dataset (Semana 17) |
@@ -97,7 +97,7 @@ No notebook o modelo é carregado em fp32 e o forward roda sob `torch.autocast`:
 
 Para caber em pouca VRAM: reduzir batch size e compensar com gradient accumulation; `model.gradient_checkpointing_enable()` (recalcula activations no backward em troca de memória, ~20–30% mais lento); reduzir `max_length`; QLoRA (Semana 20).
 
-> **No mundo real.** A receita do [paper do **QLoRA**](https://arxiv.org/abs/2305.14314) é a mais reproduzida: learning rate de `2e-4` para modelos de até 13 bilhões de parâmetros e de `1e-4` para os maiores, rank 64, alpha 16, dropout de 0,1 nos modelos menores e schedule constante. Esses números aparecem, com pequenas variações, em praticamente todo tutorial e script de fine-tuning de LLMs abertos publicado desde então.
+> **No mundo real.** A receita do [paper do **QLoRA**](https://arxiv.org/abs/2305.14314) é a mais reproduzida: learning rate de `2e-4` (0,0002) para modelos de até 13 bilhões de parâmetros e de `1e-4` (0,0001) para os maiores, rank 64, alpha 16, dropout de 0,1 nos modelos menores e schedule constante. Esses números aparecem, com pequenas variações, em praticamente todo tutorial e script de fine-tuning de LLMs abertos publicado desde então.
 
 ### 7. Lendo o treino
 

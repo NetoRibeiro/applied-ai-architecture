@@ -7,6 +7,7 @@ import {
   buildExportBundle,
   buildExportFilename,
 } from './export-builder.js';
+import { renderRoute, robotsTxt, sitemapXml } from './seo.js';
 import type {
   EnvironmentType,
   ExportScope,
@@ -21,6 +22,8 @@ import type {
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = __dirname;
+// Endereço público usado no sitemap, no canonical e no Open Graph.
+const SITE_URL = (process.env.SITE_URL || 'https://www.estudiar.cloud').replace(/\/+$/, '');
 const GITHUB_COLAB_BASE =
   'https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/';
 
@@ -205,6 +208,16 @@ async function parseNotebook(filePath: string): Promise<NotebookCell[]> {
 async function startServer() {
   const app = express();
   app.use(express.json());
+
+  app.disable('x-powered-by');
+
+  app.get('/robots.txt', (_req, res) => {
+    res.type('text/plain').send(robotsTxt(SITE_URL));
+  });
+
+  app.get('/sitemap.xml', (_req, res) => {
+    res.type('application/xml').send(sitemapXml(SITE_URL, WEEKS_META));
+  });
 
   app.get('/api/health', (_req, res) => {
     res.json({ ok: true });
@@ -484,13 +497,32 @@ async function startServer() {
     app.use(vite.middlewares);
   } else {
     const distDir = path.join(ROOT_DIR, 'dist');
-    app.use(express.static(distDir));
-    app.use((req, res, next) => {
+    const template = await fs.readFile(path.join(distDir, 'index.html'), 'utf-8');
+    // index: false — a raiz "/" também passa pelo renderRoute (meta e conteúdo).
+    app.use(express.static(distDir, { index: false }));
+    app.use(async (req, res, next) => {
       if (req.method !== 'GET' || req.path.startsWith('/api/')) {
         next();
         return;
       }
-      res.sendFile(path.join(distDir, 'index.html'));
+      // Arquivo com extensão que não existe (ex.: /foo.png): 404 simples.
+      if (path.extname(req.path)) {
+        res.status(404).type('text/plain').send('Not found');
+        return;
+      }
+      try {
+        const { status, html } = await renderRoute({
+          pathname: req.path,
+          template,
+          rootDir: ROOT_DIR,
+          siteUrl: SITE_URL,
+          phases: PHASES,
+          weeks: WEEKS_META,
+        });
+        res.status(status).type('html').send(html);
+      } catch {
+        res.status(200).type('html').send(template);
+      }
     });
   }
 

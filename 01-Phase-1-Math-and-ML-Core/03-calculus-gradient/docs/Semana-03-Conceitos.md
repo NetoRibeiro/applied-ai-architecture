@@ -58,7 +58,7 @@ Leitura intuitiva: o gradiente em relação a `w` é o erro médio ponderado pel
 
 Para uma loss quadrática existe um limite exato: o treino só converge se `η < 2 / λ_max`, onde `λ_max` é a maior curvatura da loss surface. No notebook, com `x` entre −3 e 3, esse limite fica em torno de 0,33: por isso `lr=0.3` oscila e `lr=0.36` diverge.
 
-**Ordens de grandeza para guardar:** treino do zero com Adam, `1e-3`; full fine-tuning de um Transformer, `1e-5` a `5e-5`; LoRA, `1e-4` a `3e-4`.
+**Ordens de grandeza para guardar:** treino do zero com Adam, `1e-3` (0,001); full fine-tuning de um Transformer, `1e-5` (0,00001) a `5e-5` (0,00005); LoRA, `1e-4` (0,0001) a `3e-4` (0,0003).
 
 > **No mundo real.** No treino da **ResNet** no ImageNet ([He et al., 2015](https://arxiv.org/abs/1512.03385)), a receita publicada foi: learning rate inicial de 0,1, **dividida por 10 cada vez que o erro de validação parava de cair**. No gráfico de treino do paper, cada divisão aparece como um degrau em que o erro despenca de repente. Passos grandes no início para avançar rápido, passos pequenos no fim para se acomodar no fundo do vale. Essa ideia, o **learning rate schedule**, é usada até hoje em praticamente todo treino.
 
@@ -88,7 +88,7 @@ O ruído do mini-batch não é só um custo: ele ajuda a escapar de regiões rui
 
 Dois complementos que você usará a partir da Semana 10: **learning rate schedule** (warmup seguido de decay) e **gradient clipping** (limitar a norma do gradiente para evitar um step catastrófico).
 
-> **No mundo real.** O **BERT** ([Devlin et al., Google, 2018](https://arxiv.org/abs/1810.04805)) foi pré-treinado com Adam, learning rate de 1e-4, weight decay de 0,01 e **warmup** nos primeiros 10.000 steps, por 1 milhão de steps no total. Esses valores viraram ponto de partida para toda uma geração de modelos. O próprio paper do Adam ([Kingma e Ba, 2014](https://arxiv.org/abs/1412.6980)) sugere os valores padrão que você encontra em qualquer biblioteca: learning rate de 0,001, `beta1 = 0.9` e `beta2 = 0.999`.
+> **No mundo real.** O **BERT** ([Devlin et al., Google, 2018](https://arxiv.org/abs/1810.04805)) foi pré-treinado com Adam, learning rate de 1e-4 (0,0001), weight decay de 0,01 e **warmup** nos primeiros 10.000 steps, por 1 milhão de steps no total. Esses valores viraram ponto de partida para toda uma geração de modelos. O próprio paper do Adam ([Kingma e Ba, 2014](https://arxiv.org/abs/1412.6980)) sugere os valores padrão que você encontra em qualquer biblioteca: learning rate de 0,001, `beta1 = 0.9` e `beta2 = 0.999`.
 
 ### 6. Chain rule e backpropagation
 

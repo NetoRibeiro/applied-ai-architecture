@@ -35,7 +35,7 @@ Três regimes:
 | Item | Ponto de partida | Observação |
 |---|---|---|
 | Optimizer | AdamW | `weight_decay=0.01` |
-| Learning rate | 2e-5 a 5e-5 | ~100× menor que no treino do zero |
+| Learning rate | 2e-5 (0,00002) a 5e-5 (0,00005) | ~100× menor que no treino do zero |
 | Epochs | 2 a 4 | Mais que isso tende a overfitting |
 | Batch size | 16 a 32 | Limitado pela VRAM |
 | Warmup | 5 a 10% dos steps | Protege os pesos pré-treinados |
@@ -44,7 +44,7 @@ Três regimes:
 
 A LR é o hiperparâmetro mais sensível. Alta demais destrói o pre-training; baixa demais não aprende a tarefa em poucas epochs.
 
-> **No mundo real.** O [paper do **BERT**](https://arxiv.org/abs/1810.04805) recomenda uma grade pequena de valores para praticamente qualquer tarefa: batch size de 16 ou 32, learning rate de 5e-5, 3e-5 ou 2e-5, e de 2 a 4 epochs. Os autores relatam que testar essas poucas combinações bastou para obter os resultados publicados em onze tarefas diferentes. Essa grade continua sendo o ponto de partida recomendado para fine-tuning de encoders.
+> **No mundo real.** O [paper do **BERT**](https://arxiv.org/abs/1810.04805) recomenda uma grade pequena de valores para praticamente qualquer tarefa: batch size de 16 ou 32, learning rate de 5e-5 (0,00005), 3e-5 (0,00003) ou 2e-5 (0,00002), e de 2 a 4 epochs. Os autores relatam que testar essas poucas combinações bastou para obter os resultados publicados em onze tarefas diferentes. Essa grade continua sendo o ponto de partida recomendado para fine-tuning de encoders.
 
 ### 3. Learning rate schedule
 
@@ -145,7 +145,7 @@ Tudo desta semana cabe em `TrainingArguments(learning_rate=..., num_train_epochs
 
 ## Erros comuns
 
-- LR de treino do zero (`1e-3`) em fine-tuning: o modelo colapsa para uma classe.
+- LR de treino do zero (`1e-3`, ou 0,001) em fine-tuning: o modelo colapsa para uma classe.
 - Chamar `scheduler.step()` uma vez por epoch em vez de por step.
 - Clipping sem `scaler.unscale_()` em AMP: o clip atua sobre gradientes escalados.
 - `padding="max_length"` sem necessidade.

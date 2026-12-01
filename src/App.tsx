@@ -94,14 +94,86 @@ function loadInitialWeekLogs(): Record<number, WeekLogState> {
   return {};
 }
 
+// ---------------------------------------------------------------------------
+// URLs reais para cada tela (o servidor usa os mesmos caminhos no sitemap e
+// no HTML que entrega ao Google).
+// ---------------------------------------------------------------------------
+const VIEW_PATHS: Record<Exclude<ViewMode, 'reader'>, string> = {
+  landing: '/',
+  curriculum: '/curriculo',
+  labs: '/labs',
+  logbook: '/logbook',
+  governance: '/governanca',
+  access: '/conta',
+  privacy: '/privacidade',
+};
+
+const VIEW_TITLES: Record<Exclude<ViewMode, 'reader'>, string> = {
+  landing: 'EstudIAr — Estude Inteligência Artificial',
+  curriculum: 'Currículo das 32 semanas | EstudIAr',
+  labs: 'Labs Interativos | EstudIAr',
+  logbook: 'LogBook | EstudIAr',
+  governance: 'Governança: ADR e RFC | EstudIAr',
+  access: 'Conta | EstudIAr',
+  privacy: 'Privacidade | EstudIAr',
+};
+
+function pathForView(view: ViewMode, week: number): string {
+  if (view === 'reader') return `/semana/${String(week).padStart(2, '0')}`;
+  return VIEW_PATHS[view];
+}
+
+function parseLocation(pathname: string): { view: ViewMode; week?: number } {
+  const clean = pathname.replace(/\/+$/, '') || '/';
+  const weekMatch = clean.match(/^\/semana\/(\d{1,2})$/);
+  if (weekMatch) {
+    const week = Number(weekMatch[1]);
+    if (week >= 1 && week <= 32) return { view: 'reader', week };
+  }
+  const found = (Object.keys(VIEW_PATHS) as Exclude<ViewMode, 'reader'>[]).find(
+    (key) => VIEW_PATHS[key] === clean,
+  );
+  return { view: found ?? 'landing' };
+}
+
 export default function App() {
-  const [view, setView] = useState<ViewMode>('landing');
+  const initialLocation = useMemo(() => parseLocation(window.location.pathname), []);
+  const [view, setView] = useState<ViewMode>(initialLocation.view);
   const [phases, setPhases] = useState<PhaseInfo[]>([]);
   const [weeks, setWeeks] = useState<WeekMeta[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const [selectedWeek, setSelectedWeek] = useState(1);
+  const [selectedWeek, setSelectedWeek] = useState(initialLocation.week ?? 1);
+
+  // Estado → URL: cada mudança de tela ou de semana vira uma entrada no
+  // histórico, para o botão Voltar funcionar e cada leitura ter link próprio.
+  useEffect(() => {
+    const target = pathForView(view, selectedWeek);
+    if (window.location.pathname !== target) {
+      window.history.pushState(null, '', target);
+    }
+    if (view === 'reader') {
+      const meta = weeks.find((w) => w.week === selectedWeek);
+      const pad = String(selectedWeek).padStart(2, '0');
+      document.title = meta
+        ? `Semana ${pad} — ${meta.title} | EstudIAr`
+        : `Semana ${pad} | EstudIAr`;
+    } else {
+      document.title = VIEW_TITLES[view];
+    }
+  }, [view, selectedWeek, weeks]);
+
+  // URL → estado: botões Voltar/Avançar do navegador.
+  useEffect(() => {
+    const onPop = () => {
+      const next = parseLocation(window.location.pathname);
+      setView(next.view);
+      if (next.week) setSelectedWeek(next.week);
+    };
+    window.addEventListener('popstate', onPop);
+    return () => window.removeEventListener('popstate', onPop);
+  }, []);
   const [readerTab, setReaderTab] = useState<'concept' | 'notebook'>('concept');
   const [logbookSubTab, setLogbookSubTab] = useState<'steps' | 'journal'>('steps');
   const [activeLabId, setActiveLabId] = useState('threshold-cost');
