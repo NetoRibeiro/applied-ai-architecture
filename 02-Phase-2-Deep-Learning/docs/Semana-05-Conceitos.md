@@ -95,7 +95,7 @@ São coisas diferentes: `eval()` muda o **comportamento** das layers; `no_grad()
 - **Validation:** escolhe hiperparâmetros, número de epochs e threshold. O modelo nunca treina nele, mas você decide com base nele.
 - **Test:** usado uma única vez, no final. Qualquer decisão tomada olhando o test set o transforma em validation.
 
-> **No mundo real.** Na competição **ImageNet**, os rótulos do test set eram secretos e cada equipe podia enviar poucas respostas por semana ao servidor de avaliação. Em 2015, a equipe da Baidu foi **banida por um ano** depois de fazer cerca de 200 envios em seis meses usando várias contas, o que permitia ajustar o modelo ao test set. O resultado anunciado foi retirado. O episódio virou o exemplo clássico de por que o test set precisa ser protegido.
+> **No mundo real.** Em séries temporais, a divisão tem de respeitar a ordem do tempo. No texto que abre a série sobre forecasting da Uber ([*Forecasting at Uber: An Introduction*](https://www.uber.com/mx/en/blog/forecasting-introduction/), Smyl e Bell, 2018), a regra é que o treino não pode misturar dados de antes e de depois do período de teste. A Uber usa duas formas de **backtesting**. No **sliding window**, uma janela de treino de tamanho fixo avança no tempo, e cada janela de teste vem logo depois dela. No **expanding window**, o treino cresce a cada rodada e o teste mantém o tamanho, o que funciona melhor quando há pouco histórico. O texto recomenda ainda comparar cada modelo com uma previsão ingênua, como repetir o valor do mesmo horário na semana anterior. A empresa construiu um framework próprio para rodar esses backtests em paralelo, o Omphalos.
 
 ### 7. Lendo learning curves
 

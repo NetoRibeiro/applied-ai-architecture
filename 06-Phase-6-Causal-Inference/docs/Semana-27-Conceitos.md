@@ -36,7 +36,7 @@ A **randomization** resolve isso em média: grupos sorteados são iguais, em exp
 
 Pré-registrar esses itens (em um documento, antes de ligar o teste) é o que impede escolher a análise depois de ver os dados.
 
-> **No mundo real.** Em 2012, um funcionário do **Bing** propôs alterar a forma como os títulos dos anúncios eram exibidos. A ideia ficou meses na fila, por parecer pouco importante. Quando finalmente foi testada em um A/B test, a receita subiu 12%, o equivalente a mais de 100 milhões de dólares por ano só nos Estados Unidos, sem prejuízo às métricas de experiência do usuário. Foi, segundo Ron Kohavi, a ideia mais lucrativa da história do Bing, e ninguém a havia reconhecido de antemão.
+> **No mundo real.** Em 2016, a Netflix contou como escolhe a imagem de capa de cada título ([*The Power of a Picture*](https://about.netflix.com/en/news/the-power-of-a-picture), Nick Nelson). Uma pesquisa da empresa em 2014 concluiu que a capa era o que mais influenciava a decisão de assistir. Ela ocupava mais de 82% da atenção de quem navegava pelo catálogo, e cada título recebia, em média, 1,8 segundo de consideração. A Netflix passou então a testar várias imagens para muitos títulos e a adotar a que gerava mais engagement. Rostos com emoções complexas venceram expressões neutras, e imagens de vilões chegaram a superar todas as outras opções. A imagem vencedora também mudava de país para país. Já as imagens com mais de três pessoas perdiam bastante, porque um elenco inteiro fica confuso em tamanho pequeno. Segundo a empresa, as capas melhores aumentaram de forma significativa as horas assistidas, mas o texto não diz quanto.
 
 ### 3. Erros, power e sample size
 
