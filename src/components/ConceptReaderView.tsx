@@ -20,7 +20,8 @@ import {
   Sun,
   Trash2,
 } from 'lucide-react';
-import { WEEKLY_STEPS, countCompletedSteps, createEmptyWeekLog } from './LogbookView';
+import { countCompletedSteps, createEmptyWeekLog, useWeeklySteps } from './LogbookView';
+import { defineText, useLang } from '../i18n';
 import WeekTimeTrack from './WeekTimeTrack';
 import type {
   LogbookEntry,
@@ -37,6 +38,146 @@ interface ConceptQuestion {
   number: number;
   text: string;
 }
+
+const TEXT = defineText({
+  pt: {
+    selfPrefix: 'Autoavaliação',
+    interviewPrefix: 'Entrevista',
+    question: 'Pergunta',
+    interviewerQuestion: 'Pergunta do entrevistador',
+    answer: 'Resposta:',
+    phase: 'Fase',
+    week: 'Semana',
+    loadFailed: 'Falha ao carregar os dados desta semana.',
+    unknownError: 'Erro desconhecido.',
+    savedFeedback: (prefix: string, q: number, today: string, phase: number, week: string) =>
+      `${prefix} · Pergunta ${q} salva no LogBook (${today} · Fase ${phase} · Semana ${week}).`,
+    trackIndex: 'Índice da Trilha',
+    loadingWeek: (w: number) => `Carregando conteúdo da Semana ${w}...`,
+    weekDone: 'Semana Concluída',
+    completeAll: 'Concluir Todos os Passos',
+    stepsControl: 'Controle de Passos da Semana',
+    stepsDone: (n: number) => `${n}/6 concluídos`,
+    tabConcept: 'Leitura de Conceito',
+    tabNotebook: (n: number) => `Exercício vs. Gabarito (${n} células)`,
+    lightMode: 'Modo claro',
+    darkMode: 'Modo escuro',
+    openLab: 'Abrir Lab Interativo',
+    exerciseColab: 'Exercício no Colab',
+    gabaritoColab: 'Gabarito no Colab',
+    kindInterview: 'Entrevista técnica',
+    kindSelf: 'Autoavaliação',
+    cancel: 'Cancelar',
+    editAnswer: 'Editar resposta',
+    answerBtn: 'Responder',
+    interviewPh: 'Estruture sua resposta como em uma entrevista técnica e pressione Enter...',
+    selfPh: 'Digite sua resposta aqui e pressione Enter ou clique em Salvar...',
+    tracking: 'Rastreio:',
+    saving: 'Salvando...',
+    saveLogbook: 'Salvar no LogBook',
+    seeInLogbook: 'Ver no LogBook',
+    removeAnswer: (q: number) => `Remover resposta da pergunta ${q}`,
+    selfHeading: 'Perguntas de autoavaliação',
+    answeredSelf: (n: number, total: number) => `${n}/${total} respondidas no LogBook`,
+    openInLogbook: 'Abrir no LogBook',
+    guestNote: 'Suas respostas ficam salvas neste navegador e serão vinculadas ao seu LogBook. Entre com Google para salvar na nuvem.',
+    pendingNote: 'Sua conta ainda aguarda liberação para gravação em nuvem; por enquanto as respostas ficam salvas localmente.',
+    signInGoogle: 'Entrar com Google',
+    seeAccess: 'Ver Acesso',
+    interviewerHeading: 'Perguntas do entrevistador',
+    interviewSim: 'Simulação de entrevista técnica',
+    answeredInterview: (n: number, total: number) => `${n}/${total} respondida(s) no LogBook`,
+    compareA: 'Compare as células de exercício (',
+    compareB: ') com o gabarito resolvido antes de executar no Colab.',
+    todoMarker: '# [SEU CÓDIGO AQUI]',
+    interviewTest: 'Teste Prático de Entrevista',
+    hideAll: 'Ocultar Todos os Gabaritos',
+    revealAll: 'Revelar Todos os Gabaritos',
+    liveCoding: 'Simulação de Entrevista Técnica · Live Coding',
+    cell: (n: number) => `Célula ${n}`,
+    containsTodo: 'Contém # [SEU CÓDIGO AQUI]',
+    hideGabarito: 'Ocultar Gabarito',
+    showGabarito: 'Ver Gabarito',
+    copied: 'Copiado',
+    copy: 'Copiar',
+    exercise: 'Exercício',
+    solved: 'Gabarito Resolvido',
+    prevWeek: 'Semana Anterior',
+    nextWeek: 'Próxima Semana',
+  },
+  es: {
+    selfPrefix: 'Autoevaluación',
+    interviewPrefix: 'Entrevista',
+    question: 'Pregunta',
+    interviewerQuestion: 'Pregunta del entrevistador',
+    answer: 'Respuesta:',
+    phase: 'Fase',
+    week: 'Semana',
+    loadFailed: 'No se pudieron cargar los datos de esta semana.',
+    unknownError: 'Error desconocido.',
+    savedFeedback: (prefix: string, q: number, today: string, phase: number, week: string) =>
+      `${prefix} · Pregunta ${q} guardada en el LogBook (${today} · Fase ${phase} · Semana ${week}).`,
+    trackIndex: 'Índice de la ruta',
+    loadingWeek: (w: number) => `Cargando el contenido de la Semana ${w}...`,
+    weekDone: 'Semana completada',
+    completeAll: 'Completar todos los pasos',
+    stepsControl: 'Control de pasos de la semana',
+    stepsDone: (n: number) => `${n}/6 completados`,
+    tabConcept: 'Lectura de conceptos',
+    tabNotebook: (n: number) => `Ejercicios vs. Solucionario (${n} celdas)`,
+    lightMode: 'Modo claro',
+    darkMode: 'Modo oscuro',
+    openLab: 'Abrir Lab Interactivo',
+    exerciseColab: 'Ejercicios en Colab',
+    gabaritoColab: 'Solucionario en Colab',
+    kindInterview: 'Entrevista técnica',
+    kindSelf: 'Autoevaluación',
+    cancel: 'Cancelar',
+    editAnswer: 'Editar respuesta',
+    answerBtn: 'Responder',
+    interviewPh: 'Estructura tu respuesta como en una entrevista técnica y pulsa Enter...',
+    selfPh: 'Escribe tu respuesta aquí y pulsa Enter o haz clic en Guardar...',
+    tracking: 'Registro:',
+    saving: 'Guardando...',
+    saveLogbook: 'Guardar en el LogBook',
+    seeInLogbook: 'Ver en el LogBook',
+    removeAnswer: (q: number) => `Eliminar la respuesta de la pregunta ${q}`,
+    selfHeading: 'Preguntas de autoevaluación',
+    answeredSelf: (n: number, total: number) => `${n}/${total} respondidas en el LogBook`,
+    openInLogbook: 'Abrir en el LogBook',
+    guestNote: 'Tus respuestas se guardan en este navegador y se vinculan a tu LogBook. Entra con Google para guardarlas en la nube.',
+    pendingNote: 'Tu cuenta todavía espera la habilitación para guardar en la nube; por ahora, las respuestas se guardan localmente.',
+    signInGoogle: 'Entrar con Google',
+    seeAccess: 'Ver acceso',
+    interviewerHeading: 'Preguntas del entrevistador',
+    interviewSim: 'Simulación de entrevista técnica',
+    answeredInterview: (n: number, total: number) => `${n}/${total} respondida(s) en el LogBook`,
+    compareA: 'Compara las celdas de ejercicios (',
+    compareB: ') con el solucionario antes de ejecutarlas en Colab.',
+    todoMarker: '# [TU CÓDIGO AQUÍ]',
+    interviewTest: 'Prueba práctica de entrevista',
+    hideAll: 'Ocultar todos los solucionarios',
+    revealAll: 'Mostrar todos los solucionarios',
+    liveCoding: 'Simulación de entrevista técnica · Live Coding',
+    cell: (n: number) => `Celda ${n}`,
+    containsTodo: 'Contiene # [TU CÓDIGO AQUÍ]',
+    hideGabarito: 'Ocultar solucionario',
+    showGabarito: 'Ver solucionario',
+    copied: 'Copiado',
+    copy: 'Copiar',
+    exercise: 'Ejercicio',
+    solved: 'Solucionario',
+    prevWeek: 'Semana anterior',
+    nextWeek: 'Semana siguiente',
+  },
+});
+
+/** Prefixos e sufixos de título das respostas, aceitando as duas línguas. */
+const ANSWER_PREFIXES: Record<QuestionKind, string[]> = {
+  self: [TEXT.pt.selfPrefix, TEXT.es.selfPrefix],
+  interviewer: [TEXT.pt.interviewPrefix, TEXT.es.interviewPrefix],
+};
+const QUESTION_WORDS = [TEXT.pt.question, TEXT.es.question];
 
 function getTodayLocalIsoDate(): string {
   const now = new Date();
@@ -102,13 +243,13 @@ function splitConceptSections(markdown: string): {
 } {
   const selfSection = extractNumberedSection(
     markdown,
-    /^##\s+Perguntas de autoavaliação\s*$/im,
+    /^##\s+(?:Perguntas de autoavaliação|Preguntas de autoevaluación)\s*$/im,
   );
 
   if (!selfSection) {
     const interviewerOnly = extractNumberedSection(
       markdown,
-      /^##\s+Perguntas do entrevistador\s*$/im,
+      /^##\s+(?:Perguntas do entrevistador|Preguntas del entrevistador)\s*$/im,
     );
     if (!interviewerOnly) {
       return {
@@ -128,7 +269,7 @@ function splitConceptSections(markdown: string): {
 
   const interviewerAfterSelf = extractNumberedSection(
     selfSection.after,
-    /^##\s+Perguntas do entrevistador\s*$/im,
+    /^##\s+(?:Perguntas do entrevistador|Preguntas del entrevistador)\s*$/im,
   );
 
   if (!interviewerAfterSelf) {
@@ -154,15 +295,13 @@ function splitConceptSections(markdown: string): {
 }
 
 function extractSavedAnswer(notes: string): string {
-  const marker = '\n\nResposta:\n';
-  const idx = notes.indexOf(marker);
-  if (idx >= 0) {
-    return notes.slice(idx + marker.length).trim();
-  }
-  const altMarker = '\n\nResposta:';
-  const altIdx = notes.indexOf(altMarker);
-  if (altIdx >= 0) {
-    return notes.slice(altIdx + altMarker.length).trim();
+  for (const word of ['Resposta:', 'Respuesta:']) {
+    for (const marker of [`\n\n${word}\n`, `\n\n${word}`]) {
+      const idx = notes.indexOf(marker);
+      if (idx >= 0) {
+        return notes.slice(idx + marker.length).trim();
+      }
+    }
   }
   return notes.trim();
 }
@@ -218,6 +357,9 @@ export default function ConceptReaderView({
   onSignIn,
   onOpenAccess,
 }: ConceptReaderViewProps) {
+  const lang = useLang();
+  const tx = TEXT[lang];
+  const steps = useWeeklySteps();
   const [tab, setTab] = useState<'concept' | 'notebook'>(initialTab);
   const [detail, setDetail] = useState<WeekDetail | null>(null);
   const [loading, setLoading] = useState(true);
@@ -263,9 +405,9 @@ export default function ConceptReaderView({
     setDraftAnswer('');
     setSaveFeedback(null);
 
-    fetch(`/api/week/${selectedWeek}`)
+    fetch(`/api/week/${selectedWeek}?lang=${lang}`)
       .then(async (res) => {
-        if (!res.ok) throw new Error('Falha ao carregar os dados desta semana.');
+        if (!res.ok) throw new Error(TEXT[lang].loadFailed);
         return (await res.json()) as WeekDetail;
       })
       .then((data) => {
@@ -276,7 +418,7 @@ export default function ConceptReaderView({
       })
       .catch((err: unknown) => {
         if (active) {
-          setError(err instanceof Error ? err.message : 'Erro desconhecido.');
+          setError(err instanceof Error ? err.message : TEXT[lang].unknownError);
           setLoading(false);
         }
       });
@@ -284,7 +426,7 @@ export default function ConceptReaderView({
     return () => {
       active = false;
     };
-  }, [selectedWeek]);
+  }, [selectedWeek, lang]);
 
   const completedSet = new Set(completedWeeks);
   const isCompleted = completedSet.has(selectedWeek);
@@ -305,13 +447,12 @@ export default function ConceptReaderView({
     questionNumber: number,
   ): LogbookEntry | undefined => {
     const weekStr = String(weekNumber).padStart(2, '0');
-    const prefix = kind === 'interviewer' ? 'Entrevista' : 'Autoavaliação';
-    const suffix = `Semana ${weekStr} · Pergunta ${questionNumber}`;
+    const suffixes = QUESTION_WORDS.map((q) => `Semana ${weekStr} · ${q} ${questionNumber}`);
     return logEntries.find(
       (entry) =>
         entry.week === weekNumber &&
-        entry.title.startsWith(prefix) &&
-        entry.title.endsWith(suffix),
+        ANSWER_PREFIXES[kind].some((p) => entry.title.startsWith(p)) &&
+        suffixes.some((s) => entry.title.endsWith(s)),
     );
   };
 
@@ -331,18 +472,18 @@ export default function ConceptReaderView({
     const existing = getEntryForQuestion(kind, detail.week, question.number);
     const today = getTodayLocalIsoDate();
     const weekStr = String(detail.week).padStart(2, '0');
-    const prefix = kind === 'interviewer' ? 'Entrevista' : 'Autoavaliação';
+    const prefix = kind === 'interviewer' ? tx.interviewPrefix : tx.selfPrefix;
     const promptPrefix =
       kind === 'interviewer'
-        ? `Pergunta do entrevistador ${question.number}`
-        : `Pergunta ${question.number}`;
+        ? `${tx.interviewerQuestion} ${question.number}`
+        : `${tx.question} ${question.number}`;
 
     const payload: Omit<LogbookEntry, 'id'> = {
       date: today,
       week: detail.week,
-      title: `${prefix} · Fase ${detail.phase} · Semana ${weekStr} · Pergunta ${question.number}`,
+      title: `${prefix} · ${tx.phase} ${detail.phase} · Semana ${weekStr} · ${tx.question} ${question.number}`,
       hours: existing ? existing.hours : 0,
-      notes: `${promptPrefix}: ${question.text}\n\nResposta:\n${trimmed}`,
+      notes: `${promptPrefix}: ${question.text}\n\n${tx.answer}\n${trimmed}`,
       blockers: existing?.blockers ?? '',
       commandSnippet: existing?.commandSnippet,
     };
@@ -375,7 +516,7 @@ export default function ConceptReaderView({
       setDraftAnswer('');
       setSaveFeedback({
         kind,
-        message: `${prefix} · Pergunta ${question.number} salva no LogBook (${today} · Fase ${detail.phase} · Semana ${weekStr}).`,
+        message: tx.savedFeedback(prefix, question.number, today, detail.phase, weekStr),
       });
     } finally {
       setSavingKey(null);
@@ -397,7 +538,7 @@ export default function ConceptReaderView({
       a: ({ href, children, ...props }) => {
         const targetHref = href ?? '';
 
-        const nbMatch = targetHref.match(/semana_(\d+)_(exercicio|gabarito)\.ipynb$/i);
+        const nbMatch = targetHref.match(/semana_(\d+)_(exercicio|gabarito)(?:\.es)?\.ipynb$/i);
         if (nbMatch && !targetHref.startsWith('http')) {
           const nbWeek = Number(nbMatch[1]);
           const isGabarito = nbMatch[2].toLowerCase() === 'gabarito';
@@ -419,7 +560,7 @@ export default function ConceptReaderView({
           );
         }
 
-        const weekDocMatch = targetHref.match(/Semana-(\d+)-Conceitos\.md$/i);
+        const weekDocMatch = targetHref.match(/Semana-(\d+)-Conceitos(?:\.es)?\.md$/i);
         if (weekDocMatch && !targetHref.startsWith('http')) {
           const nextWeek = Number(weekDocMatch[1]);
           return (
@@ -437,7 +578,7 @@ export default function ConceptReaderView({
           );
         }
 
-        if (targetHref === '/PLANO_DE_ESTUDO.md') {
+        if (/^\/?PLANO_DE_ESTUDO(?:\.es)?\.md$/.test(targetHref)) {
           return (
             <button
               type="button"
@@ -476,7 +617,7 @@ export default function ConceptReaderView({
       {/* Left Sidebar: 32-Week Navigator */}
       <aside className="lg:col-span-3 bg-white border border-slate-200 rounded-xl p-4 lg:sticky lg:top-20 max-h-[calc(100vh-7rem)] overflow-y-auto">
         <div className="pb-3 mb-3 border-b border-slate-200 flex items-center justify-between">
-          <h2 className="text-xs font-semibold text-slate-700">Índice da Trilha</h2>
+          <h2 className="text-xs font-semibold text-slate-700">{tx.trackIndex}</h2>
           <span className="text-xs font-mono text-slate-500 tabular-nums">
             {completedSet.size}/32
           </span>
@@ -488,7 +629,7 @@ export default function ConceptReaderView({
             return (
               <div key={phase.id} className="space-y-1">
                 <div className="text-xs font-medium text-slate-500 px-2 py-1">
-                  Fase {phase.id} · {phase.title}
+                  {tx.phase} {phase.id} · {phase.title}
                 </div>
                 {phaseWeeks.map((w) => {
                   const active = w.week === selectedWeek;
@@ -530,7 +671,7 @@ export default function ConceptReaderView({
       <main className="lg:col-span-9 space-y-6">
         {loading && (
           <div className="bg-white border border-slate-200 rounded-xl p-10 text-sm text-slate-500">
-            Carregando conteúdo da Semana {selectedWeek}...
+            {tx.loadingWeek(selectedWeek)}
           </div>
         )}
 
@@ -548,10 +689,10 @@ export default function ConceptReaderView({
                 <div className="space-y-1.5">
                   <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-500 tabular-nums">
                     <span className="font-mono font-medium text-slate-700">
-                      Semana {String(detail.week).padStart(2, '0')}
+                      {tx.week} {String(detail.week).padStart(2, '0')}
                     </span>
                     <span aria-hidden="true">·</span>
-                    <span>Fase {detail.phase}: {detail.phaseTitle}</span>
+                    <span>{tx.phase} {detail.phase}: {detail.phaseTitle}</span>
                     <span aria-hidden="true">·</span>
                     <span>{detail.environment}</span>
                     <span aria-hidden="true">·</span>
@@ -583,7 +724,7 @@ export default function ConceptReaderView({
                   }`}
                 >
                   <Check className="w-3.5 h-3.5" />
-                  <span>{isCompleted ? 'Semana Concluída' : 'Concluir Todos os Passos'}</span>
+                  <span>{isCompleted ? tx.weekDone : tx.completeAll}</span>
                 </button>
                 </div>
               </div>
@@ -591,11 +732,11 @@ export default function ConceptReaderView({
               {/* 6-Step Weekly LogBook Checklist Strip */}
               <div className="pt-4 border-t border-slate-200 space-y-2.5">
                 <div className="flex items-center justify-between text-xs text-slate-600 tabular-nums">
-                  <span className="font-medium">Controle de Passos da Semana</span>
-                  <span className="font-mono">{doneSteps}/6 concluídos</span>
+                  <span className="font-medium">{tx.stepsControl}</span>
+                  <span className="font-mono">{tx.stepsDone(doneSteps)}</span>
                 </div>
                 <div className="flex flex-wrap items-center gap-1.5">
-                  {WEEKLY_STEPS.map((step) => {
+                  {steps.map((step) => {
                     const checked = currentLog.steps[step.id];
                     return (
                       <button
@@ -629,7 +770,7 @@ export default function ConceptReaderView({
                         : 'text-slate-600 hover:text-tinta'
                     }`}
                   >
-                    Leitura de Conceito
+                    {tx.tabConcept}
                   </button>
                   <button
                     type="button"
@@ -640,7 +781,7 @@ export default function ConceptReaderView({
                         : 'text-slate-600 hover:text-tinta'
                     }`}
                   >
-                    Exercício vs. Gabarito ({detail.exerciseCells.length} células)
+                    {tx.tabNotebook(detail.exerciseCells.length)}
                   </button>
                 </div>
 
@@ -651,7 +792,7 @@ export default function ConceptReaderView({
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {readerTheme === 'escuro' ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-                    <span>{readerTheme === 'escuro' ? 'Modo claro' : 'Modo escuro'}</span>
+                    <span>{readerTheme === 'escuro' ? tx.lightMode : tx.darkMode}</span>
                   </button>
                   {detail.hasInteractiveLab && detail.labId && (
                     <button
@@ -660,7 +801,7 @@ export default function ConceptReaderView({
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sinapse bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <FlaskConical className="w-3.5 h-3.5" />
-                      <span>Abrir Lab Interativo</span>
+                      <span>{tx.openLab}</span>
                     </button>
                   )}
 
@@ -670,7 +811,7 @@ export default function ConceptReaderView({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0"
                   >
-                    <span>Exercício no Colab</span>
+                    <span>{tx.exerciseColab}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
 
@@ -680,7 +821,7 @@ export default function ConceptReaderView({
                     rel="noreferrer"
                     className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0"
                   >
-                    <span>Gabarito no Colab</span>
+                    <span>{tx.gabaritoColab}</span>
                     <ExternalLink className="w-3.5 h-3.5" />
                   </a>
                 </div>
@@ -713,7 +854,7 @@ export default function ConceptReaderView({
                         const isEditing = editingKey === qKey;
                         const isSaving = savingKey === qKey;
                         const kindLabel =
-                          kind === 'interviewer' ? 'Entrevista técnica' : 'Autoavaliação';
+                          kind === 'interviewer' ? tx.kindInterview : tx.kindSelf;
 
                         return (
                           <div key={qKey} className="p-4 sm:p-5 space-y-3">
@@ -747,10 +888,10 @@ export default function ConceptReaderView({
                                 <PenLine className="w-3.5 h-3.5" />
                                 <span>
                                   {isEditing
-                                    ? 'Cancelar'
+                                    ? tx.cancel
                                     : savedEntry
-                                      ? 'Editar resposta'
-                                      : 'Responder'}
+                                      ? tx.editAnswer
+                                      : tx.answerBtn}
                                 </span>
                               </button>
                             </div>
@@ -774,15 +915,15 @@ export default function ConceptReaderView({
                                   }}
                                   placeholder={
                                     kind === 'interviewer'
-                                      ? 'Estruture sua resposta como em uma entrevista técnica e pressione Enter...'
-                                      : 'Digite sua resposta aqui e pressione Enter ou clique em Salvar...'
+                                      ? tx.interviewPh
+                                      : tx.selfPh
                                   }
                                   className="w-full px-3.5 py-2 text-sm text-tinta bg-white border border-slate-300 focus:border-tinta focus:outline-none rounded-lg"
                                 />
                                 <div className="flex flex-wrap items-center justify-between gap-2">
                                   <span className="text-xs text-slate-500 tabular-nums">
-                                    Rastreio: {today} · Fase {detail.phase} · Semana {weekStr} ·{' '}
-                                    {kindLabel} · Pergunta {question.number}
+                                    {tx.tracking} {today} · {tx.phase} {detail.phase} · {tx.week} {weekStr} ·{' '}
+                                    {kindLabel} · {tx.question} {question.number}
                                   </span>
                                   <div className="flex items-center gap-2">
                                     <button
@@ -793,7 +934,7 @@ export default function ConceptReaderView({
                                       }}
                                       className="px-3 py-1.5 text-xs font-medium text-slate-600 hover:text-tinta cursor-pointer"
                                     >
-                                      Cancelar
+                                      {tx.cancel}
                                     </button>
                                     <button
                                       type="button"
@@ -802,7 +943,7 @@ export default function ConceptReaderView({
                                       className="inline-flex items-center gap-1.5 px-3.5 py-1.5 text-xs font-medium text-white bg-tinta hover:bg-tinta-2 disabled:opacity-50 rounded-md transition-colors cursor-pointer"
                                     >
                                       <Check className="w-3.5 h-3.5" />
-                                      <span>{isSaving ? 'Salvando...' : 'Salvar no LogBook'}</span>
+                                      <span>{isSaving ? tx.saving : tx.saveLogbook}</span>
                                     </button>
                                   </div>
                                 </div>
@@ -813,8 +954,8 @@ export default function ConceptReaderView({
                               <div className="ml-6 bg-papel border border-slate-200 rounded-lg px-4 py-3 space-y-1.5">
                                 <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 tabular-nums">
                                   <span>
-                                    LogBook · {savedEntry.date} · Fase {detail.phase} · Semana{' '}
-                                    {weekStr} · {kindLabel} · Pergunta {question.number}
+                                    LogBook · {savedEntry.date} · {tx.phase} {detail.phase} · {tx.week}{' '}
+                                    {weekStr} · {kindLabel} · {tx.question} {question.number}
                                   </span>
                                   <div className="flex items-center gap-3">
                                     <button
@@ -822,12 +963,12 @@ export default function ConceptReaderView({
                                       onClick={() => onOpenLogbook('journal')}
                                       className="text-tinta hover:underline underline-offset-2 font-medium cursor-pointer"
                                     >
-                                      Ver no LogBook
+                                      {tx.seeInLogbook}
                                     </button>
                                     <button
                                       type="button"
                                       onClick={() => onDeleteLogEntry(savedEntry.id)}
-                                      aria-label={`Remover resposta da pergunta ${question.number}`}
+                                      aria-label={tx.removeAnswer(question.number)}
                                       className="text-slate-400 hover:text-red-600 cursor-pointer"
                                     >
                                       <Trash2 className="w-3.5 h-3.5" />
@@ -855,22 +996,22 @@ export default function ConceptReaderView({
                     <>
                       {parsedConcept.selfCheckQuestions.length > 0 && (
                         <section
-                          aria-label="Perguntas de autoavaliação"
+                          aria-label={tx.selfHeading}
                           className="mx-auto max-w-[70ch] border-t border-slate-200 pt-8 space-y-5"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                             <div className="space-y-1">
                               <h2 className="text-xl font-semibold text-tinta tracking-tight">
-                                Perguntas de autoavaliação
+                                {tx.selfHeading}
                               </h2>
                               <p className="text-xs text-slate-500 tabular-nums">
-                                Fase {detail.phase} · Semana {weekStr} ·{' '}
-                                {
+                                {tx.phase} {detail.phase} · {tx.week} {weekStr} ·{' '}
+                                {tx.answeredSelf(
                                   parsedConcept.selfCheckQuestions.filter((q) =>
                                     Boolean(getEntryForQuestion('self', detail.week, q.number)),
-                                  ).length
-                                }
-                                /{parsedConcept.selfCheckQuestions.length} respondidas no LogBook
+                                  ).length,
+                                  parsedConcept.selfCheckQuestions.length,
+                                )}
                               </p>
                             </div>
 
@@ -880,7 +1021,7 @@ export default function ConceptReaderView({
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
                             >
                               <BookOpen className="w-3.5 h-3.5" />
-                              <span>Abrir no LogBook</span>
+                              <span>{tx.openInLogbook}</span>
                               <ArrowRight className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -889,8 +1030,8 @@ export default function ConceptReaderView({
                             <div className="bg-papel border border-slate-200 rounded-lg px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs text-slate-600">
                               <span>
                                 {!user
-                                  ? 'Suas respostas ficam salvas neste navegador e serão vinculadas ao seu LogBook. Entre com Google para salvar na nuvem.'
-                                  : 'Sua conta ainda aguarda liberação para gravação em nuvem; por enquanto as respostas ficam salvas localmente.'}
+                                  ? tx.guestNote
+                                  : tx.pendingNote}
                               </span>
                               {!user ? (
                                 <button
@@ -899,7 +1040,7 @@ export default function ConceptReaderView({
                                   className="inline-flex items-center gap-1.5 px-3 py-1.5 font-medium text-white bg-tinta hover:bg-tinta-2 rounded-md whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
                                 >
                                   <LogIn className="w-3.5 h-3.5" />
-                                  <span>Entrar com Google</span>
+                                  <span>{tx.signInGoogle}</span>
                                 </button>
                               ) : (
                                 <button
@@ -907,7 +1048,7 @@ export default function ConceptReaderView({
                                   onClick={onOpenAccess}
                                   className="px-3 py-1.5 font-medium text-slate-700 bg-white border border-slate-200 hover:bg-slate-100 rounded-md whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
                                 >
-                                  Ver Acesso
+                                  {tx.seeAccess}
                                 </button>
                               )}
                             </div>
@@ -924,7 +1065,7 @@ export default function ConceptReaderView({
                                 onClick={() => onOpenLogbook('journal')}
                                 className="font-medium underline underline-offset-2 hover:text-emerald-950 whitespace-nowrap shrink-0 cursor-pointer"
                               >
-                                Ver no LogBook
+                                {tx.seeInLogbook}
                               </button>
                             </div>
                           )}
@@ -935,7 +1076,7 @@ export default function ConceptReaderView({
 
                       {parsedConcept.interviewerQuestions.length > 0 && (
                         <section
-                          aria-label="Perguntas do entrevistador"
+                          aria-label={tx.interviewerHeading}
                           className="mx-auto max-w-[70ch] border-t border-slate-200 pt-8 space-y-5"
                         >
                           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
@@ -943,21 +1084,20 @@ export default function ConceptReaderView({
                               <div className="flex items-center gap-2">
                                 <Briefcase className="w-4 h-4 text-tinta shrink-0" />
                                 <h2 className="text-xl font-semibold text-tinta tracking-tight">
-                                  Perguntas do entrevistador
+                                  {tx.interviewerHeading}
                                 </h2>
                               </div>
                               <p className="text-xs text-slate-500 tabular-nums">
-                                Simulação de entrevista técnica · Fase {detail.phase} · Semana{' '}
+                                {tx.interviewSim} · {tx.phase} {detail.phase} · {tx.week}{' '}
                                 {weekStr} ·{' '}
-                                {
+                                {tx.answeredInterview(
                                   parsedConcept.interviewerQuestions.filter((q) =>
                                     Boolean(
                                       getEntryForQuestion('interviewer', detail.week, q.number),
                                     ),
-                                  ).length
-                                }
-                                /{parsedConcept.interviewerQuestions.length} respondida(s) no
-                                LogBook
+                                  ).length,
+                                  parsedConcept.interviewerQuestions.length,
+                                )}
                               </p>
                             </div>
 
@@ -967,7 +1107,7 @@ export default function ConceptReaderView({
                               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 self-start sm:self-auto cursor-pointer"
                             >
                               <BookOpen className="w-3.5 h-3.5" />
-                              <span>Abrir no LogBook</span>
+                              <span>{tx.openInLogbook}</span>
                               <ArrowRight className="w-3.5 h-3.5" />
                             </button>
                           </div>
@@ -983,7 +1123,7 @@ export default function ConceptReaderView({
                                 onClick={() => onOpenLogbook('journal')}
                                 className="font-medium underline underline-offset-2 hover:text-emerald-950 whitespace-nowrap shrink-0 cursor-pointer"
                               >
-                                Ver no LogBook
+                                {tx.seeInLogbook}
                               </button>
                             </div>
                           )}
@@ -1010,9 +1150,9 @@ export default function ConceptReaderView({
               <div className={`space-y-4 ${readerThemeClass}`}>
                 <div className="bg-white border border-slate-200 rounded-xl px-6 py-4 flex flex-wrap items-center justify-between gap-4">
                   <div className="text-sm text-slate-600">
-                    Compare as células de exercício (
-                    <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded"># [SEU CÓDIGO AQUI]</code>
-                    ) com o gabarito resolvido antes de executar no Colab.
+                    {tx.compareA}
+                    <code className="text-xs bg-slate-100 px-1.5 py-0.5 rounded">{tx.todoMarker}</code>
+                    {tx.compareB}
                   </div>
                   <div className="flex flex-wrap items-center gap-2 shrink-0">
                     {detail.exerciseCells.some((c) => c.id.endsWith('-entrevista-md')) && (
@@ -1026,7 +1166,7 @@ export default function ConceptReaderView({
                         className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                       >
                         <Briefcase className="w-3.5 h-3.5" />
-                        <span>Teste Prático de Entrevista</span>
+                        <span>{tx.interviewTest}</span>
                       </button>
                     )}
                     <button
@@ -1036,7 +1176,7 @@ export default function ConceptReaderView({
                     >
                       {revealAll ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
                       <span>
-                        {revealAll ? 'Ocultar Todos os Gabaritos' : 'Revelar Todos os Gabaritos'}
+                        {revealAll ? tx.hideAll : tx.revealAll}
                       </span>
                     </button>
                   </div>
@@ -1062,7 +1202,7 @@ export default function ConceptReaderView({
                         {isInterviewMd && (
                           <div className="flex items-center gap-2 text-xs font-medium text-tinta pb-3 mb-3 border-b border-slate-200">
                             <Briefcase className="w-3.5 h-3.5 shrink-0" />
-                            <span>Simulação de Entrevista Técnica · Live Coding</span>
+                            <span>{tx.liveCoding}</span>
                           </div>
                         )}
                         <div className="reading-prose max-w-none text-sm">
@@ -1081,13 +1221,13 @@ export default function ConceptReaderView({
                     >
                       <div className="px-5 py-3 bg-slate-50 border-b border-slate-200 flex items-center justify-between gap-4">
                         <div className="flex items-center gap-2 text-xs text-slate-600 tabular-nums">
-                          <span className="font-mono font-medium">Célula {idx + 1}</span>
+                          <span className="font-mono font-medium">{tx.cell(idx + 1)}</span>
                           {isInterviewCode && (
                             <>
                               <span aria-hidden="true">·</span>
                               <span className="inline-flex items-center gap-1 text-tinta font-medium">
                                 <Briefcase className="w-3 h-3" />
-                                <span>Teste Prático de Entrevista</span>
+                                <span>{tx.interviewTest}</span>
                               </span>
                             </>
                           )}
@@ -1095,7 +1235,7 @@ export default function ConceptReaderView({
                             <>
                               <span aria-hidden="true">·</span>
                               <span className="text-[#D97706] font-medium">
-                                Contém # [SEU CÓDIGO AQUI]
+                                {tx.containsTodo}
                               </span>
                             </>
                           )}
@@ -1118,7 +1258,7 @@ export default function ConceptReaderView({
                               ) : (
                                 <Eye className="w-3.5 h-3.5" />
                               )}
-                              <span>{isRevealed ? 'Ocultar Gabarito' : 'Ver Gabarito'}</span>
+                              <span>{isRevealed ? tx.hideGabarito : tx.showGabarito}</span>
                             </button>
                           )}
                           <button
@@ -1132,7 +1272,7 @@ export default function ConceptReaderView({
                             className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-medium text-slate-600 bg-white border border-slate-200 hover:bg-slate-100 rounded transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <Copy className="w-3 h-3" />
-                            <span>{copiedKey === `cell-${idx}` ? 'Copiado' : 'Copiar'}</span>
+                            <span>{copiedKey === `cell-${idx}` ? tx.copied : tx.copy}</span>
                           </button>
                         </div>
                       </div>
@@ -1147,7 +1287,7 @@ export default function ConceptReaderView({
                         <div className="bg-tinta text-slate-100 p-4 overflow-x-auto">
                           {isRevealed && hasDiff && (
                             <div className="text-[11px] font-mono text-amber-300 mb-2">
-                              Exercício
+                              {tx.exercise}
                             </div>
                           )}
                           <pre className="text-xs leading-relaxed font-mono">
@@ -1158,7 +1298,7 @@ export default function ConceptReaderView({
                         {isRevealed && hasDiff && gabCell && (
                           <div className="bg-noite text-emerald-100 p-4 overflow-x-auto">
                             <div className="text-[11px] font-mono text-emerald-400 mb-2">
-                              Gabarito Resolvido
+                              {tx.solved}
                             </div>
                             <pre className="text-xs leading-relaxed font-mono">
                               <code>{gabCell.source}</code>
@@ -1181,7 +1321,7 @@ export default function ConceptReaderView({
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
-                <span>Semana Anterior</span>
+                <span>{tx.prevWeek}</span>
               </button>
 
               <button
@@ -1190,7 +1330,7 @@ export default function ConceptReaderView({
                 onClick={() => onSelectWeek(selectedWeek + 1)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
               >
-                <span>Próxima Semana</span>
+                <span>{tx.nextWeek}</span>
                 <ChevronRight className="w-4 h-4" />
               </button>
             </div>

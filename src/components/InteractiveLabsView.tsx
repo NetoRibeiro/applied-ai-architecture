@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
+import { defineText, useText } from '../i18n';
 
 interface InteractiveLabsViewProps {
   activeLabId: string;
@@ -8,12 +9,201 @@ interface InteractiveLabsViewProps {
 }
 
 const LABS = [
-  { id: 'threshold-cost', label: 'Semana 1 · Threshold & Custo', week: 1 },
-  { id: 'vector-cosine', label: 'Semanas 2/11 · Vetores & Cosseno', week: 2 },
-  { id: 'gradient-descent', label: 'Semana 3 · Gradient Descent', week: 3 },
-  { id: 'ranking-metrics', label: 'Semana 15 · Recall@K, MRR & NDCG', week: 15 },
-  { id: 'llm-serving', label: 'Semana 23 · LLM Serving & KV-Cache', week: 23 },
+  { id: 'threshold-cost', week: 1 },
+  { id: 'vector-cosine', week: 2 },
+  { id: 'gradient-descent', week: 3 },
+  { id: 'ranking-metrics', week: 15 },
+  { id: 'llm-serving', week: 23 },
 ];
+
+const TEXT = defineText({
+  pt: {
+    locale: 'pt-BR',
+    money: (v: number) => `R$ ${v.toLocaleString('pt-BR')}`,
+    labs: {
+      'threshold-cost': 'Semana 1 · Threshold & Custo',
+      'vector-cosine': 'Semanas 2/11 · Vetores & Cosseno',
+      'gradient-descent': 'Semana 3 · Gradient Descent',
+      'ranking-metrics': 'Semana 15 · Recall@K, MRR & NDCG',
+      'llm-serving': 'Semana 23 · LLM Serving & KV-Cache',
+    } as Record<string, string>,
+    // Threshold
+    prTitle: 'Curva Precision-Recall & Custo Total de Negócio',
+    simulatedBase: (n: string, frauds: number) => `Base simulada de ${n} transações (${frauds} fraudes reais)`,
+    naiveBaseline: (acc: string, cost: string) => `Baseline ingênuo (sempre 0): ${acc}% accuracy · ${cost}`,
+    recallAxis: 'Recall (Sensibilidade)',
+    costByThreshold: (t: string) => `Custo Financeiro por Threshold (Ótimo t* = ${t})`,
+    totalCostAxis: 'Custo Total (R$)',
+    fpLabel: 'False Positive (FP · Alarme)',
+    fnLabel: 'False Negative (FN · Omissão)',
+    tpLabel: 'True Positive (TP · Detectada)',
+    totalCost: (fp: number, fn: number) => `Custo Total (FP·${fp} + FN·${fn})`,
+    modelParams: 'Parâmetros do Modelo',
+    applyOptimal: (t: string) => `Aplicar Ótimo (t=${t})`,
+    fraudRate: 'Taxa de Fraude (Prevalence)',
+    separation: "Separação do Classificador (d')",
+    costFP: 'Custo False Positive (Alarme)',
+    costFN: 'Custo False Negative (Fraude)',
+    whyTitle: 'Por que t = 0,50 raramente é ótimo',
+    whyText: (ratio: number) =>
+      `Quando o False Negative custa ${ratio}x mais que o False Positive, o ponto ótimo se desloca para baixo. Reduzir o threshold captura mais fraudes sem retreinar o modelo.`,
+    // Vector
+    vectorTitle: 'Espaço Vetorial 2D: Dot Product vs. Cosine Similarity',
+    vectorSub: 'Base matemática de embeddings e busca vetorial em RAG',
+    similar: 'Similares',
+    orthogonal: 'Ortogonais',
+    opposite: 'Opostos',
+    angle: (a: string) => `Ângulo θ = ${a}°`,
+    euclidean: 'Distância Euclidiana (L2)',
+    coords: 'Coordenadas dos Embeddings',
+    queryX: 'Vetor Query u_x',
+    queryY: 'Vetor Query u_y',
+    docX: 'Vetor Documento v_x',
+    docY: 'Vetor Documento v_y',
+    vectorTipA: 'Dobre a magnitude de ',
+    vectorTipB: ' mantendo a direção: o ',
+    vectorTipC: ' dobra, mas a ',
+    vectorTipD: ' permanece idêntica porque normaliza pelo comprimento dos vetores.',
+    // Gradient
+    smooth: 'CONVERGÊNCIA SUAVE',
+    diverge: 'DIVERGÊNCIA (η ≥ 0.50)',
+    oscillate: 'OSCILAÇÃO AMORTECIDA',
+    stepInfo: (n: number) => `Passo ${n} · Mínimo global em w* = 1.50 (Loss = 0.50)`,
+    paramW: 'Parâmetro w',
+    currentWeight: 'Peso Atual (w)',
+    gradient: "Gradiente L'(w)",
+    pause: 'Pausar',
+    simulate: 'Simular',
+    oneStep: '1 Passo',
+    reset: 'Reset',
+    initialWeight: 'Peso Inicial (w₀)',
+    updateRuleA: 'Regra de atualização: ',
+    updateRuleB: '. Teste ',
+    updateRuleC: ' para observar o gradiente explodindo na prática.',
+    // Ranking
+    rankingTitle: (k: number) => `Avaliação de Retrieval Top-${k} (Recall@K, MRR, NDCG@K)`,
+    rankingSub: 'Ajuste a relevância de cada chunk retornado e veja o impacto nas métricas de ranking',
+    retrievedChunk: (n: number) => `Chunk Recuperado ${n}`,
+    relIrrel: '0 · Irrel.',
+    relPartial: '1 · Parcial',
+    relExact: '2 · Exato',
+    computedMetrics: 'Métricas Calculadas',
+    relevantInCorpus: 'Docs Relevantes no Corpus',
+    docs: (n: number) => `${n} docs`,
+    orderMattersA: 'A ordem importa no NDCG e no MRR: um chunk exato (2) na posição #1 vale muito mais que na posição #4 devido ao desconto logarítmico ',
+    orderMattersB: '.',
+    // Serving
+    servingSub: 'Estime memória e throughput antes de subir um endpoint vLLM ou TGI',
+    fitsT4: 'CABEM EM T4 (16 GB)',
+    needsA100: 'REQUER A100 (80 GB)',
+    exceeds: 'EXCEDE 80 GB VRAM',
+    totalUsage: (gb: string) => `Uso Total Estimado: ${gb} GB`,
+    t4Limit: 'Limite T4: 15.0 GB úteis',
+    weights: 'Pesos',
+    activations: 'Ativações/CUDA',
+    estThroughput: 'Throughput Estimado',
+    deployConfig: 'Configuração do Deployment',
+    openWeightModel: 'Modelo Open-Weight',
+    quantization: 'Quantização dos Pesos',
+    batchSize: 'Batch Size (Requisições Simultâneas)',
+    contextLength: 'Context Length (Tokens)',
+    // Page
+    heading: 'Laboratórios Interativos',
+    intro: 'Simuladores interativos que replicam a matemática e a lógica dos notebooks diretamente no navegador.',
+    seeReading: (w: number) => `Ver Leitura da Semana ${w}`,
+  },
+  es: {
+    locale: 'es',
+    money: (v: number) => `US$ ${v.toLocaleString('es')}`,
+    labs: {
+      'threshold-cost': 'Semana 1 · Threshold y Costo',
+      'vector-cosine': 'Semanas 2/11 · Vectores y Coseno',
+      'gradient-descent': 'Semana 3 · Gradient Descent',
+      'ranking-metrics': 'Semana 15 · Recall@K, MRR y NDCG',
+      'llm-serving': 'Semana 23 · LLM Serving y KV-Cache',
+    } as Record<string, string>,
+    prTitle: 'Curva Precision-Recall y Costo Total de Negocio',
+    simulatedBase: (n: string, frauds: number) => `Base simulada de ${n} transacciones (${frauds} fraudes reales)`,
+    naiveBaseline: (acc: string, cost: string) => `Baseline ingenuo (siempre 0): ${acc}% accuracy · ${cost}`,
+    recallAxis: 'Recall (Sensibilidad)',
+    costByThreshold: (t: string) => `Costo financiero por threshold (Óptimo t* = ${t})`,
+    totalCostAxis: 'Costo total (US$)',
+    fpLabel: 'False Positive (FP · Alarma)',
+    fnLabel: 'False Negative (FN · Omisión)',
+    tpLabel: 'True Positive (TP · Detectada)',
+    totalCost: (fp: number, fn: number) => `Costo total (FP·${fp} + FN·${fn})`,
+    modelParams: 'Parámetros del modelo',
+    applyOptimal: (t: string) => `Aplicar óptimo (t=${t})`,
+    fraudRate: 'Tasa de fraude (Prevalence)',
+    separation: "Separación del clasificador (d')",
+    costFP: 'Costo False Positive (Alarma)',
+    costFN: 'Costo False Negative (Fraude)',
+    whyTitle: 'Por qué t = 0,50 casi nunca es óptimo',
+    whyText: (ratio: number) =>
+      `Cuando el False Negative cuesta ${ratio}x más que el False Positive, el punto óptimo baja. Reducir el threshold captura más fraudes sin reentrenar el modelo.`,
+    vectorTitle: 'Espacio Vectorial 2D: Dot Product vs. Cosine Similarity',
+    vectorSub: 'Base matemática de los embeddings y de la búsqueda vectorial en RAG',
+    similar: 'Similares',
+    orthogonal: 'Ortogonales',
+    opposite: 'Opuestos',
+    angle: (a: string) => `Ángulo θ = ${a}°`,
+    euclidean: 'Distancia euclidiana (L2)',
+    coords: 'Coordenadas de los embeddings',
+    queryX: 'Vector query u_x',
+    queryY: 'Vector query u_y',
+    docX: 'Vector documento v_x',
+    docY: 'Vector documento v_y',
+    vectorTipA: 'Duplica la magnitud de ',
+    vectorTipB: ' manteniendo la dirección: el ',
+    vectorTipC: ' se duplica, pero la ',
+    vectorTipD: ' no cambia porque normaliza por la longitud de los vectores.',
+    smooth: 'CONVERGENCIA SUAVE',
+    diverge: 'DIVERGENCIA (η ≥ 0.50)',
+    oscillate: 'OSCILACIÓN AMORTIGUADA',
+    stepInfo: (n: number) => `Paso ${n} · Mínimo global en w* = 1.50 (Loss = 0.50)`,
+    paramW: 'Parámetro w',
+    currentWeight: 'Peso actual (w)',
+    gradient: "Gradiente L'(w)",
+    pause: 'Pausar',
+    simulate: 'Simular',
+    oneStep: '1 paso',
+    reset: 'Reiniciar',
+    initialWeight: 'Peso inicial (w₀)',
+    updateRuleA: 'Regla de actualización: ',
+    updateRuleB: '. Prueba ',
+    updateRuleC: ' para ver el gradiente explotar en la práctica.',
+    rankingTitle: (k: number) => `Evaluación de Retrieval Top-${k} (Recall@K, MRR, NDCG@K)`,
+    rankingSub: 'Ajusta la relevancia de cada chunk devuelto y mira el impacto en las métricas de ranking',
+    retrievedChunk: (n: number) => `Chunk recuperado ${n}`,
+    relIrrel: '0 · Irrel.',
+    relPartial: '1 · Parcial',
+    relExact: '2 · Exacto',
+    computedMetrics: 'Métricas calculadas',
+    relevantInCorpus: 'Docs relevantes en el corpus',
+    docs: (n: number) => `${n} docs`,
+    orderMattersA: 'El orden importa en NDCG y MRR: un chunk exacto (2) en la posición #1 vale mucho más que en la posición #4 por el descuento logarítmico ',
+    orderMattersB: '.',
+    servingSub: 'Estima memoria y throughput antes de levantar un endpoint vLLM o TGI',
+    fitsT4: 'CABE EN T4 (16 GB)',
+    needsA100: 'REQUIERE A100 (80 GB)',
+    exceeds: 'SUPERA 80 GB DE VRAM',
+    totalUsage: (gb: string) => `Uso total estimado: ${gb} GB`,
+    t4Limit: 'Límite T4: 15.0 GB útiles',
+    weights: 'Pesos',
+    activations: 'Activaciones/CUDA',
+    estThroughput: 'Throughput estimado',
+    deployConfig: 'Configuración del deployment',
+    openWeightModel: 'Modelo open-weight',
+    quantization: 'Cuantización de los pesos',
+    batchSize: 'Batch Size (solicitudes simultáneas)',
+    contextLength: 'Context Length (tokens)',
+    heading: 'Laboratorios Interactivos',
+    intro: 'Simuladores interactivos que reproducen la matemática y la lógica de los notebooks directamente en el navegador.',
+    seeReading: (w: number) => `Ver la lectura de la Semana ${w}`,
+  },
+});
+
+
 
 // Standard normal CDF approximation (Abramowitz & Stegun)
 function normCdf(x: number): number {
@@ -32,6 +222,7 @@ function logit(p: number): number {
 }
 
 function ThresholdCostLab() {
+  const tx = useText(TEXT);
   const [prevalencePct, setPrevalencePct] = useState(0.5);
   const [separation, setSeparation] = useState(2.3);
   const [threshold, setThreshold] = useState(0.5);
@@ -113,14 +304,14 @@ function ThresholdCostLab() {
           <div className="flex flex-wrap items-baseline justify-between gap-4 border-b border-slate-200 pb-4">
             <div>
               <h2 className="text-lg font-semibold text-tinta">
-                Curva Precision-Recall &amp; Custo Total de Negócio
+                {tx.prTitle}
               </h2>
               <p className="text-xs text-slate-500 mt-0.5">
-                Base simulada de {totalSamples.toLocaleString('pt-BR')} transações ({current.posTotal} fraudes reais)
+                {tx.simulatedBase(totalSamples.toLocaleString(tx.locale), current.posTotal)}
               </p>
             </div>
             <div className="text-xs font-mono text-slate-600 tabular-nums">
-              Baseline ingênuo (sempre 0): {(naiveAccuracy * 100).toFixed(2)}% accuracy · R$ {naiveCost.toLocaleString('pt-BR')}
+              {tx.naiveBaseline((naiveAccuracy * 100).toFixed(2), tx.money(naiveCost))}
             </div>
           </div>
 
@@ -138,7 +329,7 @@ function ThresholdCostLab() {
                 <path d={prPath} fill="none" stroke="#2A5FE8" strokeWidth="2.5" />
                 <circle cx={curPrX} cy={curPrY} r="5.5" fill="#D97706" stroke="#FFFFFF" strokeWidth="2" />
                 <text x="165" y="234" textAnchor="middle" fontSize="11" fill="#475569">
-                  Recall (Sensibilidade)
+                  {tx.recallAxis}
                 </text>
                 <text
                   x="14"
@@ -159,7 +350,7 @@ function ThresholdCostLab() {
             {/* Cost Curve SVG */}
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
               <div className="text-xs font-medium text-slate-700 mb-2">
-                Custo Financeiro por Threshold (Ótimo t* = {optimalPoint.thr.toFixed(2)})
+                {tx.costByThreshold(optimalPoint.thr.toFixed(2))}
               </div>
               <svg viewBox="0 0 320 245" className="w-full h-auto">
                 <line x1="40" y1="35" x2="40" y2="210" stroke="#CBD5E1" strokeWidth="1" />
@@ -179,7 +370,7 @@ function ThresholdCostLab() {
                   fill="#475569"
                   transform="rotate(-90 14 122)"
                 >
-                  Custo Total (R$)
+                  {tx.totalCostAxis}
                 </text>
                 <text x="40" y="224" textAnchor="start" fontSize="10" fill="#64748B">0.05</text>
                 <text x="290" y="224" textAnchor="end" fontSize="10" fill="#64748B">0.95</text>
@@ -197,25 +388,25 @@ function ThresholdCostLab() {
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
                   <div className="text-xs text-slate-500">True Negative (TN)</div>
                   <div className="text-xl font-bold font-mono text-tinta mt-1">
-                    {current.tn.toLocaleString('pt-BR')}
+                    {current.tn.toLocaleString(tx.locale)}
                   </div>
                 </div>
                 <div className="bg-amber-50/70 border border-amber-200 rounded-lg p-3">
-                  <div className="text-xs text-amber-800">False Positive (FP · Alarme)</div>
+                  <div className="text-xs text-amber-800">{tx.fpLabel}</div>
                   <div className="text-xl font-bold font-mono text-amber-900 mt-1">
-                    {current.fp.toLocaleString('pt-BR')}
+                    {current.fp.toLocaleString(tx.locale)}
                   </div>
                 </div>
                 <div className="bg-red-50/70 border border-red-200 rounded-lg p-3">
-                  <div className="text-xs text-red-800">False Negative (FN · Omissão)</div>
+                  <div className="text-xs text-red-800">{tx.fnLabel}</div>
                   <div className="text-xl font-bold font-mono text-red-900 mt-1">
-                    {current.fn.toLocaleString('pt-BR')}
+                    {current.fn.toLocaleString(tx.locale)}
                   </div>
                 </div>
                 <div className="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3">
-                  <div className="text-xs text-emerald-800">True Positive (TP · Detectada)</div>
+                  <div className="text-xs text-emerald-800">{tx.tpLabel}</div>
                   <div className="text-xl font-bold font-mono text-emerald-900 mt-1">
-                    {current.tp.toLocaleString('pt-BR')}
+                    {current.tp.toLocaleString(tx.locale)}
                   </div>
                 </div>
               </div>
@@ -241,9 +432,9 @@ function ThresholdCostLab() {
                 </div>
               </div>
               <div className="border border-slate-200 rounded-lg p-3.5 bg-slate-50">
-                <div className="text-xs text-slate-500">Custo Total (FP·{costFP} + FN·{costFN})</div>
+                <div className="text-xs text-slate-500">{tx.totalCost(costFP, costFN)}</div>
                 <div className="text-xl font-bold font-mono text-tinta mt-1">
-                  R$ {current.totalCost.toLocaleString('pt-BR')}
+                  {tx.money(current.totalCost)}
                 </div>
               </div>
             </div>
@@ -254,13 +445,13 @@ function ThresholdCostLab() {
       {/* Right Control & Concept Deck */}
       <div className="lg:col-span-4 bg-white border border-slate-200 rounded-xl p-6 space-y-6">
         <div className="flex items-center justify-between border-b border-slate-200 pb-4">
-          <h3 className="text-sm font-semibold text-tinta">Parâmetros do Modelo</h3>
+          <h3 className="text-sm font-semibold text-tinta">{tx.modelParams}</h3>
           <button
             type="button"
             onClick={() => setThreshold(optimalPoint.thr)}
             className="px-3 py-1.5 text-xs font-medium bg-[#059669] text-white rounded-md hover:bg-emerald-700 transition-colors cursor-pointer"
           >
-            Aplicar Ótimo (t={optimalPoint.thr.toFixed(2)})
+            {tx.applyOptimal(optimalPoint.thr.toFixed(2))}
           </button>
         </div>
 
@@ -275,7 +466,7 @@ function ThresholdCostLab() {
             onChange={setThreshold}
           />
           <SliderControl
-            label="Taxa de Fraude (Prevalence)"
+            label={tx.fraudRate}
             value={prevalencePct}
             display={`${prevalencePct.toFixed(1)}%`}
             min={0.2}
@@ -284,7 +475,7 @@ function ThresholdCostLab() {
             onChange={setPrevalencePct}
           />
           <SliderControl
-            label="Separação do Classificador (d')"
+            label={tx.separation}
             value={separation}
             display={separation.toFixed(1)}
             min={1.0}
@@ -293,18 +484,18 @@ function ThresholdCostLab() {
             onChange={setSeparation}
           />
           <SliderControl
-            label="Custo False Positive (Alarme)"
+            label={tx.costFP}
             value={costFP}
-            display={`R$ ${costFP}`}
+            display={tx.money(costFP)}
             min={5}
             max={100}
             step={5}
             onChange={setCostFP}
           />
           <SliderControl
-            label="Custo False Negative (Fraude)"
+            label={tx.costFN}
             value={costFN}
-            display={`R$ ${costFN}`}
+            display={tx.money(costFN)}
             min={50}
             max={1000}
             step={25}
@@ -313,12 +504,8 @@ function ThresholdCostLab() {
         </div>
 
         <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs leading-relaxed text-slate-600 space-y-2">
-          <p className="font-semibold text-tinta">Por que t = 0,50 raramente é ótimo</p>
-          <p>
-            Quando o False Negative custa {Math.round(costFN / costFP)}x mais que o False Positive,
-            o ponto ótimo se desloca para baixo. Reduzir o threshold captura mais fraudes sem
-            retreinar o modelo.
-          </p>
+          <p className="font-semibold text-tinta">{tx.whyTitle}</p>
+          <p>{tx.whyText(Math.round(costFN / costFP))}</p>
         </div>
       </div>
     </div>
@@ -326,6 +513,7 @@ function ThresholdCostLab() {
 }
 
 function VectorCosineLab() {
+  const tx = useText(TEXT);
   const [ux, setUx] = useState(3.2);
   const [uy, setUy] = useState(1.8);
   const [vx, setVx] = useState(2.4);
@@ -347,10 +535,10 @@ function VectorCosineLab() {
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-4">
           <div>
             <h2 className="text-lg font-semibold text-tinta">
-              Espaço Vetorial 2D: Dot Product vs. Cosine Similarity
+              {tx.vectorTitle}
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Base matemática de embeddings e busca vetorial em RAG
+              {tx.vectorSub}
             </p>
           </div>
           <div className="flex items-center gap-2">
@@ -359,21 +547,21 @@ function VectorCosineLab() {
               onClick={() => { setUx(3.5); setUy(1.2); setVx(2.8); setVy(1.0); }}
               className="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded text-slate-700 cursor-pointer"
             >
-              Similares
+              {tx.similar}
             </button>
             <button
               type="button"
               onClick={() => { setUx(3.5); setUy(0); setVx(0); setVy(3.5); }}
               className="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded text-slate-700 cursor-pointer"
             >
-              Ortogonais
+              {tx.orthogonal}
             </button>
             <button
               type="button"
               onClick={() => { setUx(3.0); setUy(1.5); setVx(-3.0); setVy(-1.5); }}
               className="px-2.5 py-1 text-xs font-medium bg-slate-100 hover:bg-slate-200 rounded text-slate-700 cursor-pointer"
             >
-              Opostos
+              {tx.opposite}
             </button>
           </div>
         </div>
@@ -436,7 +624,7 @@ function VectorCosineLab() {
               <div className="text-2xl font-bold font-mono text-tinta mt-1">
                 {cosine.toFixed(4)}
               </div>
-              <div className="text-xs text-slate-500 mt-1">Ângulo θ = {angleDeg.toFixed(1)}°</div>
+              <div className="text-xs text-slate-500 mt-1">{tx.angle(angleDeg.toFixed(1))}</div>
             </div>
             <div className="border border-slate-200 rounded-lg p-3.5">
               <div className="text-xs text-slate-500">Dot Product (u · v)</div>
@@ -445,7 +633,7 @@ function VectorCosineLab() {
               </div>
             </div>
             <div className="border border-slate-200 rounded-lg p-3.5">
-              <div className="text-xs text-slate-500">Distância Euclidiana (L2)</div>
+              <div className="text-xs text-slate-500">{tx.euclidean}</div>
               <div className="text-xl font-bold font-mono text-tinta mt-1">
                 {l2.toFixed(3)}
               </div>
@@ -456,15 +644,15 @@ function VectorCosineLab() {
 
       <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
         <h3 className="text-sm font-semibold text-tinta border-b border-slate-200 pb-3">
-          Coordenadas dos Embeddings
+          {tx.coords}
         </h3>
-        <SliderControl label="Vetor Query u_x" value={ux} display={ux.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setUx} />
-        <SliderControl label="Vetor Query u_y" value={uy} display={uy.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setUy} />
-        <SliderControl label="Vetor Documento v_x" value={vx} display={vx.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setVx} />
-        <SliderControl label="Vetor Documento v_y" value={vy} display={vy.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setVy} />
+        <SliderControl label={tx.queryX} value={ux} display={ux.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setUx} />
+        <SliderControl label={tx.queryY} value={uy} display={uy.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setUy} />
+        <SliderControl label={tx.docX} value={vx} display={vx.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setVx} />
+        <SliderControl label={tx.docY} value={vy} display={vy.toFixed(1)} min={-4.5} max={4.5} step={0.1} onChange={setVy} />
 
         <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs leading-relaxed text-slate-600">
-          Dobre a magnitude de <strong>v</strong> mantendo a direção: o <strong>Dot Product</strong> dobra, mas a <strong>Cosine Similarity</strong> permanece idêntica porque normaliza pelo comprimento dos vetores.
+          {tx.vectorTipA}<strong>v</strong>{tx.vectorTipB}<strong>Dot Product</strong>{tx.vectorTipC}<strong>Cosine Similarity</strong>{tx.vectorTipD}
         </div>
       </div>
     </div>
@@ -472,6 +660,7 @@ function VectorCosineLab() {
 }
 
 function GradientDescentLab() {
+  const tx = useText(TEXT);
   const [lr, setLr] = useState(0.12);
   const [w0, setW0] = useState(-2.8);
   const [history, setHistory] = useState<number[]>([-2.8]);
@@ -508,13 +697,13 @@ function GradientDescentLab() {
   const currentLoss = lossFn(currentW);
   const currentGrad = gradFn(currentW);
 
-  let regime = 'CONVERGÊNCIA SUAVE';
+  let regime = tx.smooth;
   let regimeClass = 'text-[#059669] bg-emerald-50 border-emerald-200';
   if (lr >= 0.5) {
-    regime = 'DIVERGÊNCIA (η ≥ 0.50)';
+    regime = tx.diverge;
     regimeClass = 'text-red-700 bg-red-50 border-red-200';
   } else if (lr > 0.25) {
-    regime = 'OSCILAÇÃO AMORTECIDA';
+    regime = tx.oscillate;
     regimeClass = 'text-amber-800 bg-amber-50 border-amber-200';
   }
 
@@ -535,7 +724,7 @@ function GradientDescentLab() {
               Loss Surface L(w) = 2(w − 1.5)² + 0.5
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Passo {history.length - 1} · Mínimo global em w* = 1.50 (Loss = 0.50)
+              {tx.stepInfo(history.length - 1)}
             </p>
           </div>
           <span className={`px-3 py-1 text-xs font-mono font-medium border rounded-md ${regimeClass}`}>
@@ -579,14 +768,14 @@ function GradientDescentLab() {
               );
             })}
             <text x="200" y="234" textAnchor="middle" fontSize="11" fill="#475569">
-              Parâmetro w
+              {tx.paramW}
             </text>
           </svg>
         </div>
 
         <div className="grid grid-cols-3 gap-4 tabular-nums">
           <div className="border border-slate-200 rounded-lg p-3.5">
-            <div className="text-xs text-slate-500">Peso Atual (w)</div>
+            <div className="text-xs text-slate-500">{tx.currentWeight}</div>
             <div className="text-xl font-bold font-mono text-tinta mt-1">
               {currentW.toFixed(4)}
             </div>
@@ -598,7 +787,7 @@ function GradientDescentLab() {
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
-            <div className="text-xs text-slate-500">Gradiente L&apos;(w)</div>
+            <div className="text-xs text-slate-500">{tx.gradient}</div>
             <div className="text-xl font-bold font-mono text-tinta mt-1">
               {currentGrad.toFixed(4)}
             </div>
@@ -614,7 +803,7 @@ function GradientDescentLab() {
             className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 cursor-pointer"
           >
             {isPlaying ? <Pause className="w-3.5 h-3.5" /> : <Play className="w-3.5 h-3.5" />}
-            <span>{isPlaying ? 'Pausar' : 'Simular'}</span>
+            <span>{isPlaying ? tx.pause : tx.simulate}</span>
           </button>
           <button
             type="button"
@@ -622,7 +811,7 @@ function GradientDescentLab() {
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-tinta rounded-lg cursor-pointer"
           >
             <StepForward className="w-3.5 h-3.5" />
-            <span>1 Passo</span>
+            <span>{tx.oneStep}</span>
           </button>
           <button
             type="button"
@@ -630,7 +819,7 @@ function GradientDescentLab() {
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-100 hover:bg-slate-200 text-tinta rounded-lg cursor-pointer"
           >
             <RotateCcw className="w-3.5 h-3.5" />
-            <span>Reset</span>
+            <span>{tx.reset}</span>
           </button>
         </div>
 
@@ -644,7 +833,7 @@ function GradientDescentLab() {
           onChange={setLr}
         />
         <SliderControl
-          label="Peso Inicial (w₀)"
+          label={tx.initialWeight}
           value={w0}
           display={w0.toFixed(1)}
           min={-3.5}
@@ -657,8 +846,8 @@ function GradientDescentLab() {
         />
 
         <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs leading-relaxed text-slate-600">
-          Regra de atualização: <code className="font-mono">w ← w − η · L&apos;(w)</code>. Teste{' '}
-          <code className="font-mono">η = 0.52</code> para observar o gradiente explodindo na prática.
+          {tx.updateRuleA}<code className="font-mono">w ← w − η · L&apos;(w)</code>{tx.updateRuleB}
+          <code className="font-mono">η = 0.52</code>{tx.updateRuleC}
         </div>
       </div>
     </div>
@@ -666,6 +855,7 @@ function GradientDescentLab() {
 }
 
 function RankingMetricsLab() {
+  const tx = useText(TEXT);
   const [relevances, setRelevances] = useState<number[]>([2, 0, 1, 2, 0, 1]);
   const [totalRelevantInCorpus, setTotalRelevantInCorpus] = useState(5);
 
@@ -696,10 +886,10 @@ function RankingMetricsLab() {
       <div className="lg:col-span-7 bg-white border border-slate-200 rounded-xl p-6 space-y-6">
         <div className="border-b border-slate-200 pb-4">
           <h2 className="text-lg font-semibold text-tinta">
-            Avaliação de Retrieval Top-{k} (Recall@K, MRR, NDCG@K)
+            {tx.rankingTitle(k)}
           </h2>
           <p className="text-xs text-slate-500 mt-0.5">
-            Ajuste a relevância de cada chunk retornado e veja o impacto nas métricas de ranking
+            {tx.rankingSub}
           </p>
         </div>
 
@@ -717,7 +907,7 @@ function RankingMetricsLab() {
                     Rank #{idx + 1}
                   </span>
                   <span className="text-sm font-medium text-tinta">
-                    Chunk Recuperado {idx + 1}
+                    {tx.retrievedChunk(idx + 1)}
                   </span>
                 </div>
 
@@ -727,9 +917,9 @@ function RankingMetricsLab() {
                   </span>
                   <div className="flex items-center gap-1 p-0.5 bg-slate-100 rounded-md">
                     {[
-                      { val: 0, label: '0 · Irrel.' },
-                      { val: 1, label: '1 · Parcial' },
-                      { val: 2, label: '2 · Exato' },
+                      { val: 0, label: tx.relIrrel },
+                      { val: 1, label: tx.relPartial },
+                      { val: 2, label: tx.relExact },
                     ].map((opt) => (
                       <button
                         key={opt.val}
@@ -756,7 +946,7 @@ function RankingMetricsLab() {
 
       <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
         <h3 className="text-sm font-semibold text-tinta border-b border-slate-200 pb-3">
-          Métricas Calculadas
+          {tx.computedMetrics}
         </h3>
 
         <div className="grid grid-cols-2 gap-3 tabular-nums">
@@ -787,9 +977,9 @@ function RankingMetricsLab() {
         </div>
 
         <SliderControl
-          label="Docs Relevantes no Corpus"
+          label={tx.relevantInCorpus}
           value={totalRelevantInCorpus}
-          display={`${totalRelevantInCorpus} docs`}
+          display={tx.docs(totalRelevantInCorpus)}
           min={1}
           max={12}
           step={1}
@@ -801,7 +991,7 @@ function RankingMetricsLab() {
             DCG@{k} = {dcg.toFixed(3)} · IDCG@{k} = {idcg.toFixed(3)}
           </p>
           <p>
-            A ordem importa no NDCG e no MRR: um chunk exato (2) na posição #1 vale muito mais que na posição #4 devido ao desconto logarítmico <code className="font-mono">log₂(rank + 1)</code>.
+            {tx.orderMattersA}<code className="font-mono">log₂(rank + 1)</code>{tx.orderMattersB}
           </p>
         </div>
       </div>
@@ -817,6 +1007,7 @@ const MODELS = [
 ];
 
 function LlmServingLab() {
+  const tx = useText(TEXT);
   const [modelId, setModelId] = useState('qwen-1.5b');
   const [bytesPerParam, setBytesPerParam] = useState<2 | 1 | 0.5>(2);
   const [batchSize, setBatchSize] = useState(8);
@@ -843,7 +1034,7 @@ function LlmServingLab() {
               Capacity Planning: VRAM, KV-Cache &amp; Continuous Batching
             </h2>
             <p className="text-xs text-slate-500 mt-0.5">
-              Estime memória e throughput antes de subir um endpoint vLLM ou TGI
+              {tx.servingSub}
             </p>
           </div>
           <span
@@ -855,21 +1046,21 @@ function LlmServingLab() {
                   : 'bg-red-50 text-red-700 border-red-200'
             }`}
           >
-            {fitsT4 ? 'CABEM EM T4 (16 GB)' : fitsA100 ? 'REQUER A100 (80 GB)' : 'EXCEDE 80 GB VRAM'}
+            {fitsT4 ? tx.fitsT4 : fitsA100 ? tx.needsA100 : tx.exceeds}
           </span>
         </div>
 
         {/* Stacked VRAM Bar */}
         <div className="space-y-2">
           <div className="flex items-center justify-between text-xs font-mono tabular-nums text-slate-600">
-            <span>Uso Total Estimado: {totalGb.toFixed(2)} GB</span>
-            <span>Limite T4: 15.0 GB úteis</span>
+            <span>{tx.totalUsage(totalGb.toFixed(2))}</span>
+            <span>{tx.t4Limit}</span>
           </div>
           <div className="h-8 w-full bg-slate-100 border border-slate-200 rounded-lg overflow-hidden flex">
             <div
               style={{ width: `${Math.min(100, (weightsGb / Math.max(totalGb, 16)) * 100)}%` }}
               className="bg-tinta h-full transition-all"
-              title={`Pesos: ${weightsGb.toFixed(2)} GB`}
+              title={`${tx.weights}: ${weightsGb.toFixed(2)} GB`}
             />
             <div
               style={{ width: `${Math.min(100, (kvCacheGb / Math.max(totalGb, 16)) * 100)}%` }}
@@ -879,11 +1070,11 @@ function LlmServingLab() {
             <div
               style={{ width: `${Math.min(100, (overheadGb / Math.max(totalGb, 16)) * 100)}%` }}
               className="bg-marca-texto h-full transition-all"
-              title={`Ativações/CUDA: ${overheadGb.toFixed(2)} GB`}
+              title={`${tx.activations}: ${overheadGb.toFixed(2)} GB`}
             />
           </div>
           <div className="flex flex-wrap gap-5 text-xs text-slate-600 tabular-nums pt-1">
-            <span>Pesos ({weightsGb.toFixed(2)} GB)</span>
+            <span>{tx.weights} ({weightsGb.toFixed(2)} GB)</span>
             <span aria-hidden="true">·</span>
             <span className="text-sinapse font-medium">KV-Cache ({kvCacheGb.toFixed(2)} GB)</span>
             <span aria-hidden="true">·</span>
@@ -905,7 +1096,7 @@ function LlmServingLab() {
             </div>
           </div>
           <div className="border border-slate-200 rounded-lg p-3.5">
-            <div className="text-xs text-slate-500">Throughput Estimado</div>
+            <div className="text-xs text-slate-500">{tx.estThroughput}</div>
             <div className="text-xl font-bold font-mono text-tinta mt-1">
               ~{estTokPerSec} tok/s
             </div>
@@ -915,11 +1106,11 @@ function LlmServingLab() {
 
       <div className="lg:col-span-5 bg-white border border-slate-200 rounded-xl p-6 space-y-5">
         <h3 className="text-sm font-semibold text-tinta border-b border-slate-200 pb-3">
-          Configuração do Deployment
+          {tx.deployConfig}
         </h3>
 
         <div className="space-y-1.5">
-          <label className="text-xs font-medium text-slate-700">Modelo Open-Weight</label>
+          <label className="text-xs font-medium text-slate-700">{tx.openWeightModel}</label>
           <select
             value={modelId}
             onChange={(e) => setModelId(e.target.value)}
@@ -934,7 +1125,7 @@ function LlmServingLab() {
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-xs font-medium text-slate-700 block">Quantização dos Pesos</span>
+          <span className="text-xs font-medium text-slate-700 block">{tx.quantization}</span>
           <div className="grid grid-cols-3 gap-1 p-1 bg-slate-100 rounded-lg">
             {[
               { bytes: 2 as const, label: 'FP16' },
@@ -958,7 +1149,7 @@ function LlmServingLab() {
         </div>
 
         <SliderControl
-          label="Batch Size (Requisições Simultâneas)"
+          label={tx.batchSize}
           value={batchSize}
           display={`${batchSize} reqs`}
           min={1}
@@ -967,7 +1158,7 @@ function LlmServingLab() {
           onChange={setBatchSize}
         />
         <SliderControl
-          label="Context Length (Tokens)"
+          label={tx.contextLength}
           value={seqLen}
           display={`${seqLen} tok`}
           min={512}
@@ -1021,6 +1212,7 @@ export default function InteractiveLabsView({
   onSelectLab,
   onOpenWeek,
 }: InteractiveLabsViewProps) {
+  const tx = useText(TEXT);
   const currentLab = LABS.find((l) => l.id === activeLabId) ?? LABS[0];
 
   return (
@@ -1028,10 +1220,10 @@ export default function InteractiveLabsView({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-tinta tracking-tight">
-            Laboratórios Interativos
+            {tx.heading}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Simuladores interativos que replicam a matemática e a lógica dos notebooks diretamente no navegador.
+            {tx.intro}
           </p>
         </div>
         <button
@@ -1039,7 +1231,7 @@ export default function InteractiveLabsView({
           onClick={() => onOpenWeek(currentLab.week)}
           className="px-4 py-2 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-tinta rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
         >
-          Ver Leitura da Semana {currentLab.week}
+          {tx.seeReading(currentLab.week)}
         </button>
       </div>
 
@@ -1058,7 +1250,7 @@ export default function InteractiveLabsView({
                   : 'text-slate-600 hover:text-tinta'
               }`}
             >
-              {lab.label}
+              {tx.labs[lab.id]}
             </button>
           );
         })}

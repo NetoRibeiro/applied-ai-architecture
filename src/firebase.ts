@@ -179,16 +179,24 @@ export async function initFirebase(): Promise<void> {
   return initPromise;
 }
 
+/**
+ * Mensagens deste módulo seguem o idioma da página (<html lang>), que o App
+ * mantém em sincronia com a URL. Aqui não há acesso ao contexto do React.
+ */
+function msg(pt: string, es: string): string {
+  return typeof document !== 'undefined' && document.documentElement.lang.startsWith('es') ? es : pt;
+}
+
 function getReadyDb(): Firestore {
   if (!db) {
-    throw new Error('Firebase Firestore não configurado neste ambiente.');
+    throw new Error(msg('Firebase Firestore não configurado neste ambiente.', 'Firebase Firestore no está configurado en este entorno.'));
   }
   return db;
 }
 
 function getReadyAuth(): Auth {
   if (!auth) {
-    throw new Error('Firebase Authentication não configurado neste ambiente.');
+    throw new Error(msg('Firebase Authentication não configurado neste ambiente.', 'Firebase Authentication no está configurado en este entorno.'));
   }
   return auth;
 }
@@ -217,22 +225,40 @@ export function formatAuthError(error: unknown): string {
   if (code === 'auth/invalid-continue-uri' || message.includes('auth/invalid-continue-uri')) {
     const origin = typeof window !== 'undefined' ? window.location.origin : host;
     const configuredAuthDomain = app?.options?.authDomain ?? '';
-    return `URL de retorno inválida para o Firebase (${origin}). Verifique: (1) acesse por HTTPS com domínio (evite http://IP), (2) adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains e (3) confirme FIREBASE_AUTH_DOMAIN="${configuredAuthDomain}" sem "https://" ou aspas.`;
+    return msg(
+      `URL de retorno inválida para o Firebase (${origin}). Verifique: (1) acesse por HTTPS com domínio (evite http://IP), (2) adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains e (3) confirme FIREBASE_AUTH_DOMAIN="${configuredAuthDomain}" sem "https://" ou aspas.`,
+      `URL de retorno no válida para Firebase (${origin}). Verifica: (1) entra por HTTPS con dominio (evita http://IP), (2) agrega "${host}" en Firebase Console → Authentication → Settings → Authorized domains y (3) confirma FIREBASE_AUTH_DOMAIN="${configuredAuthDomain}" sin "https://" ni comillas.`,
+    );
   }
   if (code === 'auth/unauthorized-domain' || message.includes('auth/unauthorized-domain')) {
-    return `Domínio não autorizado no Firebase (${host}). Adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains.`;
+    return msg(
+      `Domínio não autorizado no Firebase (${host}). Adicione "${host}" em Firebase Console → Authentication → Settings → Authorized domains.`,
+      `Dominio no autorizado en Firebase (${host}). Agrega "${host}" en Firebase Console → Authentication → Settings → Authorized domains.`,
+    );
   }
   if (code === 'auth/popup-closed-by-user' || message.includes('auth/popup-closed-by-user')) {
-    return `A janela de login foi fechada antes de concluir (${code || 'auth/popup-closed-by-user'}). Se estiver em um domínio próprio da VPS, tente o login por redirecionamento ou verifique se "${host}" está autorizado no Firebase.`;
+    return msg(
+      `A janela de login foi fechada antes de concluir (${code || 'auth/popup-closed-by-user'}). Se estiver em um domínio próprio da VPS, tente o login por redirecionamento ou verifique se "${host}" está autorizado no Firebase.`,
+      `La ventana de inicio de sesión se cerró antes de terminar (${code || 'auth/popup-closed-by-user'}). Si estás en un dominio propio de la VPS, prueba el inicio de sesión por redirección o verifica que "${host}" esté autorizado en Firebase.`,
+    );
   }
   if (code === 'auth/popup-blocked' || message.includes('auth/popup-blocked')) {
-    return 'O navegador bloqueou a janela popup do Google. Permita popups ou use o botão de login por redirecionamento.';
+    return msg(
+      'O navegador bloqueou a janela popup do Google. Permita popups ou use o botão de login por redirecionamento.',
+      'El navegador bloqueó la ventana emergente de Google. Permite las ventanas emergentes o usa el botón de inicio de sesión por redirección.',
+    );
   }
   if (code === 'auth/operation-not-allowed' || message.includes('auth/operation-not-allowed')) {
-    return 'O provedor Google não está habilitado em Firebase Console → Authentication → Sign-in method.';
+    return msg(
+      'O provedor Google não está habilitado em Firebase Console → Authentication → Sign-in method.',
+      'El proveedor Google no está habilitado en Firebase Console → Authentication → Sign-in method.',
+    );
   }
   if (code === 'auth/invalid-api-key' || code === 'auth/app-not-authorized') {
-    return `Configuração do Firebase inválida neste servidor (${code}). Confira FIREBASE_CONFIG_JSON ou FIREBASE_API_KEY / FIREBASE_AUTH_DOMAIN no EasyPanel.`;
+    return msg(
+      `Configuração do Firebase inválida neste servidor (${code}). Confira FIREBASE_CONFIG_JSON ou FIREBASE_API_KEY / FIREBASE_AUTH_DOMAIN no EasyPanel.`,
+      `Configuración de Firebase no válida en este servidor (${code}). Revisa FIREBASE_CONFIG_JSON o FIREBASE_API_KEY / FIREBASE_AUTH_DOMAIN en EasyPanel.`,
+    );
   }
   return code ? `${message} (${code})` : message;
 }
@@ -300,7 +326,10 @@ export async function ensureUserProfile(user: User): Promise<void> {
       if (code === 'permission-denied') {
         // Caso mais comum: e-mail na lista de bloqueio (conta suspensa).
         throw new Error(
-          'Não foi possível criar seu cadastro na nuvem. Se sua conta foi suspensa, faça um pedido na página de Privacidade.',
+          msg(
+            'Não foi possível criar seu cadastro na nuvem. Se sua conta foi suspensa, faça um pedido na página de Privacidade.',
+            'No fue posible crear tu registro en la nube. Si tu cuenta fue suspendida, haz una solicitud en la página de Privacidad.',
+          ),
         );
       }
       handleFirestoreError(error, OperationType.CREATE, userPath);
@@ -670,11 +699,19 @@ export async function deleteOwnAccount(user: User): Promise<void> {
   const current = profileSnap.exists() ? (profileSnap.data() as UserProfile) : null;
   if (current?.status === 'revoked') {
     throw new Error(
-      'Contas suspensas não podem ser excluídas por aqui. Faça um pedido de exclusão na página de Privacidade.',
+      msg(
+        'Contas suspensas não podem ser excluídas por aqui. Faça um pedido de exclusão na página de Privacidade.',
+        'Las cuentas suspendidas no se pueden eliminar desde aquí. Haz una solicitud de borrado en la página de Privacidad.',
+      ),
     );
   }
   if (current?.role === 'admin') {
-    throw new Error('Contas de administrador precisam ser rebaixadas antes de serem excluídas.');
+    throw new Error(
+      msg(
+        'Contas de administrador precisam ser rebaixadas antes de serem excluídas.',
+        'Las cuentas de administrador deben pasar a otro rol antes de eliminarse.',
+      ),
+    );
   }
 
   await reauthenticateWithPopup(user, googleProvider);
