@@ -918,6 +918,7 @@ export default function App() {
                 onSelectWeek={(w) => setSelectedWeek(w)}
                 onToggleComplete={toggleCompleteWeek}
                 onToggleStep={toggleStep}
+                onUpdateWeekLog={updateWeekLog}
                 onOpenLab={openLab}
                 onAddLogEntry={addLogEntry}
                 onUpdateLogEntry={updateLogEntryItem}
