@@ -107,12 +107,26 @@ def collect(week: int):
     return ex_path, gab_path, md, lines
 
 
+MEMORY = os.environ.get('NB_TRANSLATE_MEMORY')
+
+
+def load_memory():
+    """Memória de tradução: linha original -> linha traduzida, entre semanas."""
+    if MEMORY and os.path.exists(MEMORY):
+        with open(MEMORY, encoding='utf-8') as f:
+            return json.load(f)
+    return {}
+
+
 def cmd_extract(week: int):
     _, _, md, lines = collect(week)
     out = []
     for i, text in enumerate(md):
         out.append(f'@@M{i}\n{text}')
+    memory = load_memory()
     for i, text in enumerate(lines):
+        if text in memory:
+            continue  # já traduzida em outra semana
         out.append(f'@@L{i}\n{text}')
     sys.stdout.reconfigure(encoding='utf-8')
     print('\n'.join(out))
@@ -153,7 +167,9 @@ def cmd_apply(week: int, translation_file: str):
     ex_path, gab_path, md, lines = collect(week)
     tr = parse_translation(translation_file)
     md_map = {md[int(k[1:])]: v for k, v in tr.items() if k.startswith('M')}
-    line_map = {lines[int(k[1:])]: v.strip() for k, v in tr.items() if k.startswith('L')}
+    memory = load_memory()
+    line_map = dict(memory)
+    line_map.update({lines[int(k[1:])]: v.strip() for k, v in tr.items() if k.startswith('L')})
     unknown = [k for k in tr if (k[0] == 'M' and int(k[1:]) >= len(md)) or (k[0] == 'L' and int(k[1:]) >= len(lines))]
     if unknown:
         sys.exit(f'ids inexistentes: {unknown}')
@@ -183,6 +199,12 @@ def cmd_apply(week: int, translation_file: str):
             json.dump(nb, f, ensure_ascii=False, indent=1)
             f.write('\n')
         print('ok', os.path.relpath(out_path, ROOT))
+    if MEMORY:
+        for k, v in tr.items():
+            if k.startswith('L'):
+                memory[lines[int(k[1:])]] = v.strip()
+        with open(MEMORY, 'w', encoding='utf-8') as f:
+            json.dump(memory, f, ensure_ascii=False, indent=0)
 
 
 if __name__ == '__main__':
