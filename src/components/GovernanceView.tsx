@@ -3,6 +3,7 @@ import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import { Cloud, Copy, Download, Lock } from 'lucide-react';
 import type { TemplatesPayload } from '../types';
+import { defineText, localizedFile, useLang } from '../i18n';
 
 interface GovernanceViewProps {
   canPersistToCloud: boolean;
@@ -12,6 +13,43 @@ interface GovernanceViewProps {
   onOpenAccess: () => void;
 }
 
+const TEXT = defineText({
+  pt: {
+    heading: 'Governança: ADR & RFC Builders',
+    intro: 'Modelos oficiais da Fase 7 (Semana 31) para documentar decisões arquiteturais e exportar ao seu repositório.',
+    localMode: 'Modo de visualização local: entre com uma conta aprovada para salvar seus rascunhos de ADR/RFC automaticamente no banco Firestore.',
+    accountAccess: 'Conta & Acesso',
+    synced: 'Rascunhos sincronizados na sua conta (Firestore)',
+    saving: 'Salvando...',
+    saved: 'Salvo na nuvem',
+    inSync: 'Sincronizado',
+    source: 'Fonte:',
+    restore: 'Restaurar Modelo',
+    copied: 'Copiado',
+    copy: 'Copiar Markdown',
+    download: 'Baixar .md',
+    editor: 'Editor Markdown',
+    preview: 'Pré-visualização',
+  },
+  es: {
+    heading: 'Gobernanza: ADR y RFC Builders',
+    intro: 'Plantillas oficiales de la Fase 7 (Semana 31) para documentar decisiones de arquitectura y exportarlas a tu repositorio.',
+    localMode: 'Modo de visualización local: inicia sesión con una cuenta aprobada para guardar automáticamente tus borradores de ADR/RFC en Firestore.',
+    accountAccess: 'Cuenta y acceso',
+    synced: 'Borradores sincronizados en tu cuenta (Firestore)',
+    saving: 'Guardando...',
+    saved: 'Guardado en la nube',
+    inSync: 'Sincronizado',
+    source: 'Fuente:',
+    restore: 'Restaurar plantilla',
+    copied: 'Copiado',
+    copy: 'Copiar Markdown',
+    download: 'Descargar .md',
+    editor: 'Editor Markdown',
+    preview: 'Vista previa',
+  },
+});
+
 export default function GovernanceView({
   canPersistToCloud,
   cloudAdrDraft,
@@ -19,6 +57,8 @@ export default function GovernanceView({
   onSaveDraft,
   onOpenAccess,
 }: GovernanceViewProps) {
+  const lang = useLang();
+  const tx = TEXT[lang];
   const [tab, setTab] = useState<'adr' | 'rfc'>('adr');
   const [templates, setTemplates] = useState<TemplatesPayload | null>(null);
   const [adrDraft, setAdrDraft] = useState('');
@@ -28,7 +68,7 @@ export default function GovernanceView({
   const saveTimerRef = useRef<number | null>(null);
 
   useEffect(() => {
-    fetch('/api/templates')
+    fetch(`/api/templates?lang=${lang}`)
       .then((res) => res.json())
       .then((data: TemplatesPayload) => {
         setTemplates(data);
@@ -38,7 +78,7 @@ export default function GovernanceView({
       .catch(() => {
         // handled via empty draft fallback
       });
-  }, [cloudAdrDraft, cloudRfcDraft]);
+  }, [cloudAdrDraft, cloudRfcDraft, lang]);
 
   useEffect(() => {
     if (canPersistToCloud && cloudAdrDraft !== undefined) {
@@ -119,10 +159,10 @@ export default function GovernanceView({
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <h1 className="text-2xl font-bold text-tinta tracking-tight">
-            Governança: ADR &amp; RFC Builders
+            {tx.heading}
           </h1>
           <p className="text-sm text-slate-600 mt-1">
-            Modelos oficiais da Fase 7 (Semana 31) para documentar decisões arquiteturais e exportar ao seu repositório.
+            {tx.intro}
           </p>
         </div>
 
@@ -153,7 +193,7 @@ export default function GovernanceView({
           <div className="flex items-center gap-2">
             <Lock className="w-4 h-4 text-slate-500 shrink-0" />
             <span>
-              Modo de visualização local: entre com uma conta aprovada para salvar seus rascunhos de ADR/RFC automaticamente no banco Firestore.
+              {tx.localMode}
             </span>
           </div>
           <button
@@ -161,21 +201,21 @@ export default function GovernanceView({
             onClick={onOpenAccess}
             className="px-3 py-1.5 font-medium bg-tinta text-white rounded-md hover:bg-tinta-2 whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
           >
-            Conta &amp; Acesso
+            {tx.accountAccess}
           </button>
         </div>
       ) : (
         <div className="bg-white border border-slate-200 rounded-xl px-5 py-2.5 flex items-center justify-between text-xs text-slate-600">
           <div className="flex items-center gap-2">
             <Cloud className="w-4 h-4 text-sinapse" />
-            <span>Rascunhos sincronizados na sua conta (Firestore)</span>
+            <span>{tx.synced}</span>
           </div>
           <span className="font-mono text-slate-500">
             {saveState === 'saving'
-              ? 'Salvando...'
+              ? tx.saving
               : saveState === 'saved'
-                ? 'Salvo na nuvem'
-                : 'Sincronizado'}
+                ? tx.saved
+                : tx.inSync}
           </span>
         </div>
       )}
@@ -183,9 +223,9 @@ export default function GovernanceView({
       <div className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-xl px-5 py-3.5">
           <span className="text-xs text-slate-600">
-            Fonte:{' '}
+            {tx.source}{' '}
             <code className="font-mono bg-slate-100 px-1.5 py-0.5 rounded">
-              07-Phase-7-Governance-and-Scale/docs/templates/{tab.toUpperCase()}-template.md
+              {localizedFile(`07-Phase-7-Governance-and-Scale/docs/templates/${tab.toUpperCase()}-template.md`, lang)}
             </code>
           </span>
           <div className="flex items-center gap-2">
@@ -194,7 +234,7 @@ export default function GovernanceView({
               onClick={handleRestore}
               className="px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md cursor-pointer"
             >
-              Restaurar Modelo
+              {tx.restore}
             </button>
             <button
               type="button"
@@ -202,7 +242,7 @@ export default function GovernanceView({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md cursor-pointer"
             >
               <Copy className="w-3.5 h-3.5" />
-              <span>{copied ? 'Copiado' : 'Copiar Markdown'}</span>
+              <span>{copied ? tx.copied : tx.copy}</span>
             </button>
             <button
               type="button"
@@ -210,14 +250,14 @@ export default function GovernanceView({
               className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium bg-tinta text-white hover:bg-tinta-2 rounded-md cursor-pointer"
             >
               <Download className="w-3.5 h-3.5" />
-              <span>Baixar .md</span>
+              <span>{tx.download}</span>
             </button>
           </div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
           <div className="bg-white border border-slate-200 rounded-xl p-4 flex flex-col">
-            <div className="text-xs font-semibold text-slate-700 mb-2">Editor Markdown</div>
+            <div className="text-xs font-semibold text-slate-700 mb-2">{tx.editor}</div>
             <textarea
               value={currentMarkdown}
               onChange={(e) => handleDraftChange(e.target.value)}
@@ -228,7 +268,7 @@ export default function GovernanceView({
 
           <div className="bg-white border border-slate-200 rounded-xl p-6 overflow-y-auto max-h-[600px]">
             <div className="text-xs font-semibold text-slate-700 mb-3 pb-2 border-b border-slate-200">
-              Pré-visualização
+              {tx.preview}
             </div>
             <div className="reading-prose text-sm">
               <ReactMarkdown remarkPlugins={[remarkGfm]}>{currentMarkdown}</ReactMarkdown>

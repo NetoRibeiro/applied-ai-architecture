@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { Download, Printer, X } from 'lucide-react';
 import type { ExportBundlePayload } from '../types';
+import { defineText, useLang } from '../i18n';
 
 interface PdfBookPreviewProps {
   bundle: ExportBundlePayload;
@@ -16,7 +17,31 @@ function escapeHtml(text: string): string {
     .replace(/"/g, '&quot;');
 }
 
+const TEXT = defineText({
+  pt: {
+    kicker: 'Enterprise AI Architect · Trilha de 32 semanas',
+    toc: 'Sumário',
+    previewFor: 'Pré-visualização para PDF',
+    savePdf: 'Salvar como PDF (Imprimir)',
+    downloadHtml: 'Baixar HTML',
+    closeAria: 'Fechar pré-visualização',
+    close: 'Fechar',
+  },
+  es: {
+    kicker: 'Enterprise AI Architect · Ruta de 32 semanas',
+    toc: 'Índice',
+    previewFor: 'Vista previa para PDF',
+    savePdf: 'Guardar como PDF (Imprimir)',
+    downloadHtml: 'Descargar HTML',
+    closeAria: 'Cerrar vista previa',
+    close: 'Cerrar',
+  },
+});
+
 export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps) {
+  const lang = useLang();
+  const tx = TEXT[lang];
+  const htmlLang = lang === 'es' ? 'es' : 'pt-BR';
   const activeSet = new Set(bundle.activeWeeks);
 
   useEffect(() => {
@@ -47,7 +72,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
       .join('\n');
 
     const fullHtml = `<!doctype html>
-<html lang="pt-BR">
+<html lang="${htmlLang}">
 <head>
 <meta charset="utf-8" />
 <title>${escapeHtml(bundle.title)} — ${escapeHtml(bundle.subtitle)}</title>
@@ -72,7 +97,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
 <body>
   <div class="cover">
     <div>
-      <div style="font-family:system-ui,sans-serif;letter-spacing:0.18em;text-transform:uppercase;font-size:12px;color:#C6F432;">ENTERPRISE AI ARCHITECT · TRILHA DE 32 SEMANAS</div>
+      <div style="font-family:system-ui,sans-serif;letter-spacing:0.18em;text-transform:uppercase;font-size:12px;color:#C6F432;">${escapeHtml(tx.kicker.toUpperCase())}</div>
       <h1 style="color:#F4F6F9;border:none;font-family:Georgia,serif;font-weight:400;font-size:38px;line-height:1.14;margin:20px 0 0 0;padding:0;">${escapeHtml(bundle.title)}</h1>
       <div style="width:96px;height:4px;background:#C6F432;margin:28px 0;"></div>
       <div style="font-family:system-ui,sans-serif;font-size:15px;color:#C9CFDB;">${escapeHtml(bundle.scopeLabel)} · ${escapeHtml(bundle.weeksRange)}</div>
@@ -84,7 +109,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
     </div>
   </div>
   <nav class="toc">
-    <h1>Sumário</h1>
+    <h1>${tx.toc}</h1>
     <ol style="font-family:system-ui,sans-serif;font-size:14px;padding-left:20px;">${tocHtml}</ol>
   </nav>
   ${chaptersHtml}
@@ -95,7 +120,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `applied-ai-architecture-${bundle.scope}.html`;
+    a.download = `applied-ai-architecture-${bundle.scope}${lang === 'pt' ? '' : `-${lang}`}.html`;
     document.body.appendChild(a);
     a.click();
     a.remove();
@@ -111,7 +136,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
       <div className="no-print sticky top-0 z-10 mx-auto max-w-[900px] mb-4 bg-tinta text-white rounded-none sm:rounded-xl px-5 py-3.5 shadow-lg flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs font-mono text-marca-texto">
-            Pré-visualização para PDF · {bundle.weeksRange}
+            {tx.previewFor} · {bundle.weeksRange}
           </div>
           <div className="text-sm font-semibold truncate">{bundle.subtitle}</div>
         </div>
@@ -122,7 +147,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
             className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold bg-marca-texto text-tinta hover:bg-marca-texto-2 rounded-lg cursor-pointer"
           >
             <Printer className="w-3.5 h-3.5" />
-            <span>Salvar como PDF (Imprimir)</span>
+            <span>{tx.savePdf}</span>
           </button>
           <button
             type="button"
@@ -130,16 +155,16 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
             className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-medium bg-slate-800 text-slate-200 hover:bg-slate-700 border border-slate-700 rounded-lg cursor-pointer"
           >
             <Download className="w-3.5 h-3.5" />
-            <span>Baixar HTML</span>
+            <span>{tx.downloadHtml}</span>
           </button>
           <button
             type="button"
             onClick={onClose}
-            aria-label="Fechar pré-visualização"
+            aria-label={tx.closeAria}
             className="inline-flex items-center gap-1 px-3 py-2 text-xs font-medium text-slate-300 hover:text-white hover:bg-slate-800 rounded-lg cursor-pointer"
           >
             <X className="w-4 h-4" />
-            <span>Fechar</span>
+            <span>{tx.close}</span>
           </button>
         </div>
       </div>
@@ -153,7 +178,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
         <section className="pdf-book-cover p-10 sm:p-14 flex flex-col justify-between min-h-[760px]">
           <div>
             <div className="text-xs font-sans font-semibold tracking-[0.18em] uppercase text-marca-texto">
-              Enterprise AI Architect · Trilha de 32 semanas
+              {tx.kicker}
             </div>
             <h1 className="mt-5 font-serif text-3xl sm:text-5xl font-normal leading-tight text-papel">
               {bundle.title}
@@ -192,7 +217,7 @@ export default function PdfBookPreview({ bundle, onClose }: PdfBookPreviewProps)
         {/* Body */}
         <div className="p-8 sm:p-14 pdf-book-document">
           <nav className="pdf-book-toc mb-10">
-            <h1>Sumário</h1>
+            <h1>{tx.toc}</h1>
             <ol className="font-sans text-sm space-y-2 list-decimal pl-5 text-slate-800">
               {bundle.chapters.map((ch) => (
                 <li key={ch.id}>
