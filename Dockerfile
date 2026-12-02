@@ -20,9 +20,10 @@ COPY package.json ./
 RUN npm install --omit=dev
 
 COPY --from=builder /app/dist ./dist
-COPY server.ts export-builder.ts seo.ts tsconfig.json LOGBOOK.md ./
+COPY server.ts export-builder.ts seo.ts curriculum.ts tsconfig.json LOGBOOK*.md ./
 COPY firebase-applet-config*.json ./
 COPY src/types.ts ./src/types.ts
+COPY src/i18n/routes.ts ./src/i18n/routes.ts
 COPY 01-Phase-1-Math-and-ML-Core ./01-Phase-1-Math-and-ML-Core
 COPY 02-Phase-2-Deep-Learning ./02-Phase-2-Deep-Learning
 COPY 03-Phase-3-Advanced-RAG ./03-Phase-3-Advanced-RAG

@@ -3,14 +3,25 @@
  *
  * O site é uma SPA em React, mas o Google precisa encontrar cada leitura
  * como uma página própria. Para cada rota conhecida (/, /curriculo,
- * /semana/NN, /privacidade...), o servidor devolve o index.html com título,
- * descrição, canonical, Open Graph e JSON-LD próprios e, nas leituras, o
- * texto já renderizado dentro de #root. O React substitui esse conteúdo ao
- * carregar, então quem visita vê o site normal.
+ * /semana/NN, /privacidade... e as versões em espanhol sob /es), o servidor
+ * devolve o index.html com título, descrição, canonical, hreflang, Open
+ * Graph e JSON-LD próprios e, nas leituras, o texto já renderizado dentro
+ * de #root. O React substitui esse conteúdo ao carregar, então quem visita
+ * vê o site normal.
  */
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import { marked } from 'marked';
+import {
+  HTML_LANG,
+  LANGS,
+  parsePath,
+  pathFor,
+  viewPath,
+  weekPath,
+  type Lang,
+  type StaticView,
+  type ViewMode,
+} from './src/i18n/routes.js';
 import type { PhaseInfo, WeekMeta } from './src/types.js';
 
 const GITHUB_BLOB = 'https://github.com/NetoRibeiro/applied-ai-architecture/blob/main/';
@@ -18,71 +29,99 @@ const COLAB_BASE =
   'https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/';
 
 export const SITE_NAME = 'EstudIAr';
-export const DEFAULT_TITLE = 'EstudIAr — Estude Inteligência Artificial';
-export const DEFAULT_DESCRIPTION =
-  'Trilha aberta e gratuita de 32 semanas, do Data Science à Arquitetura de IA: leituras de conceitos, notebooks no Colab e labs interativos.';
+
+type Curricula = Record<Lang, { phases: PhaseInfo[]; weeks: WeekMeta[] }>;
 
 interface StaticRoute {
-  path: string;
+  view: StaticView;
   title: string;
   description: string;
   inSitemap: boolean;
   noindex?: boolean;
 }
 
-export const STATIC_ROUTES: StaticRoute[] = [
-  { path: '/', title: DEFAULT_TITLE, description: DEFAULT_DESCRIPTION, inSitemap: true },
-  {
-    path: '/curriculo',
-    title: 'Currículo das 32 semanas | EstudIAr',
-    description:
-      'As 7 fases da trilha: ML core, Deep Learning, RAG, fine-tuning com LoRA/QLoRA, MLOps e agents, inferência causal e governança.',
-    inSitemap: true,
+const TEXT = {
+  pt: {
+    defaultTitle: 'EstudIAr — Estude Inteligência Artificial',
+    defaultDescription:
+      'Trilha aberta e gratuita de 32 semanas, do Data Science à Arquitetura de IA: leituras de conceitos, notebooks no Colab e labs interativos.',
+    courseName: 'EstudIAr — do Data Science à Arquitetura de IA',
+    educationalLevel: 'Intermediário',
+    currency: 'BRL',
+    pagesSection: 'Páginas',
+    week: 'Semana',
+    phase: 'Fase',
+    curriculum: 'Currículo',
+    reading: 'Leitura',
+    notebooksInColab: 'Notebooks no Colab',
+    exercise: 'exercício',
+    gabarito: 'gabarito',
+    weekFallbackDescription: (m: WeekMeta) =>
+      `Semana ${m.week} da trilha EstudIAr (${m.phaseTitle}): ${m.title}.`,
+    objectiveHeading: 'Objetivo',
+    notFoundTitle: 'Página não encontrada | EstudIAr',
+    notFoundDescription: 'Esta página não existe. Veja o currículo das 32 semanas.',
+    notFoundHeading: 'Página não encontrada',
+    backHome: 'Voltar ao início',
+    planFile: 'PLANO_DE_ESTUDO.md',
+    routes: [
+      { view: 'curriculum', title: 'Currículo das 32 semanas | EstudIAr', description: 'As 7 fases da trilha: ML core, Deep Learning, RAG, fine-tuning com LoRA/QLoRA, MLOps e agents, inferência causal e governança.', inSitemap: true },
+      { view: 'labs', title: 'Labs Interativos | EstudIAr', description: 'Simuladores no navegador: threshold e custo, cosine similarity, gradient descent, Recall@K/MRR/NDCG e LLM serving com KV cache.', inSitemap: true },
+      { view: 'sitemap', title: 'Mapa do site | EstudIAr', description: 'Todas as páginas do EstudIAr: as 32 semanas da trilha, organizadas por fase.', inSitemap: true },
+      { view: 'privacy', title: 'Privacidade | EstudIAr', description: 'Como o EstudIAr trata seus dados pessoais, de acordo com a LGPD.', inSitemap: true },
+      { view: 'logbook', title: 'LogBook | EstudIAr', description: 'Controle dos 6 passos semanais e diário de estudo da trilha.', inSitemap: false, noindex: true },
+      { view: 'governance', title: 'Governança: ADR e RFC | EstudIAr', description: 'Editores de ADR e RFC baseados nos templates da Fase 7.', inSitemap: false, noindex: true },
+      { view: 'access', title: 'Conta | EstudIAr', description: 'Login e controle de acesso.', inSitemap: false, noindex: true },
+    ] as StaticRoute[],
   },
-  {
-    path: '/labs',
-    title: 'Labs Interativos | EstudIAr',
-    description:
-      'Simuladores no navegador: threshold e custo, cosine similarity, gradient descent, Recall@K/MRR/NDCG e LLM serving com KV cache.',
-    inSitemap: true,
+  es: {
+    defaultTitle: 'EstudIAr — Estudia Inteligencia Artificial',
+    defaultDescription:
+      'Ruta abierta y gratuita de 32 semanas, del Data Science a la Arquitectura de IA: lecturas de conceptos, notebooks en Colab y labs interactivos.',
+    courseName: 'EstudIAr — del Data Science a la Arquitectura de IA',
+    educationalLevel: 'Intermedio',
+    currency: 'EUR',
+    pagesSection: 'Páginas',
+    week: 'Semana',
+    phase: 'Fase',
+    curriculum: 'Currículo',
+    reading: 'Lectura',
+    notebooksInColab: 'Notebooks en Colab',
+    exercise: 'ejercicios',
+    gabarito: 'solucionario',
+    weekFallbackDescription: (m: WeekMeta) =>
+      `Semana ${m.week} de la ruta EstudIAr (${m.phaseTitle}): ${m.title}.`,
+    objectiveHeading: 'Objetivo',
+    notFoundTitle: 'Página no encontrada | EstudIAr',
+    notFoundDescription: 'Esta página no existe. Consulta el currículo de las 32 semanas.',
+    notFoundHeading: 'Página no encontrada',
+    backHome: 'Volver al inicio',
+    planFile: 'PLANO_DE_ESTUDO.es.md',
+    routes: [
+      { view: 'curriculum', title: 'Currículo de las 32 semanas | EstudIAr', description: 'Las 7 fases de la ruta: ML core, Deep Learning, RAG, fine-tuning con LoRA/QLoRA, MLOps y agents, inferencia causal y gobernanza.', inSitemap: true },
+      { view: 'labs', title: 'Labs Interactivos | EstudIAr', description: 'Simuladores en el navegador: threshold y costo, cosine similarity, gradient descent, Recall@K/MRR/NDCG y LLM serving con KV cache.', inSitemap: true },
+      { view: 'sitemap', title: 'Mapa del sitio | EstudIAr', description: 'Todas las páginas de EstudIAr: las 32 semanas de la ruta, organizadas por fase.', inSitemap: true },
+      { view: 'privacy', title: 'Privacidad | EstudIAr', description: 'Cómo EstudIAr trata tus datos personales, de acuerdo con el RGPD y las leyes de protección de datos de América Latina.', inSitemap: true },
+      { view: 'logbook', title: 'LogBook | EstudIAr', description: 'Control de los 6 pasos semanales y diario de estudio de la ruta.', inSitemap: false, noindex: true },
+      { view: 'governance', title: 'Gobernanza: ADR y RFC | EstudIAr', description: 'Editores de ADR y RFC basados en las plantillas de la Fase 7.', inSitemap: false, noindex: true },
+      { view: 'access', title: 'Cuenta | EstudIAr', description: 'Inicio de sesión y control de acceso.', inSitemap: false, noindex: true },
+    ] as StaticRoute[],
   },
-  {
-    path: '/mapa-do-site',
-    title: 'Mapa do site | EstudIAr',
-    description: 'Todas as páginas do EstudIAr: as 32 semanas da trilha, organizadas por fase.',
-    inSitemap: true,
-  },
-  {
-    path: '/privacidade',
-    title: 'Privacidade | EstudIAr',
-    description: 'Como o EstudIAr trata seus dados pessoais, de acordo com a LGPD.',
-    inSitemap: true,
-  },
-  {
-    path: '/logbook',
-    title: 'LogBook | EstudIAr',
-    description: 'Controle dos 6 passos semanais e diário de estudo da trilha.',
-    inSitemap: false,
-    noindex: true,
-  },
-  {
-    path: '/governanca',
-    title: 'Governança: ADR e RFC | EstudIAr',
-    description: 'Editores de ADR e RFC baseados nos templates da Fase 7.',
-    inSitemap: false,
-    noindex: true,
-  },
-  {
-    path: '/conta',
-    title: 'Conta | EstudIAr',
-    description: 'Login e controle de acesso.',
-    inSitemap: false,
-    noindex: true,
-  },
-];
+};
+
+/** Rotas fixas de um idioma (a página inicial primeiro). */
+export function staticRoutes(lang: Lang): StaticRoute[] {
+  const t = TEXT[lang];
+  return [
+    { view: 'landing', title: t.defaultTitle, description: t.defaultDescription, inSitemap: true },
+    ...t.routes,
+  ];
+}
+
+export const DEFAULT_TITLE = TEXT.pt.defaultTitle;
+export const DEFAULT_DESCRIPTION = TEXT.pt.defaultDescription;
 
 const pad = (n: number) => String(n).padStart(2, '0');
-export const weekPath = (week: number) => `/semana/${pad(week)}`;
 
 function escapeHtml(value: string): string {
   return value
@@ -112,34 +151,61 @@ export function robotsTxt(siteUrl: string): string {
  * O protocolo de sitemap não tem campo de título; o Google lê só <loc>.
  * O título vai num elemento de extensão (namespace próprio, permitido pelo
  * protocolo e ignorado pelo Google). Para pessoas, a versão legível com os
- * títulos é a página /mapa-do-site.
+ * títulos é a página /mapa-do-site. Cada URL lista as versões nos dois
+ * idiomas (xhtml:link hreflang), como o Google recomenda.
  */
 export const SITEMAP_NS = 'https://www.estudiar.cloud/ns/sitemap';
 
-export function sitemapXml(siteUrl: string, weeks: WeekMeta[]): string {
-  const entries = [
-    ...STATIC_ROUTES.filter((r) => r.inSitemap).map((r) => ({
-      path: r.path,
-      title: r.title.replace(/ \| EstudIAr$/, ''),
-      section: 'Páginas',
-    })),
-    ...weeks.map((w) => ({
-      path: weekPath(w.week),
-      title: `Semana ${pad(w.week)} — ${w.title}`,
-      section: `Fase ${w.phase} — ${w.phaseTitle}`,
-    })),
+function alternateLinks(view: ViewMode, week?: number): Array<{ hreflang: string; path: string }> {
+  return [
+    ...LANGS.map((l) => ({ hreflang: HTML_LANG[l], path: pathFor(view, l, week) })),
+    { hreflang: 'x-default', path: pathFor(view, 'pt', week) },
   ];
+}
+
+export function sitemapXml(siteUrl: string, curricula: Curricula): string {
+  const entries = LANGS.flatMap((lang) => {
+    const t = TEXT[lang];
+    return [
+      ...staticRoutes(lang)
+        .filter((r) => r.inSitemap)
+        .map((r) => ({
+          path: viewPath(r.view, lang),
+          view: r.view as ViewMode,
+          week: undefined as number | undefined,
+          title: r.title.replace(/ \| EstudIAr$/, ''),
+          section: t.pagesSection,
+        })),
+      ...curricula[lang].weeks.map((w) => ({
+        path: weekPath(w.week, lang),
+        view: 'reader' as ViewMode,
+        week: w.week as number | undefined,
+        title: `${t.week} ${pad(w.week)} — ${w.title}`,
+        section: `${t.phase} ${w.phase} — ${w.phaseTitle}`,
+      })),
+    ];
+  });
   const body = entries
-    .map(
-      (e) =>
+    .map((e) => {
+      const alternates = alternateLinks(e.view, e.week)
+        .map(
+          (a) =>
+            `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${escapeHtml(siteUrl + a.path)}" />`,
+        )
+        .join('\n');
+      return (
         `  <url>\n    <loc>${escapeHtml(siteUrl + e.path)}</loc>\n` +
+        `${alternates}\n` +
         `    <estudiar:title>${escapeHtml(e.title)}</estudiar:title>\n` +
-        `    <estudiar:section>${escapeHtml(e.section)}</estudiar:section>\n  </url>`,
-    )
+        `    <estudiar:section>${escapeHtml(e.section)}</estudiar:section>\n  </url>`
+      );
+    })
     .join('\n');
   return (
     '<?xml version="1.0" encoding="UTF-8"?>\n' +
-    `<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:estudiar="${SITEMAP_NS}">\n` +
+    '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" ' +
+    'xmlns:xhtml="http://www.w3.org/1999/xhtml" ' +
+    `xmlns:estudiar="${SITEMAP_NS}">\n` +
     `${body}\n</urlset>\n`
   );
 }
@@ -149,25 +215,30 @@ export function sitemapXml(siteUrl: string, weeks: WeekMeta[]): string {
 // ---------------------------------------------------------------------------
 
 interface PageMeta {
+  lang: Lang;
   title: string;
   description: string;
   canonicalPath: string;
+  /** Página equivalente nos dois idiomas; ausente em 404. */
+  alternate?: { view: ViewMode; week?: number };
   bodyHtml: string;
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
   ogType?: 'website' | 'article';
 }
 
-function courseJsonLd(siteUrl: string, weeks: WeekMeta[]): Record<string, unknown> {
+function courseJsonLd(siteUrl: string, lang: Lang, weeks: WeekMeta[]): Record<string, unknown> {
+  const t = TEXT[lang];
+  const home = siteUrl + viewPath('landing', lang);
   return {
     '@context': 'https://schema.org',
     '@type': 'Course',
-    name: 'EstudIAr — do Data Science à Arquitetura de IA',
-    description: DEFAULT_DESCRIPTION,
-    url: `${siteUrl}/`,
-    inLanguage: 'pt-BR',
+    name: t.courseName,
+    description: t.defaultDescription,
+    url: lang === 'pt' ? `${siteUrl}/` : home,
+    inLanguage: HTML_LANG[lang],
     isAccessibleForFree: true,
-    educationalLevel: 'Intermediário',
+    educationalLevel: t.educationalLevel,
     timeRequired: 'P32W',
     provider: { '@type': 'Organization', name: SITE_NAME, url: `${siteUrl}/` },
     license: 'https://www.apache.org/licenses/LICENSE-2.0',
@@ -176,42 +247,48 @@ function courseJsonLd(siteUrl: string, weeks: WeekMeta[]): Record<string, unknow
       courseMode: 'online',
       courseWorkload: 'P32W',
     },
-    offers: { '@type': 'Offer', price: 0, priceCurrency: 'BRL', category: 'Free' },
+    offers: { '@type': 'Offer', price: 0, priceCurrency: t.currency, category: 'Free' },
     hasPart: weeks.map((w) => ({
       '@type': 'LearningResource',
-      name: `Semana ${pad(w.week)} — ${w.title}`,
-      url: siteUrl + weekPath(w.week),
+      name: `${t.week} ${pad(w.week)} — ${w.title}`,
+      url: siteUrl + weekPath(w.week, lang),
     })),
   };
 }
 
-function weekListHtml(phases: PhaseInfo[], weeks: WeekMeta[]): string {
+function weekListHtml(lang: Lang, phases: PhaseInfo[], weeks: WeekMeta[]): string {
+  const t = TEXT[lang];
   return phases
     .map((p) => {
       const items = weeks
         .filter((w) => w.phase === p.id)
         .map(
           (w) =>
-            `<li><a href="${weekPath(w.week)}">Semana ${pad(w.week)} — ${escapeHtml(w.title)}</a></li>`,
+            `<li><a href="${weekPath(w.week, lang)}">${t.week} ${pad(w.week)} — ${escapeHtml(w.title)}</a></li>`,
         )
         .join('');
-      return `<section><h2>Fase ${p.id} — ${escapeHtml(p.title)}</h2><p>${escapeHtml(p.subtitle)}</p><ul>${items}</ul></section>`;
+      return `<section><h2>${t.phase} ${p.id} — ${escapeHtml(p.title)}</h2><p>${escapeHtml(p.subtitle)}</p><ul>${items}</ul></section>`;
     })
     .join('');
 }
 
 /** Reescreve links relativos da leitura para URLs que funcionam no site. */
-function rewriteReadingLinks(html: string, markdownRelPath: string): string {
+function rewriteReadingLinks(html: string, markdownRelPath: string, lang: Lang): string {
   const baseDir = path.posix.dirname(markdownRelPath);
   return html.replace(/href="([^"]+)"/g, (full, href: string) => {
     if (/^(https?:|mailto:|#)/i.test(href)) return full;
     const [target, hash] = href.split('#');
-    const resolved = path.posix.normalize(path.posix.join(baseDir, target));
-    const weekMatch = resolved.match(/Semana-(\d+)-Conceitos\.md$/);
-    if (weekMatch) return `href="${weekPath(Number(weekMatch[1]))}${hash ? `#${hash}` : ''}"`;
+    const resolved = target.startsWith('/')
+      ? target.replace(/^\/+/, '')
+      : path.posix.normalize(path.posix.join(baseDir, target));
+    const weekMatch = resolved.match(/Semana-(\d+)-Conceitos(\.es)?\.md$/);
+    if (weekMatch) {
+      const targetLang: Lang = weekMatch[2] ? 'es' : lang;
+      return `href="${weekPath(Number(weekMatch[1]), targetLang)}${hash ? `#${hash}` : ''}"`;
+    }
     if (resolved.endsWith('.ipynb')) return `href="${COLAB_BASE}${resolved}"`;
-    if (resolved === 'PLANO_DE_ESTUDO.md' || resolved.endsWith('/PLANO_DE_ESTUDO.md')) {
-      return 'href="/curriculo"';
+    if (/(^|\/)PLANO_DE_ESTUDO(\.es)?\.md$/.test(resolved)) {
+      return `href="${viewPath('curriculum', lang)}"`;
     }
     return `href="${GITHUB_BLOB}${resolved}${hash ? `#${hash}` : ''}"`;
   });
@@ -231,48 +308,53 @@ function extractDescription(markdown: string, fallback: string): string {
 }
 
 async function weekPage(
-  rootDir: string,
+  readContent: (relativePath: string) => Promise<string>,
   siteUrl: string,
+  lang: Lang,
   weeks: WeekMeta[],
   meta: WeekMeta,
 ): Promise<PageMeta> {
-  const markdown = await fs.readFile(path.join(rootDir, meta.conceptRelativePath), 'utf-8');
-  const html = rewriteReadingLinks(await marked.parse(markdown), meta.conceptRelativePath);
-  const title = `Semana ${pad(meta.week)} — ${meta.title} | EstudIAr`;
-  const description = extractDescription(
-    markdown,
-    `Semana ${meta.week} da trilha EstudIAr (${meta.phaseTitle}): ${meta.title}.`,
-  );
+  const t = TEXT[lang];
+  const markdown = await readContent(meta.conceptRelativePath);
+  const html = rewriteReadingLinks(await marked.parse(markdown), meta.conceptRelativePath, lang);
+  const title = `${t.week} ${pad(meta.week)} — ${meta.title} | EstudIAr`;
+  const description = extractDescription(markdown, t.weekFallbackDescription(meta));
   const prev = weeks.find((w) => w.week === meta.week - 1);
   const next = weeks.find((w) => w.week === meta.week + 1);
   const navLinks = [
-    prev ? `<a href="${weekPath(prev.week)}">← Semana ${pad(prev.week)}</a>` : '',
-    '<a href="/curriculo">Currículo</a>',
-    next ? `<a href="${weekPath(next.week)}">Semana ${pad(next.week)} →</a>` : '',
+    prev ? `<a href="${weekPath(prev.week, lang)}">← ${t.week} ${pad(prev.week)}</a>` : '',
+    `<a href="${viewPath('curriculum', lang)}">${t.curriculum}</a>`,
+    next ? `<a href="${weekPath(next.week, lang)}">${t.week} ${pad(next.week)} →</a>` : '',
   ]
     .filter(Boolean)
     .join(' · ');
 
   return {
+    lang,
     title,
     description,
-    canonicalPath: weekPath(meta.week),
+    canonicalPath: weekPath(meta.week, lang),
+    alternate: { view: 'reader', week: meta.week },
     ogType: 'article',
     bodyHtml:
-      `<main><nav><a href="/">EstudIAr</a> · Fase ${meta.phase} — ${escapeHtml(meta.phaseTitle)}</nav>` +
+      `<main><nav><a href="${viewPath('landing', lang)}">EstudIAr</a> · ${t.phase} ${meta.phase} — ${escapeHtml(meta.phaseTitle)}</nav>` +
       `<article>${html}</article>` +
-      `<p>Notebooks no Colab: <a href="${meta.colabExerciseUrl}">exercício</a> · <a href="${meta.colabGabaritoUrl}">gabarito</a></p>` +
+      `<p>${t.notebooksInColab}: <a href="${meta.colabExerciseUrl}">${t.exercise}</a> · <a href="${meta.colabGabaritoUrl}">${t.gabarito}</a></p>` +
       `<nav>${navLinks}</nav></main>`,
     jsonLd: {
       '@context': 'https://schema.org',
       '@type': 'LearningResource',
-      name: `Semana ${pad(meta.week)} — ${meta.title}`,
+      name: `${t.week} ${pad(meta.week)} — ${meta.title}`,
       description,
-      url: siteUrl + weekPath(meta.week),
-      inLanguage: 'pt-BR',
+      url: siteUrl + weekPath(meta.week, lang),
+      inLanguage: HTML_LANG[lang],
       isAccessibleForFree: true,
-      learningResourceType: 'Leitura',
-      isPartOf: { '@type': 'Course', name: 'EstudIAr — do Data Science à Arquitetura de IA', url: `${siteUrl}/` },
+      learningResourceType: t.reading,
+      isPartOf: {
+        '@type': 'Course',
+        name: t.courseName,
+        url: siteUrl + (lang === 'pt' ? '/' : viewPath('landing', lang)),
+      },
     },
   };
 }
@@ -281,12 +363,20 @@ function applyMeta(template: string, siteUrl: string, page: PageMeta): string {
   const url = siteUrl + (page.canonicalPath === '/' ? '/' : page.canonicalPath);
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
+  const alternates = page.alternate
+    ? alternateLinks(page.alternate.view, page.alternate.week).map(
+        (a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${siteUrl}${a.path}" />`,
+      )
+    : [];
+  const ogLocale = page.lang === 'es' ? 'es_ES' : 'pt_BR';
   const head = [
     `<title>${title}</title>`,
     `<meta name="description" content="${description}" />`,
     page.noindex ? '<meta name="robots" content="noindex" />' : '',
     `<link rel="canonical" href="${url}" />`,
+    ...alternates,
     `<meta property="og:type" content="${page.ogType ?? 'website'}" />`,
+    `<meta property="og:locale" content="${ogLocale}" />`,
     `<meta property="og:title" content="${title}" />`,
     `<meta property="og:description" content="${description}" />`,
     `<meta property="og:url" content="${url}" />`,
@@ -300,10 +390,11 @@ function applyMeta(template: string, siteUrl: string, page: PageMeta): string {
     .join('\n    ');
 
   return template
+    .replace(/<html lang="[^"]*">/, `<html lang="${HTML_LANG[page.lang]}">`)
     .replace(/<title>[\s\S]*?<\/title>/, '')
     .replace(/<meta\s+name="description"[\s\S]*?\/>/, '')
     .replace(/<link\s+rel="canonical"[\s\S]*?\/>/, '')
-    .replace(/<meta\s+property="og:(?:type|title|description|url)"[\s\S]*?\/>/g, '')
+    .replace(/<meta\s+property="og:(?:type|locale|title|description|url)"[\s\S]*?\/>/g, '')
     .replace(/<meta\s+name="twitter:(?:title|description)"[\s\S]*?\/>/g, '')
     .replace('</head>', `    ${head}\n  </head>`)
     .replace('<div id="root"></div>', `<div id="root">${page.bodyHtml}</div>`);
@@ -316,41 +407,46 @@ function applyMeta(template: string, siteUrl: string, page: PageMeta): string {
 export async function renderRoute(opts: {
   pathname: string;
   template: string;
-  rootDir: string;
+  readContent: (relativePath: string) => Promise<string>;
   siteUrl: string;
-  phases: PhaseInfo[];
-  weeks: WeekMeta[];
+  curriculum: Curricula;
 }): Promise<{ status: number; html: string }> {
-  const { template, rootDir, siteUrl, phases, weeks } = opts;
-  const clean = opts.pathname.replace(/\/+$/, '') || '/';
+  const { template, readContent, siteUrl, curriculum } = opts;
+  const parsed = parsePath(opts.pathname);
+  const { lang } = parsed;
+  const { phases, weeks } = curriculum[lang];
+  const t = TEXT[lang];
 
-  const weekMatch = clean.match(/^\/semana\/(\d{1,2})$/);
-  if (weekMatch) {
-    const meta = weeks.find((w) => w.week === Number(weekMatch[1]));
+  if (parsed.known && parsed.view === 'reader' && parsed.week) {
+    const meta = weeks.find((w) => w.week === parsed.week);
     if (meta) {
-      const page = await weekPage(rootDir, siteUrl, weeks, meta);
+      const page = await weekPage(readContent, siteUrl, lang, weeks, meta);
       return { status: 200, html: applyMeta(template, siteUrl, page) };
     }
   }
 
-  const route = STATIC_ROUTES.find((r) => r.path === clean);
+  const route = parsed.known
+    ? staticRoutes(lang).find((r) => r.view === parsed.view)
+    : undefined;
   if (route) {
     const showWeeks =
-      route.path === '/' || route.path === '/curriculo' || route.path === '/mapa-do-site';
+      route.view === 'landing' || route.view === 'curriculum' || route.view === 'sitemap';
     const body =
       `<main><h1>${escapeHtml(route.title.replace(/ \| EstudIAr$/, ''))}</h1>` +
       `<p>${escapeHtml(route.description)}</p>` +
-      (showWeeks ? weekListHtml(phases, weeks) : '') +
+      (showWeeks ? weekListHtml(lang, phases, weeks) : '') +
       '</main>';
     return {
       status: 200,
       html: applyMeta(template, siteUrl, {
+        lang,
         title: route.title,
         description: route.description,
-        canonicalPath: route.path,
+        canonicalPath: viewPath(route.view, lang),
+        alternate: { view: route.view },
         bodyHtml: body,
         noindex: route.noindex,
-        jsonLd: showWeeks ? courseJsonLd(siteUrl, weeks) : undefined,
+        jsonLd: showWeeks ? courseJsonLd(siteUrl, lang, weeks) : undefined,
       }),
     };
   }
@@ -358,12 +454,13 @@ export async function renderRoute(opts: {
   return {
     status: 404,
     html: applyMeta(template, siteUrl, {
-      title: 'Página não encontrada | EstudIAr',
-      description: 'Esta página não existe. Veja o currículo das 32 semanas.',
-      canonicalPath: '/',
+      lang,
+      title: t.notFoundTitle,
+      description: t.notFoundDescription,
+      canonicalPath: viewPath('landing', lang),
       noindex: true,
       bodyHtml:
-        '<main><h1>Página não encontrada</h1><p><a href="/">Voltar ao início</a> · <a href="/curriculo">Currículo</a></p></main>',
+        `<main><h1>${t.notFoundHeading}</h1><p><a href="${viewPath('landing', lang)}">${t.backHome}</a> · <a href="${viewPath('curriculum', lang)}">${t.curriculum}</a></p></main>`,
     }),
   };
 }

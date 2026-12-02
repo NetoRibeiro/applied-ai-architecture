@@ -1,4 +1,4 @@
-import express from 'express';
+import express, { type Request } from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -8,181 +8,59 @@ import {
   buildExportFilename,
 } from './export-builder.js';
 import { renderRoute, robotsTxt, sitemapXml } from './seo.js';
-import type {
-  EnvironmentType,
-  ExportScope,
-  NotebookCell,
-  PhaseInfo,
-  SearchHit,
-  ValidationStatus,
-  WeekDetail,
-  WeekMeta,
-} from './src/types.js';
+import { CURRICULUM, TODO_MARKERS } from './curriculum.js';
+import { isLang, localizedFile, type Lang } from './src/i18n/routes.js';
+import type { ExportScope, NotebookCell, SearchHit, WeekDetail } from './src/types.js';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 const ROOT_DIR = __dirname;
 // Endereço público usado no sitemap, no canonical e no Open Graph.
 const SITE_URL = (process.env.SITE_URL || 'https://www.estudiar.cloud').replace(/\/+$/, '');
-const GITHUB_COLAB_BASE =
-  'https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/';
-
-const PHASES: PhaseInfo[] = [
-  {
-    id: 1,
-    slug: '01-Phase-1-Math-and-ML-Core',
-    title: 'Math Foundations e ML Core',
-    subtitle: 'Pipelines, linear algebra, calculus, gradient descent e PyTorch tensors.',
-    weeksRange: 'Semanas 1–4',
-  },
-  {
-    id: 2,
-    slug: '02-Phase-2-Deep-Learning',
-    title: 'Deep Learning e Ecossistema Hugging Face',
-    subtitle: 'Training loops, tokenization, self-attention, mini-GPT e encoders.',
-    weeksRange: 'Semanas 5–10',
-  },
-  {
-    id: 3,
-    slug: '03-Phase-3-Advanced-RAG',
-    title: 'Advanced RAG, Search e Reranking',
-    subtitle: 'Embeddings, HNSW, vector DBs, hybrid search, NDCG e faithfulness.',
-    weeksRange: 'Semanas 11–16',
-  },
-  {
-    id: 4,
-    slug: '04-Phase-4-Fine-Tuning',
-    title: 'Parameter-Efficient Fine-Tuning (PEFT)',
-    subtitle: 'Instruction datasets, LoRA do zero, QLoRA 4-bit, avaliação e DPO.',
-    weeksRange: 'Semanas 17–22',
-  },
-  {
-    id: 5,
-    slug: '05-Phase-5-MLOps-and-Agents',
-    title: 'MLOps, Deployment e Agent-First Products',
-    subtitle: 'Model serving, batching, MLflow, observability, guardrails e structured outputs.',
-    weeksRange: 'Semanas 23–26',
-  },
-  {
-    id: 6,
-    slug: '06-Phase-6-Causal-Inference',
-    title: 'Causal Inference e Experimentation',
-    subtitle: 'Cluster A/B tests, Difference-in-Differences, PSM, IV e Synthetic Control.',
-    weeksRange: 'Semanas 27–30',
-  },
-  {
-    id: 7,
-    slug: '07-Phase-7-Governance-and-Scale',
-    title: 'Governance e Engineering at Scale',
-    subtitle: 'ADRs, RFCs, reprodutibilidade com um comando, OEC e capstone final.',
-    weeksRange: 'Semanas 31–32',
-  },
-];
-
-interface RawWeekDef {
-  week: number;
-  phase: number;
-  title: string;
-  environment: EnvironmentType;
-  subFolder?: string;
-  labId?: string;
-  labTitle?: string;
+function langOf(req: Request): Lang {
+  const raw = String(req.query.lang ?? '');
+  return isLang(raw) ? raw : 'pt';
 }
 
-const WEEK_DEFS: RawWeekDef[] = [
-  { week: 1, phase: 1, title: 'Scikit-Learn Pipelines e o Accuracy Paradox', environment: 'CPU', subFolder: '01-sklearn-pipelines', labId: 'threshold-cost', labTitle: 'Accuracy Paradox & Cost-Sensitive Thresholding' },
-  { week: 2, phase: 1, title: 'A Geometria dos Dados: Linear Algebra com NumPy', environment: 'CPU', subFolder: '02-linear-algebra-numpy', labId: 'vector-cosine', labTitle: 'Vector Geometry & Cosine Similarity' },
-  { week: 3, phase: 1, title: 'O Motor do Aprendizado: Calculus e Gradient Descent', environment: 'CPU', subFolder: '03-calculus-gradient', labId: 'gradient-descent', labTitle: 'Gradient Descent & Learning Rate Stability' },
-  { week: 4, phase: 1, title: 'A Ponte para Tensors: PyTorch e Autograd', environment: 'T4 GPU', subFolder: '04-pytorch-tensors' },
-  { week: 5, phase: 2, title: 'O Training Loop: nn.Module, DataLoader e MLP', environment: 'CPU' },
-  { week: 6, phase: 2, title: 'Tokenization, Embeddings e um Bigram Language Model', environment: 'CPU' },
-  { week: 7, phase: 2, title: 'Self-Attention do Zero', environment: 'CPU' },
-  { week: 8, phase: 2, title: 'Montando um Mini-GPT', environment: 'T4 GPU' },
-  { week: 9, phase: 2, title: 'Hugging Face por Dentro: Tokenizers, Hidden States e Generation', environment: 'T4 GPU' },
-  { week: 10, phase: 2, title: 'Projeto: Fine-Tuning de um Encoder com Training Loop Manual', environment: 'T4 GPU' },
-  { week: 11, phase: 3, title: 'Embeddings e Semantic Search (Exact vs. HNSW)', environment: 'T4 GPU', labId: 'vector-cosine', labTitle: 'Vector Geometry & Cosine Similarity' },
-  { week: 12, phase: 3, title: 'Vector Databases: Qdrant, pgvector e Metadata Filtering', environment: 'CPU' },
-  { week: 13, phase: 3, title: 'Chunking e o Primeiro RAG Pipeline', environment: 'T4 GPU' },
-  { week: 14, phase: 3, title: 'Hybrid Search e Multi-Stage Reranking', environment: 'T4 GPU' },
-  { week: 15, phase: 3, title: 'Ranking Metrics: Recall@K, MRR e NDCG', environment: 'CPU', labId: 'ranking-metrics', labTitle: 'RAG Ranking Metrics (Recall@K, MRR, NDCG@K)' },
-  { week: 16, phase: 3, title: 'RAG Evaluation: Faithfulness, Context e Capstone', environment: 'T4 GPU' },
-  { week: 17, phase: 4, title: 'Instruction Dataset Engineering (JSONL)', environment: 'CPU' },
-  { week: 18, phase: 4, title: 'LoRA do Zero: a Matemática do Low Rank', environment: 'CPU' },
-  { week: 19, phase: 4, title: 'Fine-Tuning com PEFT/LoRA', environment: 'T4 GPU' },
-  { week: 20, phase: 4, title: 'QLoRA: 4-bit Quantization', environment: 'T4 GPU' },
-  { week: 21, phase: 4, title: 'Avaliando o Fine-Tuned Model', environment: 'T4 GPU' },
-  { week: 22, phase: 4, title: 'Preference Alignment: DPO do Zero', environment: 'T4 GPU' },
-  { week: 23, phase: 5, title: 'Model Serving: Latency, Throughput e Batching', environment: 'T4 GPU', labId: 'llm-serving', labTitle: 'LLM Serving, KV-Cache & Batching Planner' },
-  { week: 24, phase: 5, title: 'Experiment Tracking e Model Registry com MLflow', environment: 'CPU' },
-  { week: 25, phase: 5, title: 'Observability e Guardrails', environment: 'CPU' },
-  { week: 26, phase: 5, title: 'Agent-First Analytics: Structured Outputs para Agents', environment: 'CPU' },
-  { week: 27, phase: 6, title: 'A/B Tests, Statistical Power e Spillover em Redes', environment: 'CPU' },
-  { week: 28, phase: 6, title: 'Difference-in-Differences (DiD)', environment: 'CPU' },
-  { week: 29, phase: 6, title: 'Propensity Score Matching e Instrumental Variables', environment: 'CPU' },
-  { week: 30, phase: 6, title: 'Synthetic Control', environment: 'CPU' },
-  { week: 31, phase: 7, title: 'RFCs, ADRs e Reproducibility com um Comando', environment: 'CPU' },
-  { week: 32, phase: 7, title: 'OEC: a Métrica Certa e o Capstone Final', environment: 'CPU' },
-];
+const MSG = {
+  pt: {
+    invalidWeek: 'Semana inválida. Escolha entre 1 e 32.',
+    weekNotFound: 'Semana não encontrada.',
+    weekLoadFailed: 'Não foi possível carregar os arquivos desta semana.',
+    templatesFailed: 'Erro ao carregar templates.',
+    invalidScope: 'Escopo inválido. Use week, phase ou full.',
+    invalidPhase: 'Fase inválida. Escolha entre 1 e 7.',
+    exportFailed: 'Não foi possível gerar o conteúdo para exportação.',
+    epubFailed: 'Não foi possível gerar o arquivo EPUB.',
+  },
+  es: {
+    invalidWeek: 'Semana no válida. Elige entre 1 y 32.',
+    weekNotFound: 'Semana no encontrada.',
+    weekLoadFailed: 'No fue posible cargar los archivos de esta semana.',
+    templatesFailed: 'Error al cargar las plantillas.',
+    invalidScope: 'Alcance no válido. Usa week, phase o full.',
+    invalidPhase: 'Fase no válida. Elige entre 1 y 7.',
+    exportFailed: 'No fue posible generar el contenido para exportar.',
+    epubFailed: 'No fue posible generar el archivo EPUB.',
+  },
+} satisfies Record<Lang, Record<string, string>>;
 
-const SUBSTITUTE_WEEKS = new Set([9, 11, 13, 14, 16, 19, 21, 22, 23]);
-const SYNTAX_ONLY_WEEKS = new Set([10, 20]);
-
-function getValidationInfo(week: number): { status: ValidationStatus; note?: string } {
-  if (SYNTAX_ONLY_WEEKS.has(week)) {
-    return {
-      status: 'Syntax Verified',
-      note: week === 10
-        ? 'Requer download do dataset AG News no Colab.'
-        : 'Parte B (QLoRA com bitsandbytes) requer GPU CUDA.',
-    };
+/**
+ * Lê um arquivo de conteúdo. Se a versão em espanhol (`x.es.md`) ainda não
+ * existir, devolve a original em português.
+ */
+async function readContent(relativePath: string): Promise<string> {
+  try {
+    return await fs.readFile(path.join(ROOT_DIR, relativePath), 'utf-8');
+  } catch (error) {
+    const fallback = relativePath.replace(/\.es(\.[a-z]+)$/i, '$1');
+    if (fallback === relativePath) throw error;
+    return fs.readFile(path.join(ROOT_DIR, fallback), 'utf-8');
   }
-  if (SUBSTITUTE_WEEKS.has(week)) {
-    return {
-      status: 'Substitute Model Validated',
-      note: 'Validado com modelo mínimo substituto; execute na T4 GPU para resultados completos.',
-    };
-  }
-  if (week === 12) {
-    return {
-      status: 'End-to-End Validated',
-      note: 'Executado de ponta a ponta (exceto célula opcional de pgvector).',
-    };
-  }
-  return { status: 'End-to-End Validated' };
 }
 
-function buildWeekMeta(def: RawWeekDef): WeekMeta {
-  const phase = PHASES.find((p) => p.id === def.phase)!;
-  const pad = String(def.week).padStart(2, '0');
-  const baseDir = def.subFolder ? `${phase.slug}/${def.subFolder}` : phase.slug;
-  const conceptRelativePath = `${baseDir}/docs/Semana-${pad}-Conceitos.md`;
-  const exerciseRelativePath = `${baseDir}/notebooks/semana_${pad}_exercicio.ipynb`;
-  const gabaritoRelativePath = `${baseDir}/notebooks/semana_${pad}_gabarito.ipynb`;
-  const val = getValidationInfo(def.week);
-
-  return {
-    week: def.week,
-    phase: def.phase,
-    phaseTitle: phase.title,
-    title: def.title,
-    environment: def.environment,
-    validationStatus: val.status,
-    validationNote: val.note,
-    colabExerciseUrl: GITHUB_COLAB_BASE + exerciseRelativePath,
-    colabGabaritoUrl: GITHUB_COLAB_BASE + gabaritoRelativePath,
-    conceptRelativePath,
-    exerciseRelativePath,
-    gabaritoRelativePath,
-    hasInteractiveLab: Boolean(def.labId),
-    labId: def.labId,
-    labTitle: def.labTitle,
-  };
-}
-
-const WEEKS_META: WeekMeta[] = WEEK_DEFS.map(buildWeekMeta);
-
-async function parseNotebook(filePath: string): Promise<NotebookCell[]> {
-  const raw = await fs.readFile(filePath, 'utf-8');
+async function parseNotebook(relativePath: string): Promise<NotebookCell[]> {
+  const raw = await readContent(relativePath);
   const parsed = JSON.parse(raw) as {
     cells?: Array<{
       id?: string;
@@ -200,7 +78,7 @@ async function parseNotebook(filePath: string): Promise<NotebookCell[]> {
       id: cell.id ?? `cell-${index}`,
       cellType,
       source: sourceText,
-      hasTodo: sourceText.includes('# [SEU CÓDIGO AQUI]'),
+      hasTodo: TODO_MARKERS.some((m) => sourceText.includes(m)),
     };
   });
 }
@@ -216,7 +94,7 @@ async function startServer() {
   });
 
   app.get('/sitemap.xml', (_req, res) => {
-    res.type('application/xml').send(sitemapXml(SITE_URL, WEEKS_META));
+    res.type('application/xml').send(sitemapXml(SITE_URL, CURRICULUM));
   });
 
   app.get('/api/health', (_req, res) => {
@@ -294,31 +172,29 @@ async function startServer() {
     res.json({ firebase });
   });
 
-  app.get('/api/curriculum', (_req, res) => {
-    res.json({
-      phases: PHASES,
-      weeks: WEEKS_META,
-    });
+  app.get('/api/curriculum', (req, res) => {
+    res.json(CURRICULUM[langOf(req)]);
   });
 
   app.get('/api/week/:num', async (req, res) => {
+    const lang = langOf(req);
     const num = Number.parseInt(req.params.num, 10);
     if (!Number.isInteger(num) || num < 1 || num > 32) {
-      res.status(400).json({ error: 'Semana inválida. Escolha entre 1 e 32.' });
+      res.status(400).json({ error: MSG[lang].invalidWeek });
       return;
     }
 
-    const meta = WEEKS_META.find((w) => w.week === num);
+    const meta = CURRICULUM[lang].weeks.find((w) => w.week === num);
     if (!meta) {
-      res.status(404).json({ error: 'Semana não encontrada.' });
+      res.status(404).json({ error: MSG[lang].weekNotFound });
       return;
     }
 
     try {
       const [conceptMarkdown, exerciseCells, gabaritoCells] = await Promise.all([
-        fs.readFile(path.join(ROOT_DIR, meta.conceptRelativePath), 'utf-8'),
-        parseNotebook(path.join(ROOT_DIR, meta.exerciseRelativePath)),
-        parseNotebook(path.join(ROOT_DIR, meta.gabaritoRelativePath)),
+        readContent(meta.conceptRelativePath),
+        parseNotebook(meta.exerciseRelativePath),
+        parseNotebook(meta.gabaritoRelativePath),
       ]);
 
       const payload: WeekDetail = {
@@ -330,31 +206,31 @@ async function startServer() {
       res.json(payload);
     } catch (error) {
       console.error(`Failed loading week ${num}:`, error);
-      res.status(500).json({ error: 'Não foi possível carregar os arquivos desta semana.' });
+      res.status(500).json({ error: MSG[lang].weekLoadFailed });
     }
   });
 
-  app.get('/api/templates', async (_req, res) => {
+  app.get('/api/templates', async (req, res) => {
+    const lang = langOf(req);
     try {
       const [adrTemplate, rfcTemplate, logbookTemplate] = await Promise.all([
-        fs.readFile(
-          path.join(ROOT_DIR, '07-Phase-7-Governance-and-Scale/docs/templates/ADR-template.md'),
-          'utf-8',
+        readContent(
+          localizedFile('07-Phase-7-Governance-and-Scale/docs/templates/ADR-template.md', lang),
         ),
-        fs.readFile(
-          path.join(ROOT_DIR, '07-Phase-7-Governance-and-Scale/docs/templates/RFC-template.md'),
-          'utf-8',
+        readContent(
+          localizedFile('07-Phase-7-Governance-and-Scale/docs/templates/RFC-template.md', lang),
         ),
-        fs.readFile(path.join(ROOT_DIR, 'LOGBOOK.md'), 'utf-8'),
+        readContent(localizedFile('LOGBOOK.md', lang)),
       ]);
       res.json({ adrTemplate, rfcTemplate, logbookTemplate });
     } catch (error) {
       console.error('Failed loading templates:', error);
-      res.status(500).json({ error: 'Erro ao carregar templates.' });
+      res.status(500).json({ error: MSG[lang].templatesFailed });
     }
   });
 
   app.get('/api/search', async (req, res) => {
+    const lang = langOf(req);
     const query = String(req.query.q ?? '').trim();
     if (query.length < 2) {
       res.json({ hits: [] });
@@ -365,9 +241,9 @@ async function startServer() {
     const hits: SearchHit[] = [];
 
     await Promise.all(
-      WEEKS_META.map(async (meta) => {
+      CURRICULUM[lang].weeks.map(async (meta) => {
         try {
-          const text = await fs.readFile(path.join(ROOT_DIR, meta.conceptRelativePath), 'utf-8');
+          const text = await readContent(meta.conceptRelativePath);
           const lower = text.toLowerCase();
           const titleMatch = meta.title.toLowerCase().includes(qLower);
           const idx = lower.indexOf(qLower);
@@ -407,7 +283,7 @@ async function startServer() {
     res.json({ hits: hits.slice(0, 12) });
   });
 
-  function parseExportParams(query: Record<string, unknown>): {
+  function parseExportParams(query: Record<string, unknown>, lang: Lang): {
     scope: ExportScope;
     phase: number;
     week: number;
@@ -415,15 +291,15 @@ async function startServer() {
   } | { error: string } {
     const rawScope = String(query.scope ?? 'full').trim();
     if (rawScope !== 'week' && rawScope !== 'phase' && rawScope !== 'full') {
-      return { error: 'Escopo inválido. Use week, phase ou full.' };
+      return { error: MSG[lang].invalidScope };
     }
     const phase = Number.parseInt(String(query.phase ?? '1'), 10);
     if (rawScope === 'phase' && (!Number.isInteger(phase) || phase < 1 || phase > 7)) {
-      return { error: 'Fase inválida. Escolha entre 1 e 7.' };
+      return { error: MSG[lang].invalidPhase };
     }
     const week = Number.parseInt(String(query.week ?? '1'), 10);
     if (rawScope === 'week' && (!Number.isInteger(week) || week < 1 || week > 32)) {
-      return { error: 'Semana inválida. Escolha entre 1 e 32.' };
+      return { error: MSG[lang].invalidWeek };
     }
     const includeNotebooks = String(query.includeNotebooks ?? 'true') !== 'false';
     return {
@@ -435,7 +311,8 @@ async function startServer() {
   }
 
   app.get('/api/export/bundle', async (req, res) => {
-    const parsed = parseExportParams(req.query as Record<string, unknown>);
+    const lang = langOf(req);
+    const parsed = parseExportParams(req.query as Record<string, unknown>, lang);
     if ('error' in parsed) {
       res.status(400).json({ error: parsed.error });
       return;
@@ -443,21 +320,21 @@ async function startServer() {
 
     try {
       const bundle = await buildExportBundle(
-        ROOT_DIR,
-        PHASES,
-        WEEKS_META,
+        CURRICULUM[lang],
+        readContent,
         parseNotebook,
-        parsed,
+        { ...parsed, lang },
       );
       res.json(bundle);
     } catch (error) {
       console.error('Failed building export bundle:', error);
-      res.status(500).json({ error: 'Não foi possível gerar o conteúdo para exportação.' });
+      res.status(500).json({ error: MSG[lang].exportFailed });
     }
   });
 
   app.get('/api/export/epub', async (req, res) => {
-    const parsed = parseExportParams(req.query as Record<string, unknown>);
+    const lang = langOf(req);
+    const parsed = parseExportParams(req.query as Record<string, unknown>, lang);
     if ('error' in parsed) {
       res.status(400).json({ error: parsed.error });
       return;
@@ -465,11 +342,10 @@ async function startServer() {
 
     try {
       const bundle = await buildExportBundle(
-        ROOT_DIR,
-        PHASES,
-        WEEKS_META,
+        CURRICULUM[lang],
+        readContent,
         parseNotebook,
-        parsed,
+        { ...parsed, lang },
       );
       const epubBuffer = await buildEpubBuffer(bundle);
       const filename = buildExportFilename(
@@ -477,13 +353,14 @@ async function startServer() {
         'epub',
         parsed.phase,
         parsed.week,
+        lang,
       );
       res.setHeader('Content-Type', 'application/epub+zip');
       res.setHeader('Content-Disposition', `attachment; filename="${filename}"`);
       res.send(epubBuffer);
     } catch (error) {
       console.error('Failed generating EPUB export:', error);
-      res.status(500).json({ error: 'Não foi possível gerar o arquivo EPUB.' });
+      res.status(500).json({ error: MSG[lang].epubFailed });
     }
   });
 
@@ -514,10 +391,9 @@ async function startServer() {
         const { status, html } = await renderRoute({
           pathname: req.path,
           template,
-          rootDir: ROOT_DIR,
+          readContent,
           siteUrl: SITE_URL,
-          phases: PHASES,
-          weeks: WEEKS_META,
+          curriculum: CURRICULUM,
         });
         res.status(status).type('html').send(html);
       } catch {

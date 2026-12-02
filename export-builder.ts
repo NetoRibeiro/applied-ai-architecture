@@ -1,7 +1,7 @@
-import fs from 'node:fs/promises';
 import path from 'node:path';
 import JSZip from 'jszip';
 import { marked } from 'marked';
+import { HTML_LANG, type Lang } from './src/i18n/routes.js';
 import type {
   ExportBundlePayload,
   ExportChapter,
@@ -11,7 +11,110 @@ import type {
   WeekMeta,
 } from './src/types.js';
 
-const BOOK_TITLE = 'Do Analista ou Cientista de Dados ao Arquiteto de IA com Google Colab';
+const pad2 = (n: number) => String(n).padStart(2, '0');
+
+/** Textos do livro exportado (PDF/EPUB) nas duas línguas. */
+const BOOK = {
+  pt: {
+    title: 'Do Analista ou Cientista de Dados ao Arquiteto de IA com Google Colab',
+    readingHeaderMarker: 'Leitura de conceito',
+    prevWeekPrefix: '[← Semana',
+    planPrefix: '[Plano de Estudo',
+    practiceHeading: '## Prática da semana',
+    exercises: 'Exercícios',
+    gabarito: 'Gabarito',
+    opensInColab: '(abre no Google Colab)',
+    gabaritoAppendixRef: (pad: string) =>
+      `; o código resolvido e o teste prático de entrevista também estão no [apêndice](#gabarito-${pad}).`,
+    gabaritoTitle: (pad: string, title: string) => `Gabarito da Semana ${pad} — ${title}`,
+    gabaritoIntro: (first: string, file: string, url: string, pad: string) =>
+      `*${first}*. Notebook original: [\`${file}\`](${url}). Leitura de conceito: [Semana ${pad}](#semana-${pad}).`,
+    weekLabel: (pad: string) => `Semana ${pad}`,
+    weekTitle: (pad: string, title: string) => `Semana ${pad} — ${title}`,
+    phaseLabel: (id: number) => `Fase ${id}`,
+    howToUse: 'Como usar este material',
+    introFull:
+      'Este volume reúne o conteúdo completo da trilha **Enterprise AI Architect — Foundations**: **32 semanas** organizadas em **7 fases**, cobrindo desde fundamentos matemáticos e pipelines clássicos até Deep Learning, RAG avançado, Fine-Tuning (PEFT/QLoRA/DPO), MLOps, Causal Inference e Governança em escala.',
+    introPhase: (p: PhaseInfo) =>
+      `Este volume reúne as leituras de conceito da **Fase ${p.id} — ${p.title}** (${p.weeksRange}), parte da trilha *Enterprise AI Architect — Foundations*.`,
+    introWeek: (w: WeekMeta) =>
+      `Este caderno reúne o estudo completo da **Semana ${pad2(w.week)} — ${w.title}** (Fase ${w.phase}: ${w.phaseTitle}), incluindo leitura conceitual, perguntas de autoavaliação, simulação de entrevista técnica e entregável prático.`,
+    languageNote:
+      'O texto é em português, mantendo termos técnicos, nomes de funções e bibliotecas em inglês — exatamente como aparecem em papers, documentações oficiais e entrevistas técnicas.',
+    roadmapHeading: '## Roteiro incluído nesta edição',
+    roadmapHeader: '| Semana | Fase | Tema | Ambiente |',
+    structureHeading: '## Estrutura de cada capítulo',
+    structureText:
+      'Cada semana segue um ciclo consistente: objetivo, relevância para um AI Architect, conceitos centrais, erros comuns, referências recomendadas, perguntas de autoavaliação, perguntas de entrevistador técnico e entregável.',
+    appendixNote:
+      'Ao final do material, o **Apêndice de Notebooks & Gabaritos** traz o código resolvido e os **Testes Práticos de Entrevista (Live Coding)** de cada semana selecionada.',
+    repoNote: 'Repositório oficial aberto (Apache 2.0): <https://github.com/NetoRibeiro/applied-ai-architecture>.',
+    coverKicker: 'ENTERPRISE AI ARCHITECT · TRILHA DE 32 SEMANAS',
+    invalidWeek: 'Semana inválida para exportação',
+    invalidPhase: 'Fase inválida para exportação',
+    fullScope: 'Edição Completa · Fases 1 a 7',
+    fullRange: 'Semanas 1 a 32',
+    fullSubtitle: 'Trilha Completa de Arquitetura de IA Aplicada',
+    appendixTitle: 'Apêndice: Notebooks & Gabaritos',
+    appendixText:
+      'O código resolvido de cada semana (incluindo os **Testes Práticos de Entrevista / Live Coding**), para conferir **depois** de tentar o notebook de exercícios. Os gráficos e saídas completas aparecem quando você executa o notebook no Google Colab.',
+    cover: 'Capa',
+    toc: 'Sumário',
+    fileWeek: 'semana',
+    filePhase: 'fase',
+    fileFull: 'completo-32-semanas',
+  },
+  es: {
+    title: 'Del Analista o Científico de Datos al Arquitecto de IA con Google Colab',
+    readingHeaderMarker: 'Lectura de conceptos',
+    prevWeekPrefix: '[← Semana',
+    planPrefix: '[Plan de estudio',
+    practiceHeading: '## Práctica de la semana',
+    exercises: 'Ejercicios',
+    gabarito: 'Solucionario',
+    opensInColab: '(se abre en Google Colab)',
+    gabaritoAppendixRef: (pad: string) =>
+      `; el código resuelto y la prueba práctica de entrevista también están en el [apéndice](#gabarito-${pad}).`,
+    gabaritoTitle: (pad: string, title: string) => `Solucionario de la Semana ${pad} — ${title}`,
+    gabaritoIntro: (first: string, file: string, url: string, pad: string) =>
+      `*${first}*. Notebook original: [\`${file}\`](${url}). Lectura de conceptos: [Semana ${pad}](#semana-${pad}).`,
+    weekLabel: (pad: string) => `Semana ${pad}`,
+    weekTitle: (pad: string, title: string) => `Semana ${pad} — ${title}`,
+    phaseLabel: (id: number) => `Fase ${id}`,
+    howToUse: 'Cómo usar este material',
+    introFull:
+      'Este volumen reúne el contenido completo de la ruta **Enterprise AI Architect — Foundations**: **32 semanas** organizadas en **7 fases**, desde los fundamentos matemáticos y los pipelines clásicos hasta Deep Learning, RAG avanzado, Fine-Tuning (PEFT/QLoRA/DPO), MLOps, Causal Inference y Gobernanza a escala.',
+    introPhase: (p: PhaseInfo) =>
+      `Este volumen reúne las lecturas de conceptos de la **Fase ${p.id} — ${p.title}** (${p.weeksRange}), parte de la ruta *Enterprise AI Architect — Foundations*.`,
+    introWeek: (w: WeekMeta) =>
+      `Este cuaderno reúne el estudio completo de la **Semana ${pad2(w.week)} — ${w.title}** (Fase ${w.phase}: ${w.phaseTitle}), con la lectura de conceptos, preguntas de autoevaluación, simulación de entrevista técnica y entregable práctico.`,
+    languageNote:
+      'El texto está en español y mantiene en inglés los términos técnicos y los nombres de funciones y bibliotecas, tal como aparecen en papers, documentación oficial y entrevistas técnicas.',
+    roadmapHeading: '## Contenido de esta edición',
+    roadmapHeader: '| Semana | Fase | Tema | Entorno |',
+    structureHeading: '## Estructura de cada capítulo',
+    structureText:
+      'Cada semana sigue el mismo ciclo: objetivo, relevancia para un AI Architect, conceptos centrales, errores comunes, referencias recomendadas, preguntas de autoevaluación, preguntas del entrevistador técnico y entregable.',
+    appendixNote:
+      'Al final del material, el **Apéndice de Notebooks y Solucionarios** trae el código resuelto y las **Pruebas Prácticas de Entrevista (Live Coding)** de cada semana seleccionada.',
+    repoNote: 'Repositorio oficial abierto (Apache 2.0): <https://github.com/NetoRibeiro/applied-ai-architecture>.',
+    coverKicker: 'ENTERPRISE AI ARCHITECT · RUTA DE 32 SEMANAS',
+    invalidWeek: 'Semana no válida para exportar',
+    invalidPhase: 'Fase no válida para exportar',
+    fullScope: 'Edición Completa · Fases 1 a 7',
+    fullRange: 'Semanas 1 a 32',
+    fullSubtitle: 'Ruta Completa de Arquitectura de IA Aplicada',
+    appendixTitle: 'Apéndice: Notebooks y Solucionarios',
+    appendixText:
+      'El código resuelto de cada semana (incluidas las **Pruebas Prácticas de Entrevista / Live Coding**), para revisarlo **después** de intentar el notebook de ejercicios. Los gráficos y las salidas completas aparecen cuando ejecutas el notebook en Google Colab.',
+    cover: 'Portada',
+    toc: 'Índice',
+    fileWeek: 'semana',
+    filePhase: 'fase',
+    fileFull: 'completo-32-semanas',
+  },
+};
+
 const BOOK_AUTHOR = 'Neto Ribeiro';
 const GITHUB_BLOB_BASE = 'https://github.com/NetoRibeiro/applied-ai-architecture/blob/main/';
 const COLAB_BLOB_BASE =
@@ -27,6 +130,7 @@ export interface ExportOptions {
   phase?: number;
   week?: number;
   includeNotebooks: boolean;
+  lang: Lang;
 }
 
 function escapeXml(value: string): string {
@@ -90,8 +194,8 @@ function fixMarkdownLinks(
   inBookReadingMap: Map<string, string>,
 ): string {
   const withoutBadges = markdown.replace(
-    /\[!\[Abrir no Colab\]\([^)]*\)\]\(([^)]*)\)/g,
-    '[Abrir no Colab]($1)',
+    /\[!\[(Abrir (?:no|en) Colab)\]\([^)]*\)\]\(([^)]*)\)/g,
+    '[$1]($2)',
   );
   return withoutBadges.replace(
     /(?<!!)\[([^\]]*)\]\(([^)\s]+)\)/g,
@@ -105,17 +209,19 @@ function cleanReadingMarkdown(
   meta: WeekMeta,
   inBookReadingMap: Map<string, string>,
   includeNotebooks: boolean,
+  lang: Lang,
 ): string {
+  const tx = BOOK[lang];
   const pad = String(meta.week).padStart(2, '0');
   const lines = rawMarkdown.split(/\r?\n/);
   const filtered: string[] = [];
 
   for (let i = 0; i < lines.length; i += 1) {
     const line = lines[i];
-    if (line.startsWith('**Fase ') && line.includes('Leitura de conceito')) {
+    if (line.startsWith('**Fase ') && line.includes(tx.readingHeaderMarker)) {
       continue;
     }
-    if (line.startsWith('[← Semana') || line.startsWith('[Plano de Estudo')) {
+    if (line.startsWith(tx.prevWeekPrefix) || line.startsWith(tx.planPrefix)) {
       continue;
     }
     filtered.push(line);
@@ -125,19 +231,17 @@ function cleanReadingMarkdown(
 
   const exName = path.basename(meta.exerciseRelativePath);
   const gabName = path.basename(meta.gabaritoRelativePath);
-  const gabaritoRef = includeNotebooks
-    ? `; o código resolvido e o teste prático de entrevista também estão no [apêndice](#gabarito-${pad}).`
-    : '.';
+  const gabaritoRef = includeNotebooks ? tx.gabaritoAppendixRef(pad) : '.';
 
   const practiceBullets =
-    `- **Exercícios:** [\`${exName}\`](${meta.colabExerciseUrl}) (abre no Google Colab)\n` +
-    `- **Gabarito:** [\`${gabName}\`](${meta.colabGabaritoUrl}) (abre no Google Colab)${gabaritoRef}\n`;
+    `- **${tx.exercises}:** [\`${exName}\`](${meta.colabExerciseUrl}) ${tx.opensInColab}\n` +
+    `- **${tx.gabarito}:** [\`${gabName}\`](${meta.colabGabaritoUrl}) ${tx.opensInColab}${gabaritoRef}\n`;
 
   text = text.replace(
     /\| Notebook \| Abrir \|\r?\n\|---\|---\|\r?\n(?:\|.*\|\r?\n?)+/g,
     practiceBullets,
   );
-  text = text.replace(/\n---\n\n## Prática da semana/g, '\n\n## Prática da semana');
+  text = text.split(`\n---\n\n${tx.practiceHeading}`).join(`\n\n${tx.practiceHeading}`);
 
   return fixMarkdownLinks(text, meta.conceptRelativePath, inBookReadingMap);
 }
@@ -146,7 +250,9 @@ function buildGabaritoMarkdown(
   meta: WeekMeta,
   cells: NotebookCell[],
   inBookReadingMap: Map<string, string>,
+  lang: Lang,
 ): string {
+  const tx = BOOK[lang];
   const pad = String(meta.week).padStart(2, '0');
   const firstHeading =
     cells[0]?.source
@@ -157,8 +263,8 @@ function buildGabaritoMarkdown(
 
   const gabName = path.basename(meta.gabaritoRelativePath);
   const parts: string[] = [
-    `# Gabarito da Semana ${pad} — ${meta.title}`,
-    `*${firstHeading}*. Notebook original: [\`${gabName}\`](${meta.colabGabaritoUrl}). Leitura de conceito: [Semana ${pad}](#semana-${pad}).`,
+    `# ${tx.gabaritoTitle(pad, meta.title)}`,
+    tx.gabaritoIntro(firstHeading, gabName, meta.colabGabaritoUrl, pad),
   ];
 
   for (const cell of cells.slice(1)) {
@@ -180,52 +286,39 @@ function buildIntroMarkdown(
   selectedPhase: PhaseInfo | undefined,
   selectedWeeks: WeekMeta[],
   includeNotebooks: boolean,
+  lang: Lang,
 ): string {
-  const lines: string[] = ['# Como usar este material'];
+  const tx = BOOK[lang];
+  const lines: string[] = [`# ${tx.howToUse}`];
 
   if (scope === 'full') {
-    lines.push(
-      `Este volume reúne o conteúdo completo da trilha **Enterprise AI Architect — Foundations**: **32 semanas** organizadas em **7 fases**, cobrindo desde fundamentos matemáticos e pipelines clássicos até Deep Learning, RAG avançado, Fine-Tuning (PEFT/QLoRA/DPO), MLOps, Causal Inference e Governança em escala.`,
-    );
+    lines.push(tx.introFull);
   } else if (scope === 'phase' && selectedPhase) {
-    lines.push(
-      `Este volume reúne as leituras de conceito da **Fase ${selectedPhase.id} — ${selectedPhase.title}** (${selectedPhase.weeksRange}), parte da trilha *Enterprise AI Architect — Foundations*.`,
-    );
+    lines.push(tx.introPhase(selectedPhase));
     lines.push(`${selectedPhase.subtitle}`);
   } else if (selectedWeeks[0]) {
-    const w = selectedWeeks[0];
-    lines.push(
-      `Este caderno reúne o estudo completo da **Semana ${String(w.week).padStart(2, '0')} — ${w.title}** (Fase ${w.phase}: ${w.phaseTitle}), incluindo leitura conceitual, perguntas de autoavaliação, simulação de entrevista técnica e entregável prático.`,
-    );
+    lines.push(tx.introWeek(selectedWeeks[0]));
   }
 
-  lines.push(
-    'O texto é em português, mantendo termos técnicos, nomes de funções e bibliotecas em inglês — exatamente como aparecem em papers, documentações oficiais e entrevistas técnicas.',
-  );
+  lines.push(tx.languageNote);
 
-  lines.push('## Roteiro incluído nesta edição');
-  lines.push('| Semana | Fase | Tema | Ambiente |');
+  lines.push(tx.roadmapHeading);
+  lines.push(tx.roadmapHeader);
   lines.push('|---|---|---|---|');
   for (const w of selectedWeeks) {
     lines.push(
-      `| Semana ${String(w.week).padStart(2, '0')} | Fase ${w.phase} | ${w.title} | ${w.environment} |`,
+      `| ${tx.weekLabel(pad2(w.week))} | ${tx.phaseLabel(w.phase)} | ${w.title} | ${w.environment} |`,
     );
   }
 
-  lines.push('## Estrutura de cada capítulo');
-  lines.push(
-    'Cada semana segue um ciclo consistente: objetivo, relevância para um AI Architect, conceitos centrais, erros comuns, referências recomendadas, perguntas de autoavaliação, perguntas de entrevistador técnico e entregável.',
-  );
+  lines.push(tx.structureHeading);
+  lines.push(tx.structureText);
 
   if (includeNotebooks) {
-    lines.push(
-      'Ao final do material, o **Apêndice de Notebooks & Gabaritos** traz o código resolvido e os **Testes Práticos de Entrevista (Live Coding)** de cada semana selecionada.',
-    );
+    lines.push(tx.appendixNote);
   }
 
-  lines.push(
-    `Repositório oficial aberto (Apache 2.0): <https://github.com/NetoRibeiro/applied-ai-architecture>.`,
-  );
+  lines.push(tx.repoNote);
 
   return lines.join('\n\n');
 }
@@ -237,7 +330,9 @@ export function buildCoverSvg(bundle: {
   weeksRange: string;
   author: string;
   activeWeeks: number[];
+  lang?: Lang;
 }): string {
+  const kicker = BOOK[bundle.lang ?? 'pt'].coverKicker;
   const activeSet = new Set(bundle.activeWeeks);
 
   // Wrap title nicely into <= 4 lines for 800x1280 SVG cover
@@ -306,7 +401,7 @@ export function buildCoverSvg(bundle: {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1280" width="800" height="1280">
   <rect width="800" height="1280" fill="#14213D" />
-  <text x="80" y="130" font-family="sans-serif" font-size="18" font-weight="600" letter-spacing="3.5" fill="#FCA311">ENTERPRISE AI ARCHITECT · TRILHA DE 32 SEMANAS</text>
+  <text x="80" y="130" font-family="sans-serif" font-size="18" font-weight="600" letter-spacing="3.5" fill="#FCA311">${escapeXml(kicker)}</text>
   ${titleSvg}
   <rect x="80" y="${ruleY}" width="144" height="6" fill="#FCA311" />
   <text x="80" y="${scopeY}" font-family="sans-serif" font-size="24" fill="#C9CFDB">${escapeXml(bundle.scopeLabel)} · ${escapeXml(bundle.weeksRange)}</text>
@@ -317,12 +412,14 @@ export function buildCoverSvg(bundle: {
 }
 
 export async function buildExportBundle(
-  rootDir: string,
-  phases: PhaseInfo[],
-  weeksMeta: WeekMeta[],
-  parseNotebook: (filePath: string) => Promise<NotebookCell[]>,
+  curriculum: { phases: PhaseInfo[]; weeks: WeekMeta[] },
+  readContent: (relativePath: string) => Promise<string>,
+  parseNotebook: (relativePath: string) => Promise<NotebookCell[]>,
   options: ExportOptions,
 ): Promise<ExportBundlePayload> {
+  const { phases, weeks: weeksMeta } = curriculum;
+  const lang = options.lang;
+  const tx = BOOK[lang];
   let selectedWeeks: WeekMeta[] = [];
   let selectedPhase: PhaseInfo | undefined;
   let subtitle = '';
@@ -333,29 +430,29 @@ export async function buildExportBundle(
     const targetWeek = options.week ?? 1;
     const found = weeksMeta.find((w) => w.week === targetWeek);
     if (!found) {
-      throw new Error(`Semana inválida para exportação: ${targetWeek}`);
+      throw new Error(`${tx.invalidWeek}: ${targetWeek}`);
     }
     selectedWeeks = [found];
     selectedPhase = phases.find((p) => p.id === found.phase);
     const pad = String(found.week).padStart(2, '0');
-    scopeLabel = `Fase ${found.phase} — ${found.phaseTitle}`;
-    weeksRange = `Semana ${pad}`;
-    subtitle = `Semana ${pad} — ${found.title}`;
+    scopeLabel = `${tx.phaseLabel(found.phase)} — ${found.phaseTitle}`;
+    weeksRange = tx.weekLabel(pad);
+    subtitle = tx.weekTitle(pad, found.title);
   } else if (options.scope === 'phase') {
     const targetPhase = options.phase ?? 1;
     selectedPhase = phases.find((p) => p.id === targetPhase);
     if (!selectedPhase) {
-      throw new Error(`Fase inválida para exportação: ${targetPhase}`);
+      throw new Error(`${tx.invalidPhase}: ${targetPhase}`);
     }
     selectedWeeks = weeksMeta.filter((w) => w.phase === targetPhase);
-    scopeLabel = `Fase ${selectedPhase.id}`;
+    scopeLabel = tx.phaseLabel(selectedPhase.id);
     weeksRange = selectedPhase.weeksRange;
     subtitle = selectedPhase.title;
   } else {
     selectedWeeks = [...weeksMeta];
-    scopeLabel = 'Edição Completa · Fases 1 a 7';
-    weeksRange = 'Semanas 1 a 32';
-    subtitle = 'Trilha Completa de Arquitetura de IA Aplicada';
+    scopeLabel = tx.fullScope;
+    weeksRange = tx.fullRange;
+    subtitle = tx.fullSubtitle;
   }
 
   const inBookReadingMap = new Map<string, string>();
@@ -371,26 +468,28 @@ export async function buildExportBundle(
     selectedPhase,
     selectedWeeks,
     options.includeNotebooks,
+    lang,
   );
   chapters.push({
     id: 'apresentacao',
-    title: 'Como usar este material',
+    title: tx.howToUse,
     kind: 'intro',
     html: await marked.parse(introMd),
   });
 
   for (const w of selectedWeeks) {
     const pad = String(w.week).padStart(2, '0');
-    const rawConcept = await fs.readFile(path.join(rootDir, w.conceptRelativePath), 'utf-8');
+    const rawConcept = await readContent(w.conceptRelativePath);
     const cleanedMd = cleanReadingMarkdown(
       rawConcept,
       w,
       inBookReadingMap,
       options.includeNotebooks,
+      lang,
     );
     chapters.push({
       id: `semana-${pad}`,
-      title: `Semana ${pad} — ${w.title}`,
+      title: tx.weekTitle(pad, w.title),
       kind: 'reading',
       week: w.week,
       phase: w.phase,
@@ -399,24 +498,22 @@ export async function buildExportBundle(
   }
 
   if (options.includeNotebooks) {
-    const dividerMd =
-      '# Apêndice: Notebooks & Gabaritos\n\n' +
-      'O código resolvido de cada semana (incluindo os **Testes Práticos de Entrevista / Live Coding**), para conferir **depois** de tentar o notebook de exercícios. Os gráficos e saídas completas aparecem quando você executa o notebook no Google Colab.';
+    const dividerMd = `# ${tx.appendixTitle}\n\n${tx.appendixText}`;
 
     chapters.push({
       id: 'apendice',
-      title: 'Apêndice: Notebooks & Gabaritos',
+      title: tx.appendixTitle,
       kind: 'appendix-divider',
       html: await marked.parse(dividerMd),
     });
 
     for (const w of selectedWeeks) {
       const pad = String(w.week).padStart(2, '0');
-      const cells = await parseNotebook(path.join(rootDir, w.gabaritoRelativePath));
-      const gabMd = buildGabaritoMarkdown(w, cells, inBookReadingMap);
+      const cells = await parseNotebook(w.gabaritoRelativePath);
+      const gabMd = buildGabaritoMarkdown(w, cells, inBookReadingMap, lang);
       chapters.push({
         id: `gabarito-${pad}`,
-        title: `Gabarito da Semana ${pad} — ${w.title}`,
+        title: tx.gabaritoTitle(pad, w.title),
         kind: 'gabarito',
         week: w.week,
         phase: w.phase,
@@ -427,7 +524,8 @@ export async function buildExportBundle(
 
   return {
     scope: options.scope,
-    title: BOOK_TITLE,
+    lang,
+    title: tx.title,
     subtitle,
     scopeLabel,
     weeksRange,
@@ -519,10 +617,10 @@ function rewriteInternalEpubLinks(
   });
 }
 
-function wrapXhtmlPage(title: string, bodyHtml: string): string {
+function wrapXhtmlPage(title: string, bodyHtml: string, htmlLang: string): string {
   return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${htmlLang}" lang="${htmlLang}">
 <head>
   <meta charset="utf-8" />
   <title>${escapeXml(title)}</title>
@@ -536,6 +634,9 @@ ${bodyHtml}
 }
 
 export async function buildEpubBuffer(bundle: ExportBundlePayload): Promise<Buffer> {
+  const lang: Lang = bundle.lang ?? 'pt';
+  const tx = BOOK[lang];
+  const htmlLang = HTML_LANG[lang];
   const zip = new JSZip();
 
   // EPUB spec requires 'mimetype' as the first file and uncompressed (STORE)
@@ -560,10 +661,11 @@ export async function buildEpubBuffer(bundle: ExportBundlePayload): Promise<Buff
   oebps.file(
     'cover.xhtml',
     wrapXhtmlPage(
-      `${bundle.title} — Capa`,
+      `${bundle.title} — ${tx.cover}`,
       `<div style="text-align:center;margin:0;padding:0;">
   <img src="cover.svg" alt="${escapeXml(bundle.title)}" style="max-width:100%;height:auto;" />
 </div>`,
+      htmlLang,
     ),
   );
 
@@ -583,7 +685,7 @@ export async function buildEpubBuffer(bundle: ExportBundlePayload): Promise<Buff
   bundle.chapters.forEach((chapter, idx) => {
     const fileInfo = chapterFiles[idx];
     const xhtmlBody = rewriteInternalEpubLinks(htmlToXhtml(chapter.html), chapterFileById);
-    oebps.file(fileInfo.href, wrapXhtmlPage(chapter.title, xhtmlBody));
+    oebps.file(fileInfo.href, wrapXhtmlPage(chapter.title, xhtmlBody, htmlLang));
   });
 
   const navItems = chapterFiles
@@ -597,15 +699,15 @@ export async function buildEpubBuffer(bundle: ExportBundlePayload): Promise<Buff
     'nav.xhtml',
     `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE html>
-<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="pt-BR" lang="pt-BR">
+<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" xml:lang="${htmlLang}" lang="${htmlLang}">
 <head>
   <meta charset="utf-8" />
-  <title>Sumário</title>
+  <title>${tx.toc}</title>
   <link rel="stylesheet" type="text/css" href="styles.css" />
 </head>
 <body>
   <nav epub:type="toc" id="toc">
-    <h1>Sumário</h1>
+    <h1>${tx.toc}</h1>
     <ol>
 ${navItems}
     </ol>
@@ -624,7 +726,7 @@ ${navItems}
     )
     .join('\n');
 
-  const bookUid = `urn:uuid:applied-ai-arch-${bundle.scope}-${bundle.activeWeeks.join('-')}`;
+  const bookUid = `urn:uuid:applied-ai-arch-${lang}-${bundle.scope}-${bundle.activeWeeks.join('-')}`;
 
   oebps.file(
     'toc.ncx',
@@ -661,12 +763,12 @@ ${ncxPoints}
   oebps.file(
     'content.opf',
     `<?xml version="1.0" encoding="UTF-8"?>
-<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="BookId" xml:lang="pt-BR">
+<package xmlns="http://www.idpf.org/2007/opf" version="3.0" unique-identifier="BookId" xml:lang="${htmlLang}">
   <metadata xmlns:dc="http://purl.org/dc/elements/1.1/">
     <dc:identifier id="BookId">${escapeXml(bookUid)}</dc:identifier>
     <dc:title>${escapeXml(fullTitle)}</dc:title>
     <dc:creator>${escapeXml(bundle.author)}</dc:creator>
-    <dc:language>pt-BR</dc:language>
+    <dc:language>${htmlLang}</dc:language>
     <dc:rights>Apache License 2.0</dc:rights>
     <dc:description>${escapeXml(`${bundle.scopeLabel} (${bundle.weeksRange})`)}</dc:description>
     <meta property="dcterms:modified">${modifiedTimestamp}</meta>
@@ -700,13 +802,16 @@ export function buildExportFilename(
   ext: 'epub' | 'pdf' | 'html',
   phase?: number,
   week?: number,
+  lang: Lang = 'pt',
 ): string {
+  const tx = BOOK[lang];
+  const suffix = lang === 'pt' ? '' : `-${lang}`;
   if (scope === 'week') {
     const pad = String(week ?? 1).padStart(2, '0');
-    return `applied-ai-architecture-semana-${pad}.${ext}`;
+    return `applied-ai-architecture-${tx.fileWeek}-${pad}${suffix}.${ext}`;
   }
   if (scope === 'phase') {
-    return `applied-ai-architecture-fase-${phase ?? 1}.${ext}`;
+    return `applied-ai-architecture-${tx.filePhase}-${phase ?? 1}${suffix}.${ext}`;
   }
-  return `applied-ai-architecture-completo-32-semanas.${ext}`;
+  return `applied-ai-architecture-${tx.fileFull}${suffix}.${ext}`;
 }
