@@ -184,6 +184,7 @@ Para trocar por um modelo maior (por exemplo, quando tiver uma A100), altere a c
 - **Executados de ponta a ponta** (gabarito): Semanas 1 a 8, 12 (exceto a célula opcional de pgvector), 15, 17, 18, 24 a 32.
 - **Executados com modelos mínimos substitutos**, o que valida o código mas não a qualidade dos resultados: Semanas 9, 11, 13, 14, 16, 19, 21, 22 e 23. Na primeira execução real na T4, tempos e números serão diferentes dos esperados em um modelo de brinquedo; se alguma célula falhar por mudança de versão de biblioteca, o ajuste costuma ser pontual.
 - **Somente verificação de sintaxe:** Semana 10 (depende do download do dataset AG News) e a Parte B da Semana 20 (QLoRA com `bitsandbytes`, que exige GPU CUDA).
+- **Versão em espanhol:** os notebooks `.es.ipynb` têm exatamente o mesmo código dos originais (verificado com `npm run check:i18n`, que compara o código célula a célula sem strings e comentários). Só mudam textos e mensagens, então o estado de validação acima vale para os dois idiomas.
 
 ## Convenções do repositório
 

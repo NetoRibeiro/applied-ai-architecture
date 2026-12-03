@@ -188,7 +188,7 @@ Para cambiar a un modelo mayor (por ejemplo, cuando tengas una A100), modifica l
 - **Ejecutados de principio a fin** (solucionario, versión en portugués): Semanas 1 a 8, 12 (salvo la celda opcional de pgvector), 15, 17, 18, 24 a 32.
 - **Ejecutados con modelos mínimos sustitutos**, lo que valida el código pero no la calidad de los resultados: Semanas 9, 11, 13, 14, 16, 19, 21, 22 y 23. En la primera ejecución real en la T4, los tiempos y los números serán distintos de los esperados en un modelo de juguete; si alguna celda falla por un cambio de versión de una biblioteca, el ajuste suele ser puntual.
 - **Solo verificación de sintaxis:** Semana 10 (depende de la descarga del dataset AG News) y la Parte B de la Semana 20 (QLoRA con `bitsandbytes`, que exige una GPU CUDA).
-- **Versión en español:** los notebooks `.es.ipynb` tienen exactamente el mismo código que los originales (verificado token por token, sin contar strings ni comentarios, con `npx tsx scripts/check-i18n.ts`). Solo cambian textos y mensajes, así que el estado de validación de arriba vale para los dos idiomas.
+- **Versión en español:** los notebooks `.es.ipynb` tienen exactamente el mismo código que los originales (verificado token por token, sin contar strings ni comentarios, con `npm run check:i18n`). Solo cambian textos y mensajes, así que el estado de validación de arriba vale para los dos idiomas.
 
 ## Convenciones del repositorio
 
