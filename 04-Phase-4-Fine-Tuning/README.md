@@ -1,6 +1,6 @@
 # Fase 4 — Parameter-Efficient Fine-Tuning (PEFT)
 
-**Semanas 17 a 22** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md)
+**Semanas 17 a 22** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md) · [Versión en español](README.es.md)
 
 ## Objetivo
 

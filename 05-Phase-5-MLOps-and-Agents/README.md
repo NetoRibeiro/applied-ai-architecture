@@ -1,6 +1,6 @@
 # Fase 5 — MLOps, Deployment e Agent-First Products
 
-**Semanas 23 a 26** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md)
+**Semanas 23 a 26** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md) · [Versión en español](README.es.md)
 
 ## Objetivo
 

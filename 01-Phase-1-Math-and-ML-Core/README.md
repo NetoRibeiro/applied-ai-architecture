@@ -1,6 +1,6 @@
 # Fase 1 — Math Foundations e ML Core
 
-**Semanas 1 a 4** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md)
+**Semanas 1 a 4** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md) · [Versión en español](README.es.md)
 
 ## Objetivo
 

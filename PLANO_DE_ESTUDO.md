@@ -1,5 +1,7 @@
 # Plano de Estudo — Enterprise AI Architect
 
+[Versión en español](PLANO_DE_ESTUDO.es.md)
+
 Trilha completa de 32 semanas (cerca de 7 meses e meio a 14 horas por semana) para ir de Ciência de Dados a Arquitetura de IA Corporativa. Cada semana combina três peças:
 
 1. **Fundamento e leitura de conceito:** um documento Markdown com os conceitos, as fórmulas, exemplos numéricos, erros comuns, as pontes para GenAI, o material externo recomendado e perguntas de autoavaliação. O texto é em português; termos técnicos, nomes de funções e de bibliotecas ficam em inglês, como são usados no mercado e na documentação.

@@ -1,6 +1,6 @@
 # Fase 7 — Governance e Engineering at Scale
 
-**Semanas 31 a 32** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md)
+**Semanas 31 a 32** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md) · [Versión en español](README.es.md)
 
 ## Objetivo
 

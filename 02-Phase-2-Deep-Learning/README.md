@@ -1,6 +1,6 @@
 # Fase 2 — Deep Learning e o Ecossistema Hugging Face
 
-**Semanas 5 a 10** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md)
+**Semanas 5 a 10** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md) · [Versión en español](README.es.md)
 
 ## Objetivo
 
