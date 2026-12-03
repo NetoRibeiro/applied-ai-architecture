@@ -36,6 +36,17 @@ import {
   updateLogEntry,
   upsertWeekLog,
 } from './firebase';
+import {
+  LANG_STORAGE_KEY,
+  LangProvider,
+  defineText,
+  isLang,
+  parsePath,
+  pathFor,
+  translatePath,
+  type Lang,
+  type ViewMode,
+} from './i18n';
 import type {
   LogbookEntry,
   PhaseInfo,
@@ -45,17 +56,6 @@ import type {
   WeekMeta,
   WeeklyStepId,
 } from './types';
-
-type ViewMode =
-  | 'landing'
-  | 'curriculum'
-  | 'reader'
-  | 'labs'
-  | 'logbook'
-  | 'governance'
-  | 'access'
-  | 'privacy'
-  | 'sitemap';
 
 const STORAGE_WEEK_LOGS_KEY = 'ai_architect_week_logs_v2';
 const STORAGE_COMPLETED_LEGACY_KEY = 'ai_architect_completed_weeks_v1';
@@ -98,50 +98,110 @@ function loadInitialWeekLogs(): Record<number, WeekLogState> {
 
 // ---------------------------------------------------------------------------
 // URLs reais para cada tela (o servidor usa os mesmos caminhos no sitemap e
-// no HTML que entrega ao Google).
+// no HTML que entrega ao Google). A tabela de caminhos fica em i18n/routes.
 // ---------------------------------------------------------------------------
-const VIEW_PATHS: Record<Exclude<ViewMode, 'reader'>, string> = {
-  landing: '/',
-  curriculum: '/curriculo',
-  labs: '/labs',
-  logbook: '/logbook',
-  governance: '/governanca',
-  access: '/conta',
-  privacy: '/privacidade',
-  sitemap: '/mapa-do-site',
-};
+const TEXT = defineText({
+  pt: {
+    viewTitles: {
+      landing: 'EstudIAr — Estude Inteligência Artificial',
+      curriculum: 'Currículo das 32 semanas | EstudIAr',
+      labs: 'Labs Interativos | EstudIAr',
+      logbook: 'LogBook | EstudIAr',
+      governance: 'Governança: ADR e RFC | EstudIAr',
+      access: 'Conta | EstudIAr',
+      privacy: 'Privacidade | EstudIAr',
+      sitemap: 'Mapa do site | EstudIAr',
+    },
+    week: 'Semana',
+    curriculumLoadFailed: 'Não foi possível carregar a trilha de estudos.',
+    loadError: 'Erro ao carregar dados.',
+    profileInitError: 'Erro ao inicializar perfil de acesso.',
+    configureFirebase: 'Configurar Firebase',
+    signInGoogle: 'Entrar com Google',
+    adminAccess: 'Admin · Acesso',
+    accountPending: 'Conta · Pendente',
+    accountSuspended: 'Conta · Suspensa',
+    accountCloud: 'Conta · Nuvem',
+    homeAria: 'EstudIAr — página inicial',
+    navHome: 'Início',
+    navCurriculum: 'Currículo',
+    navReader: 'Leitura & Notebooks',
+    navLabs: 'Labs Interativos',
+    navLogbook: 'LogBook',
+    navGovernance: 'Governança',
+    navAccess: 'Acesso',
+    loading: 'Carregando...',
+    redirectLogin: 'Login por Redirecionamento',
+    closeLoginWarning: 'Fechar aviso de login',
+    loadingTrack: 'Carregando trilha de 32 semanas...',
+    footer: 'EstudIAr — Estude Inteligência Artificial · estudiar.cloud · Trilha aberta de 32 semanas (Apache 2.0)',
+    privacy: 'Privacidade',
+    sitemap: 'Mapa do site',
+    repo: 'Repositório no GitHub',
+    languageLabel: 'Idioma',
+  },
+  es: {
+    viewTitles: {
+      landing: 'EstudIAr — Estudia Inteligencia Artificial',
+      curriculum: 'Currículo de las 32 semanas | EstudIAr',
+      labs: 'Labs Interactivos | EstudIAr',
+      logbook: 'LogBook | EstudIAr',
+      governance: 'Gobernanza: ADR y RFC | EstudIAr',
+      access: 'Cuenta | EstudIAr',
+      privacy: 'Privacidad | EstudIAr',
+      sitemap: 'Mapa del sitio | EstudIAr',
+    },
+    week: 'Semana',
+    curriculumLoadFailed: 'No fue posible cargar la ruta de estudio.',
+    loadError: 'Error al cargar los datos.',
+    profileInitError: 'Error al inicializar el perfil de acceso.',
+    configureFirebase: 'Configurar Firebase',
+    signInGoogle: 'Entrar con Google',
+    adminAccess: 'Admin · Acceso',
+    accountPending: 'Cuenta · Pendiente',
+    accountSuspended: 'Cuenta · Suspendida',
+    accountCloud: 'Cuenta · Nube',
+    homeAria: 'EstudIAr — página de inicio',
+    navHome: 'Inicio',
+    navCurriculum: 'Currículo',
+    navReader: 'Lectura y Notebooks',
+    navLabs: 'Labs Interactivos',
+    navLogbook: 'LogBook',
+    navGovernance: 'Gobernanza',
+    navAccess: 'Acceso',
+    loading: 'Cargando...',
+    redirectLogin: 'Iniciar sesión por redirección',
+    closeLoginWarning: 'Cerrar aviso de inicio de sesión',
+    loadingTrack: 'Cargando la ruta de 32 semanas...',
+    footer: 'EstudIAr — Estudia Inteligencia Artificial · estudiar.cloud · Ruta abierta de 32 semanas (Apache 2.0)',
+    privacy: 'Privacidad',
+    sitemap: 'Mapa del sitio',
+    repo: 'Repositorio en GitHub',
+    languageLabel: 'Idioma',
+  },
+});
 
-const VIEW_TITLES: Record<Exclude<ViewMode, 'reader'>, string> = {
-  landing: 'EstudIAr — Estude Inteligência Artificial',
-  curriculum: 'Currículo das 32 semanas | EstudIAr',
-  labs: 'Labs Interativos | EstudIAr',
-  logbook: 'LogBook | EstudIAr',
-  governance: 'Governança: ADR e RFC | EstudIAr',
-  access: 'Conta | EstudIAr',
-  privacy: 'Privacidade | EstudIAr',
-  sitemap: 'Mapa do site | EstudIAr',
-};
-
-function pathForView(view: ViewMode, week: number): string {
-  if (view === 'reader') return `/semana/${String(week).padStart(2, '0')}`;
-  return VIEW_PATHS[view];
-}
-
-function parseLocation(pathname: string): { view: ViewMode; week?: number } {
-  const clean = pathname.replace(/\/+$/, '') || '/';
-  const weekMatch = clean.match(/^\/semana\/(\d{1,2})$/);
-  if (weekMatch) {
-    const week = Number(weekMatch[1]);
-    if (week >= 1 && week <= 32) return { view: 'reader', week };
+/**
+ * Idioma da primeira visita: o da URL, se for /es; senão a escolha salva;
+ * senão o do navegador. Só redireciona quando não há escolha salva.
+ */
+function initialLang(pathname: string): Lang {
+  const fromPath = parsePath(pathname).lang;
+  if (fromPath !== 'pt') return fromPath;
+  try {
+    const saved = localStorage.getItem(LANG_STORAGE_KEY);
+    if (isLang(saved)) return saved;
+    if (navigator.language?.toLowerCase().startsWith('es')) return 'es';
+  } catch {
+    // storage indisponível
   }
-  const found = (Object.keys(VIEW_PATHS) as Exclude<ViewMode, 'reader'>[]).find(
-    (key) => VIEW_PATHS[key] === clean,
-  );
-  return { view: found ?? 'landing' };
+  return 'pt';
 }
 
 export default function App() {
-  const initialLocation = useMemo(() => parseLocation(window.location.pathname), []);
+  const initialLocation = useMemo(() => parsePath(window.location.pathname), []);
+  const [lang, setLang] = useState<Lang>(() => initialLang(window.location.pathname));
+  const tx = TEXT[lang];
   const [view, setView] = useState<ViewMode>(initialLocation.view);
   const [phases, setPhases] = useState<PhaseInfo[]>([]);
   const [weeks, setWeeks] = useState<WeekMeta[]>([]);
@@ -153,25 +213,38 @@ export default function App() {
   // Estado → URL: cada mudança de tela ou de semana vira uma entrada no
   // histórico, para o botão Voltar funcionar e cada leitura ter link próprio.
   useEffect(() => {
-    const target = pathForView(view, selectedWeek);
+    const target = pathFor(view, lang, selectedWeek);
     if (window.location.pathname !== target) {
       window.history.pushState(null, '', target);
     }
+    document.documentElement.lang = lang === 'es' ? 'es' : 'pt-BR';
     if (view === 'reader') {
       const meta = weeks.find((w) => w.week === selectedWeek);
       const pad = String(selectedWeek).padStart(2, '0');
       document.title = meta
-        ? `Semana ${pad} — ${meta.title} | EstudIAr`
-        : `Semana ${pad} | EstudIAr`;
+        ? `${tx.week} ${pad} — ${meta.title} | EstudIAr`
+        : `${tx.week} ${pad} | EstudIAr`;
     } else {
-      document.title = VIEW_TITLES[view];
+      document.title = tx.viewTitles[view];
     }
-  }, [view, selectedWeek, weeks]);
+  }, [view, selectedWeek, weeks, lang, tx]);
+
+  const changeLang = (next: Lang) => {
+    try {
+      localStorage.setItem(LANG_STORAGE_KEY, next);
+    } catch {
+      // storage indisponível
+    }
+    if (next === lang) return;
+    window.history.pushState(null, '', translatePath(window.location.pathname, next));
+    setLang(next);
+  };
 
   // URL → estado: botões Voltar/Avançar do navegador.
   useEffect(() => {
     const onPop = () => {
-      const next = parseLocation(window.location.pathname);
+      const next = parsePath(window.location.pathname);
+      setLang(next.lang);
       setView(next.view);
       if (next.week) setSelectedWeek(next.week);
     };
@@ -215,9 +288,9 @@ export default function App() {
 
   // Load curriculum catalog from Express backend
   useEffect(() => {
-    fetch('/api/curriculum')
+    fetch(`/api/curriculum?lang=${lang}`)
       .then(async (res) => {
-        if (!res.ok) throw new Error('Não foi possível carregar a trilha de estudos.');
+        if (!res.ok) throw new Error(TEXT[lang].curriculumLoadFailed);
         return (await res.json()) as { phases: PhaseInfo[]; weeks: WeekMeta[] };
       })
       .then((data) => {
@@ -226,10 +299,10 @@ export default function App() {
         setLoading(false);
       })
       .catch((err: unknown) => {
-        setError(err instanceof Error ? err.message : 'Erro ao carregar dados.');
+        setError(err instanceof Error ? err.message : TEXT[lang].loadError);
         setLoading(false);
       });
-  }, []);
+  }, [lang]);
 
   // Persist guest local progress
   useEffect(() => {
@@ -288,7 +361,7 @@ export default function App() {
       try {
         await ensureUserProfile(nextUser);
       } catch (err) {
-        setAuthError(err instanceof Error ? err.message : 'Erro ao inicializar perfil de acesso.');
+        setAuthError(err instanceof Error ? err.message : TEXT[lang].profileInitError);
       } finally {
         setAuthLoading(false);
       }
@@ -640,18 +713,43 @@ export default function App() {
   };
 
   const accountButtonLabel = !firebaseReady
-    ? 'Configurar Firebase'
+    ? tx.configureFirebase
     : !user
-      ? 'Entrar com Google'
+      ? tx.signInGoogle
       : isAdmin
-        ? 'Admin · Acesso'
+        ? tx.adminAccess
         : profile?.status === 'pending'
-          ? 'Conta · Pendente'
+          ? tx.accountPending
           : profile?.status === 'revoked'
-            ? 'Conta · Suspensa'
-            : 'Conta · Nuvem';
+            ? tx.accountSuspended
+            : tx.accountCloud;
+
+  const langSwitch = (
+    <div
+      role="group"
+      aria-label={tx.languageLabel}
+      className="flex items-center rounded-lg border border-slate-200 text-[11px] font-semibold overflow-hidden shrink-0"
+    >
+      {(['pt', 'es'] as Lang[]).map((l) => (
+        <button
+          key={l}
+          type="button"
+          lang={l === 'es' ? 'es' : 'pt-BR'}
+          aria-pressed={lang === l}
+          title={l === 'es' ? 'Español' : 'Português'}
+          onClick={() => changeLang(l)}
+          className={`px-2.5 py-1.5 uppercase cursor-pointer transition-colors ${
+            lang === l ? 'bg-tinta text-white' : 'text-slate-600 hover:text-tinta'
+          }`}
+        >
+          {l}
+        </button>
+      ))}
+    </div>
+  );
 
   return (
+    <LangProvider lang={lang}>
     <div className="min-h-screen flex flex-col bg-papel text-tinta">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
@@ -660,7 +758,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setView('landing')}
-            aria-label="EstudIAr — página inicial"
+            aria-label={tx.homeAria}
             className="whitespace-nowrap shrink-0 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sinapse"
           >
             <Logo markSize={32} wordmarkClassName="text-xl sm:text-2xl" />
@@ -677,7 +775,7 @@ export default function App() {
                   : ''
               }`}
             >
-              Início
+              {tx.navHome}
             </button>
             <button
               type="button"
@@ -688,7 +786,7 @@ export default function App() {
                   : ''
               }`}
             >
-              Currículo
+              {tx.navCurriculum}
             </button>
             <button
               type="button"
@@ -699,7 +797,7 @@ export default function App() {
                   : ''
               }`}
             >
-              Leitura &amp; Notebooks
+              {tx.navReader}
             </button>
             <button
               type="button"
@@ -710,7 +808,7 @@ export default function App() {
                   : ''
               }`}
             >
-              Labs Interativos
+              {tx.navLabs}
             </button>
             <button
               type="button"
@@ -721,7 +819,7 @@ export default function App() {
                   : ''
               }`}
             >
-              LogBook
+              {tx.navLogbook}
             </button>
             <button
               type="button"
@@ -732,12 +830,13 @@ export default function App() {
                   : ''
               }`}
             >
-              Governança
+              {tx.navGovernance}
             </button>
           </nav>
 
-          {/* Zone 3: 1 primary action */}
-          <div className="shrink-0">
+          {/* Zone 3: idioma + 1 primary action */}
+          <div className="shrink-0 flex items-center gap-3">
+            {langSwitch}
             <button
               type="button"
               onClick={() => {
@@ -749,7 +848,7 @@ export default function App() {
               }}
               className="px-4 py-2 text-xs font-medium text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
-              {authLoading ? 'Carregando...' : accountButtonLabel}
+              {authLoading ? tx.loading : accountButtonLabel}
             </button>
           </div>
         </div>
@@ -761,49 +860,49 @@ export default function App() {
             onClick={() => setView('landing')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'landing' ? 'text-tinta font-semibold' : ''}`}
           >
-            Início
+            {tx.navHome}
           </button>
           <button
             type="button"
             onClick={() => setView('curriculum')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'curriculum' ? 'text-tinta font-semibold' : ''}`}
           >
-            Currículo
+            {tx.navCurriculum}
           </button>
           <button
             type="button"
             onClick={() => setView('reader')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'reader' ? 'text-tinta font-semibold' : ''}`}
           >
-            Leitura &amp; Notebooks
+            {tx.navReader}
           </button>
           <button
             type="button"
             onClick={() => setView('labs')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'labs' ? 'text-tinta font-semibold' : ''}`}
           >
-            Labs Interativos
+            {tx.navLabs}
           </button>
           <button
             type="button"
             onClick={() => setView('logbook')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'logbook' ? 'text-tinta font-semibold' : ''}`}
           >
-            LogBook
+            {tx.navLogbook}
           </button>
           <button
             type="button"
             onClick={() => setView('governance')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'governance' ? 'text-tinta font-semibold' : ''}`}
           >
-            Governança
+            {tx.navGovernance}
           </button>
           <button
             type="button"
             onClick={() => setView('access')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'access' ? 'text-tinta font-semibold' : ''}`}
           >
-            Acesso
+            {tx.navAccess}
           </button>
         </div>
       </header>
@@ -822,13 +921,13 @@ export default function App() {
                   onClick={() => void handleSignInRedirect()}
                   className="px-3 py-1.5 font-medium bg-tinta text-white rounded-md hover:bg-tinta-2 whitespace-nowrap cursor-pointer"
                 >
-                  Login por Redirecionamento
+                  {tx.redirectLogin}
                 </button>
               )}
               <button
                 type="button"
                 onClick={() => setAuthError(null)}
-                aria-label="Fechar aviso de login"
+                aria-label={tx.closeLoginWarning}
                 className="p-1 text-red-600 hover:text-red-900 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -841,7 +940,7 @@ export default function App() {
       <div className="flex-1">
         {loading && (
           <div className="mx-auto max-w-[1200px] px-6 py-16 text-sm text-slate-500">
-            Carregando trilha de 32 semanas...
+            {tx.loadingTrack}
           </div>
         )}
 
@@ -1009,7 +1108,7 @@ export default function App() {
                 phases={phases}
                 weeks={weeks}
                 onOpenWeek={(w) => openWeek(w, 'concept')}
-                onOpenPath={(path) => setView(parseLocation(path).view)}
+                onOpenPath={(path) => setView(parsePath(path).view)}
               />
             )}
 
@@ -1031,7 +1130,7 @@ export default function App() {
 
       <footer className="border-t border-slate-200 bg-white mt-12">
         <div className="mx-auto max-w-[1320px] px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
-          <span>EstudIAr — Estude Inteligência Artificial · estudiar.cloud · Trilha aberta de 32 semanas (Apache 2.0)</span>
+          <span>{tx.footer}</span>
           <div className="flex items-center gap-4">
             <button
               type="button"
@@ -1041,10 +1140,10 @@ export default function App() {
               }}
               className="text-slate-600 hover:text-tinta underline underline-offset-2 cursor-pointer"
             >
-              Privacidade
+              {tx.privacy}
             </button>
             <a
-              href="/mapa-do-site"
+              href={pathFor('sitemap', lang)}
               onClick={(e) => {
                 e.preventDefault();
                 setView('sitemap');
@@ -1052,7 +1151,7 @@ export default function App() {
               }}
               className="text-slate-600 hover:text-tinta underline underline-offset-2"
             >
-              Mapa do site
+              {tx.sitemap}
             </a>
             <a
               href="https://github.com/NetoRibeiro/applied-ai-architecture"
@@ -1060,11 +1159,12 @@ export default function App() {
               rel="noreferrer"
               className="text-slate-600 hover:text-tinta underline underline-offset-2"
             >
-              Repositório no GitHub
+              {tx.repo}
             </a>
           </div>
         </div>
       </footer>
     </div>
+    </LangProvider>
   );
 }

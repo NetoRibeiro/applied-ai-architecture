@@ -14,13 +14,15 @@ O PDF é renderizado pelo Google Chrome já instalado na máquina (`channel="chr
 ## Gerar
 
 ```bash
-book/.venv/Scripts/python book/build.py
+book/.venv/Scripts/python book/build.py            # português
+book/.venv/Scripts/python book/build.py --lang es  # espanhol
 ```
 
-Saída em `book/_output/` (ignorada pelo Git): `fase-1.pdf`, `fase-1.epub` e os intermediários `fase-1.md` e `fase-1.html`.
+Saída em `book/_output/` (ignorada pelo Git): `fase-1.pdf`, `fase-1.epub` e os intermediários `fase-1.md` e `fase-1.html`; em espanhol, `fase-1-es.*`.
 
 ## Como funciona
 
-- `fase-1/apresentacao.md`: capítulo de abertura escrito para o livro; `fase-1/metadata.yaml`: título, autor e idioma.
+- `fase-1/apresentacao.md`: capítulo de abertura escrito para o livro; `fase-1/metadata.yaml`: título, autor e idioma. As versões em espanhol são `apresentacao.es.md` e `metadata.es.yaml`.
+- Os textos que mudam com o idioma (título do livro, rótulos, sumário, apêndice) ficam no dicionário `LANGS` de `build.py`; com `--lang es`, o build usa os arquivos `.es` das leituras e dos gabaritos.
 - `build.py` junta a apresentação, as quatro leituras e um apêndice com os gabaritos convertidos dos notebooks. Links entre leituras viram âncoras internas; links para notebooks viram links do Colab; o resto vira link do GitHub.
 - `assets/book.css` (PDF), `assets/epub.css` (EPUB) e `assets/cover.html` (capa, também exportada como PNG para o EPUB).

@@ -11,17 +11,9 @@ import {
   NotebookPen,
   ShieldCheck,
 } from 'lucide-react';
-import { WEEKLY_STEPS, countCompletedSteps } from './LogbookView';
+import { WEEKLY_STEPS, countCompletedSteps, useWeeklySteps } from './LogbookView';
+import { defineText, useLang } from '../i18n';
 import type { PhaseInfo, UserProfile, WeekLogState, WeekMeta, WeeklyStepId } from '../types';
-
-const STEP_HINTS: Record<WeeklyStepId, string> = {
-  reading: 'Compreenda os trade-offs arquiteturais antes de abrir código.',
-  self_check: 'Valide o domínio conceitual respondendo às questões-chave.',
-  exercise: 'Implemente e experimente os blocos práticos no notebook.',
-  gabarito: 'Compare suas escolhas com a solução comentada da semana.',
-  deliverable: 'Sintetize decisões, riscos e custos em um registro técnico.',
-  commit: 'Feche a semana publicando o progresso e atualizando o LogBook.',
-};
 
 interface LandingViewProps {
   phases: PhaseInfo[];
@@ -39,40 +31,188 @@ interface LandingViewProps {
   onOpenAccess: () => void;
 }
 
-const STUDY_PILLARS = [
-  {
-    index: '01',
-    title: 'Entenda o trade-off antes de executar código',
-    description:
-      'Comece pelo Leitor de Conceitos de cada semana e responda às perguntas de autoavaliação antes de abrir o gabarito. O foco é critério arquitetural: latência, custo por token, recall e risco em produção.',
-    actionLabel: 'Explorar semanas no Currículo',
-    target: 'curriculum' as const,
+const PILLAR_TARGETS = ['curriculum', 'labs', 'curriculum', 'logbook'] as const;
+
+const TEXT = defineText({
+  pt: {
+    stepHints: {
+      reading: 'Compreenda os trade-offs arquiteturais antes de abrir código.',
+      self_check: 'Valide o domínio conceitual respondendo às questões-chave.',
+      exercise: 'Implemente e experimente os blocos práticos no notebook.',
+      gabarito: 'Compare suas escolhas com a solução comentada da semana.',
+      deliverable: 'Sintetize decisões, riscos e custos em um registro técnico.',
+      commit: 'Feche a semana publicando o progresso e atualizando o LogBook.',
+    } as Record<WeeklyStepId, string>,
+    pillars: [
+      {
+        title: 'Entenda o trade-off antes de executar código',
+        description:
+          'Comece pelo Leitor de Conceitos de cada semana e responda às perguntas de autoavaliação antes de abrir o gabarito. O foco é critério arquitetural: latência, custo por token, recall e risco em produção.',
+        actionLabel: 'Explorar semanas no Currículo',
+      },
+      {
+        title: 'Teste hipóteses nos Labs Interativos',
+        description:
+          'Use os simuladores visuais para variar thresholds de decisão, chunking em RAG, memória de KV-cache e experimentos causais antes de escrever ou ajustar código.',
+        actionLabel: 'Abrir Labs Interativos',
+      },
+      {
+        title: 'Feche cada semana com um entregável real',
+        description:
+          'Rode o notebook guiado no Google Colab ou localmente, compare sua abordagem com o gabarito e consolide o aprendizado em um commit, nota técnica ou diagrama.',
+        actionLabel: 'Ver trilha completa',
+      },
+      {
+        title: 'Transforme o LogBook em portfólio técnico',
+        description:
+          'Registre horas investidas, comandos úteis e bloqueios superados. Esse histórico documenta sua evolução e serve de base direta para os ADRs e RFCs na aba Governança.',
+        actionLabel: 'Abrir LogBook',
+      },
+    ],
+    heroKicker: (weeks: number, phases: number) => `estudiar.cloud · Trilha aberta de Arquitetura de IA · ${weeks} semanas · ${phases} fases`,
+    heroTitleA: 'Estude ',
+    heroTitleB: 'Inteligência Artificial',
+    heroSub: 'Estude com método semanal e salve seu LogBook na nuvem',
+    heroText:
+      'Ler teoria ou rodar notebooks soltos não constrói critério de arquitetura. Esta plataforma organiza sua jornada em ciclos práticos, simuladores de trade-off e um diário técnico semanal. Crie sua conta gratuita antes de começar para manter todo o andamento sincronizado.',
+    createAccount: 'Criar conta com Google e salvar progresso',
+    configureCloud: 'Configurar conta em nuvem',
+    exploreFirst: 'Explorar Currículo primeiro',
+    goCurriculum: 'Ir para o Currículo',
+    openMyLogbook: 'Abrir meu LogBook',
+    noFormNote:
+      'Sem formulário longo: ao entrar com Google, seu perfil é criado automaticamente. Se você já iniciou em modo visitante, poderá migrar os registros locais para a nuvem com um clique.',
+    pendingNote: (email: string) => `Conectado como ${email}. Seu perfil aguarda aprovação do administrador para liberar a gravação em nuvem.`,
+    activeNote: (email: string) => `Sessão ativa como ${email} · Seu checklist semanal, LogBook e rascunhos de governança estão vinculados à sua conta.`,
+    cadence: 'Cadência semanal recomendada',
+    stepsPerWeek: '6 etapas / semana',
+    weeks: 'Semanas',
+    steps: 'Etapas',
+    saving: 'Salvamento',
+    cloud: 'Em nuvem',
+    local: 'Local',
+    howTitle: 'Como tirar o melhor proveito da trilha',
+    howText: 'Reserve de 4 a 6 horas por semana seguindo esta sequência para transformar leitura em decisão arquitetural verificável.',
+    structureTitle: (n: number) => `Estrutura da jornada em ${n} ciclos`,
+    structureText:
+      'Você pode seguir as 32 semanas em ordem ou usar os filtros do Currículo para focar em RAG, Fine-Tuning, Produção/FinOps ou antecipar Inferência Causal após o Ciclo 1.',
+    seeAllWeeks: 'Ver todas as semanas',
+    cycle: 'Ciclo',
+    weeksInCycle: (n: number) => `${n} semanas neste ciclo`,
+    accountTitle: 'Crie sua conta para não perder seu LogBook e seu andamento',
+    accountText:
+      'Sem login, suas marcações ficam presas ao armazenamento temporário do navegador atual. Ao entrar com sua conta Google, todo o seu histórico fica salvo e acessível de qualquer dispositivo.',
+    guestTitle: 'Sem conta (Modo visitante local)',
+    guest1: 'Progresso gravado apenas no navegador atual (localStorage).',
+    guest2: 'Se limpar o cache, trocar de computador ou usar aba anônima, os dados somem.',
+    guest3: 'Rascunhos de governança (ADR/RFC) não acompanham sua troca de dispositivo.',
+    googleTitle: 'Com sua conta Google (LogBook em nuvem)',
+    google1: 'Checklist de 6 passos das 32 semanas sincronizado em tempo real.',
+    google2: 'Diário do LogBook com horas, comandos e bloqueios salvo na sua conta.',
+    google3: 'Importação em 1 clique do que você já começou em modo visitante.',
+    readyTitle: 'Conta conectada e pronta para registrar seus estudos',
+    stepsTitle: 'Passo 1: entre com sua conta Google · Passo 2: abra o Currículo e marque a Semana 1',
+    readyText: (done: number, entries: number) => `Você já possui ${done} semana(s) concluída(s) e ${entries} registro(s) no LogBook.`,
+    instantText: 'O cadastro é instantâneo no primeiro login com Google, sem senha extra para lembrar.',
+    createAndSave: 'Criar conta e salvar LogBook',
+    accountInstructions: 'Ver instruções de conta',
+    continueCurriculum: 'Continuar no Currículo',
+    openLogbook: 'Abrir LogBook',
+    reviewFirst: 'Quer revisar primeiro? Navegue livremente pelas 32 semanas, leituras e simuladores.',
+    curriculum: 'Currículo',
+    labs: 'Labs Interativos',
   },
-  {
-    index: '02',
-    title: 'Teste hipóteses nos Labs Interativos',
-    description:
-      'Use os simuladores visuais para variar thresholds de decisão, chunking em RAG, memória de KV-cache e experimentos causais antes de escrever ou ajustar código.',
-    actionLabel: 'Abrir Labs Interativos',
-    target: 'labs' as const,
+  es: {
+    stepHints: {
+      reading: 'Entiende los trade-offs de arquitectura antes de abrir el código.',
+      self_check: 'Comprueba tu dominio de los conceptos respondiendo las preguntas clave.',
+      exercise: 'Implementa y experimenta con los bloques prácticos del notebook.',
+      gabarito: 'Compara tus decisiones con la solución comentada de la semana.',
+      deliverable: 'Resume decisiones, riesgos y costos en un registro técnico.',
+      commit: 'Cierra la semana publicando tu progreso y actualizando el LogBook.',
+    } as Record<WeeklyStepId, string>,
+    pillars: [
+      {
+        title: 'Entiende el trade-off antes de ejecutar código',
+        description:
+          'Empieza por el Lector de Conceptos de cada semana y responde las preguntas de autoevaluación antes de abrir el solucionario. El foco es el criterio de arquitectura: latencia, costo por token, recall y riesgo en producción.',
+        actionLabel: 'Explorar semanas en el Currículo',
+      },
+      {
+        title: 'Pon a prueba hipótesis en los Labs Interactivos',
+        description:
+          'Usa los simuladores visuales para variar thresholds de decisión, chunking en RAG, memoria de KV-cache y experimentos causales antes de escribir o ajustar código.',
+        actionLabel: 'Abrir Labs Interactivos',
+      },
+      {
+        title: 'Cierra cada semana con un entregable real',
+        description:
+          'Ejecuta el notebook guiado en Google Colab o en tu equipo, compara tu enfoque con el solucionario y consolida lo aprendido en un commit, una nota técnica o un diagrama.',
+        actionLabel: 'Ver la ruta completa',
+      },
+      {
+        title: 'Convierte el LogBook en un portafolio técnico',
+        description:
+          'Registra las horas invertidas, los comandos útiles y los bloqueos superados. Ese historial documenta tu evolución y sirve de base directa para los ADRs y RFCs de la pestaña Gobernanza.',
+        actionLabel: 'Abrir LogBook',
+      },
+    ],
+    heroKicker: (weeks: number, phases: number) => `estudiar.cloud · Ruta abierta de Arquitectura de IA · ${weeks} semanas · ${phases} fases`,
+    heroTitleA: 'Estudia ',
+    heroTitleB: 'Inteligencia Artificial',
+    heroSub: 'Estudia con un método semanal y guarda tu LogBook en la nube',
+    heroText:
+      'Leer teoría o ejecutar notebooks sueltos no construye criterio de arquitectura. Esta plataforma organiza tu recorrido en ciclos prácticos, simuladores de trade-off y un diario técnico semanal. Crea tu cuenta gratuita antes de empezar para mantener todo tu avance sincronizado.',
+    createAccount: 'Crear cuenta con Google y guardar el progreso',
+    configureCloud: 'Configurar cuenta en la nube',
+    exploreFirst: 'Explorar primero el Currículo',
+    goCurriculum: 'Ir al Currículo',
+    openMyLogbook: 'Abrir mi LogBook',
+    noFormNote:
+      'Sin formularios largos: al entrar con Google, tu perfil se crea automáticamente. Si ya empezaste en modo visitante, podrás migrar tus registros locales a la nube con un clic.',
+    pendingNote: (email: string) => `Conectado como ${email}. Tu perfil espera la aprobación del administrador para habilitar el guardado en la nube.`,
+    activeNote: (email: string) => `Sesión activa como ${email} · Tu checklist semanal, tu LogBook y tus borradores de gobernanza están vinculados a tu cuenta.`,
+    cadence: 'Ritmo semanal recomendado',
+    stepsPerWeek: '6 etapas / semana',
+    weeks: 'Semanas',
+    steps: 'Etapas',
+    saving: 'Guardado',
+    cloud: 'En la nube',
+    local: 'Local',
+    howTitle: 'Cómo aprovechar al máximo la ruta',
+    howText: 'Reserva de 4 a 6 horas por semana siguiendo esta secuencia para convertir la lectura en decisiones de arquitectura verificables.',
+    structureTitle: (n: number) => `Estructura del recorrido en ${n} ciclos`,
+    structureText:
+      'Puedes seguir las 32 semanas en orden o usar los filtros del Currículo para centrarte en RAG, Fine-Tuning, Producción/FinOps o adelantar la Inferencia Causal después del Ciclo 1.',
+    seeAllWeeks: 'Ver todas las semanas',
+    cycle: 'Ciclo',
+    weeksInCycle: (n: number) => `${n} semanas en este ciclo`,
+    accountTitle: 'Crea tu cuenta para no perder tu LogBook ni tu avance',
+    accountText:
+      'Sin iniciar sesión, tus marcas quedan atadas al almacenamiento temporal del navegador actual. Al entrar con tu cuenta de Google, todo tu historial queda guardado y disponible desde cualquier dispositivo.',
+    guestTitle: 'Sin cuenta (modo visitante local)',
+    guest1: 'Progreso guardado solo en el navegador actual (localStorage).',
+    guest2: 'Si borras la caché, cambias de equipo o usas una pestaña de incógnito, los datos desaparecen.',
+    guest3: 'Los borradores de gobernanza (ADR/RFC) no te siguen al cambiar de dispositivo.',
+    googleTitle: 'Con tu cuenta de Google (LogBook en la nube)',
+    google1: 'Checklist de 6 pasos de las 32 semanas sincronizado en tiempo real.',
+    google2: 'Diario del LogBook con horas, comandos y bloqueos guardado en tu cuenta.',
+    google3: 'Importación en 1 clic de lo que ya empezaste en modo visitante.',
+    readyTitle: 'Cuenta conectada y lista para registrar tus estudios',
+    stepsTitle: 'Paso 1: entra con tu cuenta de Google · Paso 2: abre el Currículo y marca la Semana 1',
+    readyText: (done: number, entries: number) => `Ya tienes ${done} semana(s) completada(s) y ${entries} registro(s) en el LogBook.`,
+    instantText: 'El registro es instantáneo en el primer inicio de sesión con Google, sin otra contraseña que recordar.',
+    createAndSave: 'Crear cuenta y guardar el LogBook',
+    accountInstructions: 'Ver instrucciones de la cuenta',
+    continueCurriculum: 'Seguir en el Currículo',
+    openLogbook: 'Abrir LogBook',
+    reviewFirst: '¿Quieres revisar primero? Navega libremente por las 32 semanas, las lecturas y los simuladores.',
+    curriculum: 'Currículo',
+    labs: 'Labs Interactivos',
   },
-  {
-    index: '03',
-    title: 'Feche cada semana com um entregável real',
-    description:
-      'Rode o notebook guiado no Google Colab ou localmente, compare sua abordagem com o gabarito e consolide o aprendizado em um commit, nota técnica ou diagrama.',
-    actionLabel: 'Ver trilha completa',
-    target: 'curriculum' as const,
-  },
-  {
-    index: '04',
-    title: 'Transforme o LogBook em portfólio técnico',
-    description:
-      'Registre horas investidas, comandos úteis e bloqueios superados. Esse histórico documenta sua evolução e serve de base direta para os ADRs e RFCs na aba Governança.',
-    actionLabel: 'Abrir LogBook',
-    target: 'logbook' as const,
-  },
-];
+});
+
+
 
 export default function LandingView({
   phases,
@@ -89,6 +229,13 @@ export default function LandingView({
   onOpenLabs,
   onOpenAccess,
 }: LandingViewProps) {
+  const tx = TEXT[useLang()];
+  const steps = useWeeklySteps();
+  const studyPillars = tx.pillars.map((p, i) => ({
+    ...p,
+    index: String(i + 1).padStart(2, '0'),
+    target: PILLAR_TARGETS[i],
+  }));
   const totalWeeks = weeks.length || 32;
   const totalStepsDone = weeks.reduce(
     (sum, w) => sum + countCompletedSteps(weekLogs[w.week]),
@@ -128,21 +275,18 @@ export default function LandingView({
         <div className="lg:col-span-7 flex flex-col justify-between bg-white border border-slate-200 rounded-xl p-8 sm:p-10">
           <div className="space-y-5">
             <p className="text-xs font-medium text-slate-500 tabular-nums">
-              estudiar.cloud · Trilha aberta de Arquitetura de IA · {totalWeeks} semanas · {phases.length || 7} fases
+              {tx.heroKicker(totalWeeks, phases.length || 7)}
             </p>
             <div className="space-y-2.5">
               <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-tinta leading-[1.08] [text-wrap:balance]">
-                Estude <span className="grifo">Inteligência Artificial</span>
+                {tx.heroTitleA}<span className="grifo">{tx.heroTitleB}</span>
               </h1>
               <p className="text-lg sm:text-xl font-semibold text-tinta leading-snug [text-wrap:balance]">
-                Estude com método semanal e salve seu LogBook na nuvem
+                {tx.heroSub}
               </p>
             </div>
             <p className="text-base leading-relaxed text-slate-600 max-w-2xl">
-              Ler teoria ou rodar notebooks soltos não constrói critério de arquitetura. Esta
-              plataforma organiza sua jornada em ciclos práticos, simuladores de trade-off e um
-              diário técnico semanal. Crie sua conta gratuita antes de começar para manter todo o
-              andamento sincronizado.
+              {tx.heroText}
             </p>
           </div>
 
@@ -157,15 +301,15 @@ export default function LandingView({
                   >
                     <LogIn className="w-4 h-4" />
                     {firebaseConfigured
-                      ? 'Criar conta com Google e salvar progresso'
-                      : 'Configurar conta em nuvem'}
+                      ? tx.createAccount
+                      : tx.configureCloud}
                   </button>
                   <button
                     type="button"
                     onClick={onOpenCurriculum}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 hover:text-tinta underline underline-offset-4 decoration-slate-300 hover:decoration-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    Explorar Currículo primeiro
+                    {tx.exploreFirst}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                 </>
@@ -176,7 +320,7 @@ export default function LandingView({
                     onClick={onOpenCurriculum}
                     className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    Ir para o Currículo
+                    {tx.goCurriculum}
                     <ArrowRight className="w-4 h-4" />
                   </button>
                   <button
@@ -184,7 +328,7 @@ export default function LandingView({
                     onClick={onOpenLogbook}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 hover:text-tinta underline underline-offset-4 decoration-slate-300 hover:decoration-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    Abrir meu LogBook
+                    {tx.openMyLogbook}
                   </button>
                 </>
               )}
@@ -192,10 +336,10 @@ export default function LandingView({
 
             <p className="text-xs text-slate-500 leading-relaxed">
               {!user
-                ? 'Sem formulário longo: ao entrar com Google, seu perfil é criado automaticamente. Se você já iniciou em modo visitante, poderá migrar os registros locais para a nuvem com um clique.'
+                ? tx.noFormNote
                 : isPendingAccount
-                  ? `Conectado como ${user.email}. Seu perfil aguarda aprovação do administrador para liberar a gravação em nuvem.`
-                  : `Sessão ativa como ${user.email} · Seu checklist semanal, LogBook e rascunhos de governança estão vinculados à sua conta.`}
+                  ? tx.pendingNote(user.email ?? '')
+                  : tx.activeNote(user.email ?? '')}
             </p>
           </div>
         </div>
@@ -205,15 +349,15 @@ export default function LandingView({
           <div className="space-y-4">
             <div className="flex items-baseline justify-between gap-3 border-b border-slate-100 pb-3">
               <h2 className="text-base font-semibold text-tinta">
-                Cadência semanal recomendada
+                {tx.cadence}
               </h2>
               <span className="text-xs font-mono text-slate-500 tabular-nums shrink-0">
-                6 etapas / semana
+                {tx.stepsPerWeek}
               </span>
             </div>
 
             <ol className="divide-y divide-slate-100">
-              {WEEKLY_STEPS.map((step, idx) => (
+              {steps.map((step, idx) => (
                 <li key={step.id} className="py-2.5 flex items-start gap-3">
                   <span className="font-mono text-xs font-semibold text-tinta tabular-nums pt-0.5 shrink-0">
                     {String(idx + 1).padStart(2, '0')}.
@@ -223,7 +367,7 @@ export default function LandingView({
                       {step.fullLabel.replace(/^\d+\.\s*/, '')}
                     </p>
                     <p className="text-xs text-slate-500 leading-relaxed">
-                      {STEP_HINTS[step.id]}
+                      {tx.stepHints[step.id]}
                     </p>
                   </div>
                 </li>
@@ -233,29 +377,29 @@ export default function LandingView({
 
           <div className="border-t border-slate-200 pt-4 grid grid-cols-3 gap-4">
             <div>
-              <p className="text-xs text-slate-500">Semanas</p>
+              <p className="text-xs text-slate-500">{tx.weeks}</p>
               <p className="text-lg font-bold text-tinta font-mono tabular-nums">
                 {completedWeeks.length}/{totalWeeks}
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Etapas</p>
+              <p className="text-xs text-slate-500">{tx.steps}</p>
               <p className="text-lg font-bold text-tinta font-mono tabular-nums">
                 {totalStepsDone}/{totalPossibleSteps}
               </p>
             </div>
             <div>
-              <p className="text-xs text-slate-500">Salvamento</p>
+              <p className="text-xs text-slate-500">{tx.saving}</p>
               <p className="text-sm font-semibold text-tinta pt-1 flex items-center gap-1.5">
                 {isApprovedAccount ? (
                   <>
                     <Cloud className="w-3.5 h-3.5 text-emerald-700 shrink-0" />
-                    <span>Em nuvem</span>
+                    <span>{tx.cloud}</span>
                   </>
                 ) : (
                   <>
                     <Laptop className="w-3.5 h-3.5 text-slate-500 shrink-0" />
-                    <span>Local</span>
+                    <span>{tx.local}</span>
                   </>
                 )}
               </p>
@@ -268,16 +412,15 @@ export default function LandingView({
       <section className="space-y-6">
         <div className="max-w-2xl space-y-2">
           <h2 className="text-2xl font-bold tracking-tight text-tinta [text-wrap:balance]">
-            Como tirar o melhor proveito da trilha
+            {tx.howTitle}
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            Reserve de 4 a 6 horas por semana seguindo esta sequência para transformar leitura em
-            decisão arquitetural verificável.
+            {tx.howText}
           </p>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {STUDY_PILLARS.map((pillar) => (
+          {studyPillars.map((pillar) => (
             <article
               key={pillar.index}
               className="bg-white border border-slate-200 rounded-xl p-6 flex flex-col justify-between gap-5"
@@ -312,11 +455,10 @@ export default function LandingView({
           <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
             <div className="max-w-2xl space-y-2">
               <h2 className="text-2xl font-bold tracking-tight text-tinta [text-wrap:balance]">
-                Estrutura da jornada em {phases.length} ciclos
+                {tx.structureTitle(phases.length)}
               </h2>
               <p className="text-sm leading-relaxed text-slate-600">
-                Você pode seguir as 32 semanas em ordem ou usar os filtros do Currículo para focar
-                em RAG, Fine-Tuning, Produção/FinOps ou antecipar Inferência Causal após o Ciclo 1.
+                {tx.structureText}
               </p>
             </div>
             <button
@@ -324,7 +466,7 @@ export default function LandingView({
               onClick={onOpenCurriculum}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-tinta hover:text-tinta-2 underline underline-offset-4 shrink-0 cursor-pointer"
             >
-              Ver todas as semanas
+              {tx.seeAllWeeks}
               <ArrowRight className="w-4 h-4" />
             </button>
           </div>
@@ -339,7 +481,7 @@ export default function LandingView({
                 >
                   <div className="space-y-2">
                     <p className="text-xs font-mono text-slate-500 tabular-nums">
-                      Ciclo {phase.id} · {phase.weeksRange}
+                      {tx.cycle} {phase.id} · {phase.weeksRange}
                     </p>
                     <h3 className="text-base font-semibold text-tinta leading-snug">
                       {phase.title}
@@ -347,7 +489,7 @@ export default function LandingView({
                     <p className="text-xs leading-relaxed text-slate-600">{phase.subtitle}</p>
                   </div>
                   <p className="text-xs font-mono text-slate-500 tabular-nums border-t border-slate-100 pt-3">
-                    {phaseWeeks.length} semanas neste ciclo
+                    {tx.weeksInCycle(phaseWeeks.length)}
                   </p>
                 </div>
               );
@@ -360,12 +502,10 @@ export default function LandingView({
       <section className="bg-white border border-slate-200 rounded-xl p-8 sm:p-10 space-y-8">
         <div className="max-w-2xl space-y-2">
           <h2 className="text-2xl font-bold tracking-tight text-tinta [text-wrap:balance]">
-            Crie sua conta para não perder seu LogBook e seu andamento
+            {tx.accountTitle}
           </h2>
           <p className="text-sm leading-relaxed text-slate-600">
-            Sem login, suas marcações ficam presas ao armazenamento temporário do navegador atual.
-            Ao entrar com sua conta Google, todo o seu histórico fica salvo e acessível de qualquer
-            dispositivo.
+            {tx.accountText}
           </p>
         </div>
 
@@ -373,32 +513,32 @@ export default function LandingView({
           <div className="bg-papel border border-slate-200 rounded-xl p-6 space-y-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-slate-700">
               <Laptop className="w-4 h-4 text-slate-500 shrink-0" />
-              <span>Sem conta (Modo visitante local)</span>
+              <span>{tx.guestTitle}</span>
             </div>
             <ul className="space-y-2 text-xs text-slate-600 leading-relaxed">
-              <li>Progresso gravado apenas no navegador atual (localStorage).</li>
-              <li>Se limpar o cache, trocar de computador ou usar aba anônima, os dados somem.</li>
-              <li>Rascunhos de governança (ADR/RFC) não acompanham sua troca de dispositivo.</li>
+              <li>{tx.guest1}</li>
+              <li>{tx.guest2}</li>
+              <li>{tx.guest3}</li>
             </ul>
           </div>
 
           <div className="bg-papel border border-tinta/25 rounded-xl p-6 space-y-3">
             <div className="flex items-center gap-2 text-sm font-semibold text-tinta">
               <ShieldCheck className="w-4 h-4 text-tinta shrink-0" />
-              <span>Com sua conta Google (LogBook em nuvem)</span>
+              <span>{tx.googleTitle}</span>
             </div>
             <ul className="space-y-2 text-xs text-slate-700 leading-relaxed">
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
-                <span>Checklist de 6 passos das 32 semanas sincronizado em tempo real.</span>
+                <span>{tx.google1}</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
-                <span>Diário do LogBook com horas, comandos e bloqueios salvo na sua conta.</span>
+                <span>{tx.google2}</span>
               </li>
               <li className="flex items-start gap-2">
                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-700 shrink-0 mt-0.5" />
-                <span>Importação em 1 clique do que você já começou em modo visitante.</span>
+                <span>{tx.google3}</span>
               </li>
             </ul>
           </div>
@@ -408,13 +548,13 @@ export default function LandingView({
           <div className="space-y-1">
             <p className="text-sm font-semibold text-tinta">
               {user
-                ? 'Conta conectada e pronta para registrar seus estudos'
-                : 'Passo 1: entre com sua conta Google · Passo 2: abra o Currículo e marque a Semana 1'}
+                ? tx.readyTitle
+                : tx.stepsTitle}
             </p>
             <p className="text-xs text-slate-500">
               {user
-                ? `Você já possui ${completedWeeks.length} semana(s) concluída(s) e ${logEntriesCount} registro(s) no LogBook.`
-                : 'O cadastro é instantâneo no primeiro login com Google, sem senha extra para lembrar.'}
+                ? tx.readyText(completedWeeks.length, logEntriesCount)
+                : tx.instantText}
             </p>
           </div>
 
@@ -426,7 +566,7 @@ export default function LandingView({
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <LogIn className="w-4 h-4" />
-                {firebaseConfigured ? 'Criar conta e salvar LogBook' : 'Ver instruções de conta'}
+                {firebaseConfigured ? tx.createAndSave : tx.accountInstructions}
               </button>
             ) : (
               <button
@@ -435,7 +575,7 @@ export default function LandingView({
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
-                Continuar no Currículo
+                {tx.continueCurriculum}
               </button>
             )}
             <button
@@ -444,7 +584,7 @@ export default function LandingView({
               className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <NotebookPen className="w-4 h-4" />
-              Abrir LogBook
+              {tx.openLogbook}
             </button>
           </div>
         </div>
@@ -454,7 +594,7 @@ export default function LandingView({
       <section className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-200 pt-6 text-xs text-slate-500">
         <div className="flex items-center gap-2">
           <Compass className="w-4 h-4 text-slate-400 shrink-0" />
-          <span>Quer revisar primeiro? Navegue livremente pelas 32 semanas, leituras e simuladores.</span>
+          <span>{tx.reviewFirst}</span>
         </div>
         <div className="flex items-center gap-5">
           <button
@@ -463,7 +603,7 @@ export default function LandingView({
             className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-tinta cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
-            Currículo
+            {tx.curriculum}
           </button>
           <button
             type="button"
@@ -471,7 +611,7 @@ export default function LandingView({
             className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-tinta cursor-pointer"
           >
             <FlaskConical className="w-3.5 h-3.5" />
-            Labs Interativos
+            {tx.labs}
           </button>
         </div>
       </section>

@@ -12,6 +12,15 @@ The entry points for humans are `README.md` (public landing page) and `PLANO_DE_
 
 All prose is in Brazilian Portuguese, but technical terms, function names, library names and model names stay in English as used in industry (e.g. "Um **MLP** (multi-layer perceptron) é `Linear → activation → Linear`"). Keep this mix when writing or editing content; do not translate terms like `training loop`, `embedding`, `reranking`, `fine-tuning`.
 
+## Spanish version (`.es` files)
+
+Every Portuguese content file has a Spanish twin next to it with an `.es` suffix: `Semana-NN-Conceitos.es.md`, `semana_NN_{exercicio,gabarito}.es.ipynb`, `README.es.md` (root and phases), `PLANO_DE_ESTUDO.es.md`, `LOGBOOK.es.md`, `docs/templates/{ADR,RFC}-template.es.md`. Spanish is neutral (Spain + Latin America, `tú`), with the same rule of keeping technical terms in English. Fixed Spanish labels: callouts `> **En palabras simples.**` / `> **En el mundo real.**`; notebook headers "Notebook de ejercicios" / "Solucionario (notebook resuelto)"; gap marker `# [TU CÓDIGO AQUÍ]`; links inside `.es` files point to other `.es` files.
+
+- **Notebook code is identical** to the Portuguese original: only markdown cells, comments, and printed/plot strings are translated. Identifiers and string literals the code depends on (dict keys, column names, data values like `"Espanha"`) stay in Portuguese; explain them in markdown when relevant. When you change a Portuguese notebook or reading, update its `.es` twin in the same commit.
+- `npm run check:i18n` (`scripts/check-i18n.ts`) lists missing `.es` files, translations older than the original, and `.es.ipynb` notebooks whose cells, code skeleton (code without strings/comments), gap count, outputs or header links diverge from the original. It must report "Tudo em dia."
+- `scripts/nb_translate.py` (`extract NN` / `apply NN file`) is the helper used to translate notebooks segment by segment.
+- Site: `/es/...` routes with Spanish slugs (`src/i18n/routes.ts`), UI text via `defineText({pt, es})`, curriculum labels in `curriculum.ts`; `server.ts` serves the `.es` file and falls back to the Portuguese one if it is missing. The user's choice is stored in `localStorage` (`estudiar_lang`).
+
 ## Structure and the per-week triad
 
 Every week N has exactly three files that must stay in sync:
@@ -45,11 +54,11 @@ Facts in "No mundo real" callouts must be verifiable; don't invent figures.
 
 ## Validation status
 
-`PLANO_DE_ESTUDO.md` ("Estado de validação dos notebooks") records which gabaritos were run end-to-end, which only with small substitute models, and which were only syntax-checked (Week 10, Week 20 Part B). Update that section when a notebook's validation status changes.
+`PLANO_DE_ESTUDO.md` ("Estado de validação dos notebooks") records which gabaritos were run end-to-end, which only with small substitute models, and which were only syntax-checked (Week 10, Week 20 Part B). Update that section (and the same section in `PLANO_DE_ESTUDO.es.md`) when a notebook's validation status changes. The `.es` notebooks share the validation status of the originals because their code is identical (enforced by `check:i18n`).
 
 ## Book build (prototype)
 
-`book/` turns Phase 1 into a PDF and EPUB: `book/.venv/Scripts/python book/build.py` (setup in `book/README.md`; output in the git-ignored `book/_output/`). It assembles `book/fase-1/apresentacao.md`, the four readings and the gabarito notebooks, rewrites repo links (readings → internal anchors, notebooks → Colab, rest → GitHub), converts with Pandoc (`gfm+attributes`) and prints the PDF with the installed Chrome via Playwright, in two passes: the first finds each chapter's start page, the second prints the TOC with those page numbers (the build fails if the numbers shift). The book title lives in `BOOK_TITLE` in `build.py` and in `book/fase-1/metadata.yaml`. Let Pandoc write output files itself (`convert_file` with `outputfile`): round-tripping text through Python on Windows produces `\r\r\n` and doubles every line in code blocks.
+`book/` turns Phase 1 into a PDF and EPUB: `book/.venv/Scripts/python book/build.py` (setup in `book/README.md`; output in the git-ignored `book/_output/`). It assembles `book/fase-1/apresentacao.md`, the four readings and the gabarito notebooks, rewrites repo links (readings → internal anchors, notebooks → Colab, rest → GitHub), converts with Pandoc (`gfm+attributes`) and prints the PDF with the installed Chrome via Playwright, in two passes: the first finds each chapter's start page, the second prints the TOC with those page numbers (the build fails if the numbers shift). `--lang es` builds the Spanish edition (`fase-1-es.*`) from the `.es` readings/notebooks plus `apresentacao.es.md` and `metadata.es.yaml`. Book titles and per-language labels live in the `LANGS` dict in `build.py` and in `book/fase-1/metadata{,.es}.yaml`. Let Pandoc write output files itself (`convert_file` with `outputfile`): round-tripping text through Python on Windows produces `\r\r\n` and doubles every line in code blocks.
 
 ## Logbook
 

@@ -1,6 +1,6 @@
 # Fase 6 — Causal Inference e Experimentation
 
-**Semanas 27 a 30** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md)
+**Semanas 27 a 30** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md) · [Versión en español](README.es.md)
 
 ## Objetivo
 

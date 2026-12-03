@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { Check, Pause, Play, RotateCcw, Timer } from 'lucide-react';
 import type { LogbookEntry, WeekLogState } from '../types';
+import { defineText, localeOf, useLang, type Lang } from '../i18n';
 
 // Cronômetro de estudo por semana. O estado fica no navegador (localStorage),
 // então sobrevive a recarregar a página ou trocar de semana. Ao concluir, o
@@ -52,9 +53,48 @@ function formatDuration(ms: number) {
   return h > 0 ? `${h}h${String(m).padStart(2, '0')}` : `${m} min`;
 }
 
-function formatClock(epoch: number) {
-  return new Date(epoch).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+function formatClock(epoch: number, lang: Lang) {
+  return new Date(epoch).toLocaleTimeString(localeOf(lang), { hour: '2-digit', minute: '2-digit' });
 }
+
+const TEXT = defineText({
+  pt: {
+    discarded: 'Tempo descartado; nada foi registrado.',
+    tooShort: 'Sessão com menos de 1 minuto; nada foi registrado.',
+    entryTitle: (phase: number, week: string) => `TimeTrack · Fase ${phase} · Semana ${week}`,
+    entryNotes: (d: string) => `Sessão de estudo cronometrada: ${d}.`,
+    saved: (d: string) => `${d} registrados no LogBook.`,
+    runningSince: (t: string) => `Em andamento desde ${t}`,
+    pausedAcc: (d: string) => `Pausado · ${d} acumulados`,
+    noSession: 'Nenhuma sessão ativa',
+    aria: 'TimeTrack da semana',
+    hoursLogged: (h: string) => `${h}h registradas`,
+    pause: 'Pausar',
+    resume: 'Retomar',
+    start: 'Iniciar',
+    saving: 'Salvando...',
+    finish: 'Concluir',
+    reset: 'Resetar',
+  },
+  es: {
+    discarded: 'Tiempo descartado; no se registró nada.',
+    tooShort: 'Sesión de menos de 1 minuto; no se registró nada.',
+    entryTitle: (phase: number, week: string) => `TimeTrack · Fase ${phase} · Semana ${week}`,
+    entryNotes: (d: string) => `Sesión de estudio cronometrada: ${d}.`,
+    saved: (d: string) => `${d} registrados en el LogBook.`,
+    runningSince: (t: string) => `En curso desde las ${t}`,
+    pausedAcc: (d: string) => `En pausa · ${d} acumulados`,
+    noSession: 'Ninguna sesión activa',
+    aria: 'TimeTrack de la semana',
+    hoursLogged: (h: string) => `${h} h registradas`,
+    pause: 'Pausar',
+    resume: 'Reanudar',
+    start: 'Iniciar',
+    saving: 'Guardando...',
+    finish: 'Terminar',
+    reset: 'Reiniciar',
+  },
+});
 
 function getTodayLocalIsoDate(): string {
   const now = new Date();
@@ -79,6 +119,8 @@ export default function WeekTimeTrack({
   onAddLogEntry,
   onUpdateWeekLog,
 }: WeekTimeTrackProps) {
+  const lang = useLang();
+  const tx = TEXT[lang];
   const [timer, setTimer] = useState<TimerState>(() => loadTimer(week));
   const [feedback, setFeedback] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
@@ -108,14 +150,14 @@ export default function WeekTimeTrack({
 
   const handleReset = () => {
     update(EMPTY);
-    setFeedback('Tempo descartado; nada foi registrado.');
+    setFeedback(tx.discarded);
   };
 
   const handleFinish = async () => {
     const ms = totalMs(timer);
     if (ms < MIN_MS) {
       update(EMPTY);
-      setFeedback('Sessão com menos de 1 minuto; nada foi registrado.');
+      setFeedback(tx.tooShort);
       return;
     }
     const hours = Number((ms / 3_600_000).toFixed(2));
@@ -126,9 +168,9 @@ export default function WeekTimeTrack({
       await onAddLogEntry({
         date: today,
         week,
-        title: `TimeTrack · Fase ${phase} · Semana ${weekStr}`,
+        title: tx.entryTitle(phase, weekStr),
         hours,
-        notes: `Sessão de estudo cronometrada: ${formatDuration(ms)}.`,
+        notes: tx.entryNotes(formatDuration(ms)),
         blockers: '',
       });
       onUpdateWeekLog(week, {
@@ -136,24 +178,24 @@ export default function WeekTimeTrack({
         lastUpdated: today,
       });
       update(EMPTY);
-      setFeedback(`${formatDuration(ms)} registrados no LogBook.`);
+      setFeedback(tx.saved(formatDuration(ms)));
     } finally {
       setSaving(false);
     }
   };
 
   const status = running
-    ? `Em andamento desde ${formatClock(timer.startedAt!)}`
+    ? tx.runningSince(formatClock(timer.startedAt!, lang))
     : paused
-      ? `Pausado · ${formatDuration(timer.accumulatedMs)} acumulados`
-      : 'Nenhuma sessão ativa';
+      ? tx.pausedAcc(formatDuration(timer.accumulatedMs))
+      : tx.noSession;
 
   const btn =
     'inline-flex items-center gap-1 px-2.5 py-1.5 text-xs font-medium rounded-md transition-colors whitespace-nowrap cursor-pointer disabled:opacity-40 disabled:pointer-events-none';
 
   return (
     <section
-      aria-label="TimeTrack da semana"
+      aria-label={tx.aria}
       className="border border-slate-200 rounded-lg px-3 py-2.5 space-y-2 bg-slate-50"
     >
       <div className="flex items-center justify-between gap-4 text-xs">
@@ -162,7 +204,7 @@ export default function WeekTimeTrack({
           TimeTrack
         </span>
         <span className="font-mono text-slate-500 tabular-nums">
-          {(weekLog.hoursSpent ?? 0).toFixed(1)}h registradas
+          {tx.hoursLogged((weekLog.hoursSpent ?? 0).toFixed(1))}
         </span>
       </div>
 
@@ -170,12 +212,12 @@ export default function WeekTimeTrack({
         {running ? (
           <button type="button" onClick={handlePause} className={`${btn} bg-white border border-slate-200 text-slate-700 hover:bg-slate-100`}>
             <Pause className="w-3 h-3" />
-            Pausar
+            {tx.pause}
           </button>
         ) : (
           <button type="button" onClick={handleStart} className={`${btn} bg-white border border-slate-200 text-slate-700 hover:bg-slate-100`}>
             <Play className="w-3 h-3" />
-            {paused ? 'Retomar' : 'Iniciar'}
+            {paused ? tx.resume : tx.start}
           </button>
         )}
         <button
@@ -185,7 +227,7 @@ export default function WeekTimeTrack({
           className={`${btn} bg-emerald-50 border border-emerald-200 text-[#059669] hover:bg-emerald-100`}
         >
           <Check className="w-3 h-3" />
-          {saving ? 'Salvando...' : 'Concluir'}
+          {saving ? tx.saving : tx.finish}
         </button>
         <button
           type="button"
@@ -194,7 +236,7 @@ export default function WeekTimeTrack({
           className={`${btn} text-slate-500 hover:text-red-600`}
         >
           <RotateCcw className="w-3 h-3" />
-          Resetar
+          {tx.reset}
         </button>
       </div>
 

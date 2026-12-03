@@ -137,6 +137,7 @@ export interface ExportChapter {
 
 export interface ExportBundlePayload {
   scope: ExportScope;
+  lang?: 'pt' | 'es';
   title: string;
   subtitle: string;
   scopeLabel: string;

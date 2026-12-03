@@ -3,6 +3,7 @@ import type { User } from 'firebase/auth';
 import { BookOpen, Check, ClipboardList, Cloud, Code2, FlaskConical, LogIn, Search, X } from 'lucide-react';
 import { WEEKLY_STEPS, countCompletedSteps } from './LogbookView';
 import type { PhaseInfo, SearchHit, UserProfile, WeekLogState, WeekMeta } from '../types';
+import { defineText, useLang } from '../i18n';
 
 interface CurriculumViewProps {
   phases: PhaseInfo[];
@@ -22,38 +23,132 @@ interface CurriculumViewProps {
 
 type TrackFilter = 'all' | 'rag' | 'finetuning' | 'production' | 'causal';
 
-const TRACK_FILTERS: Array<{ id: TrackFilter; label: string; weeks: Set<number> | null; description: string }> = [
-  {
-    id: 'all',
-    label: 'Todas (32)',
-    weeks: null,
-    description: 'Trilha completa de 32 semanas em 4 ciclos integradores.',
-  },
-  {
-    id: 'rag',
-    label: 'Ciclo 3A · RAG & Search',
-    weeks: new Set([1, 2, 3, 4, 6, 7, 9, 11, 12, 13, 14, 15, 16]),
-    description: 'Base + Embeddings, HNSW, Vector DBs com ACL, Hybrid Search, NDCG e Faithfulness.',
-  },
-  {
-    id: 'finetuning',
-    label: 'Ciclo 3B · Fine-Tuning (PEFT)',
-    weeks: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22]),
-    description: 'Base + Transformers e adaptação de modelos open-weight com LoRA, QLoRA e DPO.',
-  },
-  {
-    id: 'production',
-    label: 'Ciclo 4 · Produção & FinOps',
-    weeks: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 31, 32]),
-    description: 'Serving, KV-cache, MLflow, guardrails calibrados, agents e governança (ADRs/RFCs/OEC).',
-  },
-  {
-    id: 'causal',
-    label: 'Ciclo 4 · Causal & Experimentação',
-    weeks: new Set([1, 27, 28, 29, 30, 32]),
-    description: 'Pode ser antecipado após o Ciclo 1: A/B clusterizado, CUPED, DiD, PSM, IV, Synthetic Control e OEC.',
-  },
+const TRACK_FILTERS: Array<{ id: TrackFilter; weeks: Set<number> | null }> = [
+  { id: 'all', weeks: null },
+  { id: 'rag', weeks: new Set([1, 2, 3, 4, 6, 7, 9, 11, 12, 13, 14, 15, 16]) },
+  { id: 'finetuning', weeks: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 17, 18, 19, 20, 21, 22]) },
+  { id: 'production', weeks: new Set([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 23, 24, 25, 26, 31, 32]) },
+  { id: 'causal', weeks: new Set([1, 27, 28, 29, 30, 32]) },
 ];
+
+const CYCLE_TARGET_WEEKS = [1, 5, 11, 23];
+
+const TEXT = defineText({
+  pt: {
+    tracks: {
+      all: { label: 'Todas (32)', description: 'Trilha completa de 32 semanas em 4 ciclos integradores.' },
+      rag: { label: 'Ciclo 3A · RAG & Search', description: 'Base + Embeddings, HNSW, Vector DBs com ACL, Hybrid Search, NDCG e Faithfulness.' },
+      finetuning: { label: 'Ciclo 3B · Fine-Tuning (PEFT)', description: 'Base + Transformers e adaptação de modelos open-weight com LoRA, QLoRA e DPO.' },
+      production: { label: 'Ciclo 4 · Produção & FinOps', description: 'Serving, KV-cache, MLflow, guardrails calibrados, agents e governança (ADRs/RFCs/OEC).' },
+      causal: { label: 'Ciclo 4 · Causal & Experimentação', description: 'Pode ser antecipado após o Ciclo 1: A/B clusterizado, CUPED, DiD, PSM, IV, Synthetic Control e OEC.' },
+    } as Record<TrackFilter, { label: string; description: string }>,
+    cycles: [
+      { title: 'Ciclo 1 · Base Matemática', weeksLabel: 'Semanas 1–4', milestone: 'Marco: Busca vetorial em NumPy + análise financeira de threshold.' },
+      { title: 'Ciclo 2 · Anatomia LLMs', weeksLabel: 'Semanas 5–10', milestone: 'Marco: Shapes de Attention, Mini-GPT e Encoder sem leakage.' },
+      { title: 'Ciclo 3 · RAG & PEFT', weeksLabel: 'Semanas 11–22', milestone: 'Marco: ADR comparando RAG vs. Fine-Tuning com NDCG e custo.' },
+      { title: 'Ciclo 4 · Produção & Causal', weeksLabel: 'Semanas 23–32', milestone: 'Marco: Capstone reproduzível com FinOps, Guardrails e OEC.' },
+    ],
+    heroKicker: '32 semanas · 4 ciclos integradores · Open-weight models · Google Colab T4 & CPU',
+    heroText:
+      'Da matemática clássica e pipelines orientados a custo até Self-Attention, RAG com controle de acesso, LoRA/QLoRA, FinOps, Inferência Causal e Governança em produção. Acompanhe todos os passos da sua jornada pelo LogBook integrado.',
+    weeksWord: 'semanas',
+    stepsPct: (pct: number) => `passos (${pct}%)`,
+    openWeek1: 'Abrir Semana 1',
+    openLogbook: 'Abrir LogBook',
+    matrixTitle: 'Matriz de Progresso',
+    matrixHint: 'Clique em qualquer semana para ler o conceito ou acompanhar passos.',
+    matrixAria: 'Matriz de 32 semanas',
+    matrixCellTitle: (week: number, title: string, steps: number) => `Semana ${week}: ${title} (${steps}/6 passos)`,
+    legendDone: 'Amarelo: concluída',
+    legendProgress: 'Azul: em andamento',
+    perWeek: '~14h / semana',
+    localModeStrong: 'Modo estudo local ativo:',
+    localModeText: ' para habilitar contas de usuários e banco na nuvem, configure ',
+    localModeEnd: ' nas variáveis do servidor.',
+    seeInstructions: 'Ver Instruções',
+    ownAccountStrong: 'Estude com sua própria conta:',
+    ownAccountText: ' faça login com o Google para ter seu LogBook individual de 192 passos, horas e rascunhos ADR/RFC salvos na nuvem.',
+    signInGoogle: 'Entrar com Google',
+    connectedAs: 'Conectado como ',
+    synced: 'Seu plano de estudos e LogBook estão sincronizados no banco de dados.',
+    pending: 'Conta aguardando liberação do administrador.',
+    restricted: 'Acesso restrito pelo administrador.',
+    myLogbook: 'Meu LogBook',
+    accountAccess: 'Conta & Acesso',
+    searchPlaceholder: 'Buscar conceitos (ex: LoRA, HNSW, OEC)...',
+    searchAria: 'Buscar conceitos nas 32 semanas',
+    clearSearch: 'Limpar busca',
+    searching: 'Buscando nas 32 leituras de conceito...',
+    found: (n: number, q: string) => `${n} semana(s) encontrada(s) para "${q}"`,
+    noHits: 'Nenhum trecho encontrado. Tente termos técnicos em inglês (ex: attention, gradient, NDCG, spillover).',
+    week: 'Semana',
+    phase: 'Fase',
+    occurrences: (n: number) => `${n} ocorrência(s)`,
+    doneCount: (done: number, total: number) => `${done}/${total} concluídas`,
+    unmark: (w: number) => `Desmarcar semana ${w} como concluída`,
+    mark: (w: number) => `Marcar semana ${w} como concluída`,
+    steps: (n: number) => `${n}/6 passos`,
+    done: 'Concluída',
+    concept: 'Conceito',
+  },
+  es: {
+    tracks: {
+      all: { label: 'Todas (32)', description: 'Ruta completa de 32 semanas en 4 ciclos integradores.' },
+      rag: { label: 'Ciclo 3A · RAG y Search', description: 'Base + Embeddings, HNSW, Vector DBs con ACL, Hybrid Search, NDCG y Faithfulness.' },
+      finetuning: { label: 'Ciclo 3B · Fine-Tuning (PEFT)', description: 'Base + Transformers y adaptación de modelos open-weight con LoRA, QLoRA y DPO.' },
+      production: { label: 'Ciclo 4 · Producción y FinOps', description: 'Serving, KV-cache, MLflow, guardrails calibrados, agents y gobernanza (ADRs/RFCs/OEC).' },
+      causal: { label: 'Ciclo 4 · Causal y Experimentación', description: 'Puede adelantarse después del Ciclo 1: A/B por clústeres, CUPED, DiD, PSM, IV, Synthetic Control y OEC.' },
+    } as Record<TrackFilter, { label: string; description: string }>,
+    cycles: [
+      { title: 'Ciclo 1 · Base Matemática', weeksLabel: 'Semanas 1–4', milestone: 'Hito: búsqueda vectorial en NumPy + análisis financiero del threshold.' },
+      { title: 'Ciclo 2 · Anatomía de los LLMs', weeksLabel: 'Semanas 5–10', milestone: 'Hito: shapes de Attention, Mini-GPT y Encoder sin leakage.' },
+      { title: 'Ciclo 3 · RAG y PEFT', weeksLabel: 'Semanas 11–22', milestone: 'Hito: ADR que compara RAG vs. Fine-Tuning con NDCG y costo.' },
+      { title: 'Ciclo 4 · Producción y Causal', weeksLabel: 'Semanas 23–32', milestone: 'Hito: Capstone reproducible con FinOps, Guardrails y OEC.' },
+    ],
+    heroKicker: '32 semanas · 4 ciclos integradores · Open-weight models · Google Colab T4 y CPU',
+    heroText:
+      'De la matemática clásica y los pipelines orientados a costos hasta Self-Attention, RAG con control de acceso, LoRA/QLoRA, FinOps, Inferencia Causal y Gobernanza en producción. Sigue cada paso de tu recorrido en el LogBook integrado.',
+    weeksWord: 'semanas',
+    stepsPct: (pct: number) => `pasos (${pct}%)`,
+    openWeek1: 'Abrir Semana 1',
+    openLogbook: 'Abrir LogBook',
+    matrixTitle: 'Matriz de Progreso',
+    matrixHint: 'Haz clic en cualquier semana para leer el concepto o seguir los pasos.',
+    matrixAria: 'Matriz de 32 semanas',
+    matrixCellTitle: (week: number, title: string, steps: number) => `Semana ${week}: ${title} (${steps}/6 pasos)`,
+    legendDone: 'Amarillo: completada',
+    legendProgress: 'Azul: en curso',
+    perWeek: '~14 h / semana',
+    localModeStrong: 'Modo de estudio local activo:',
+    localModeText: ' para habilitar cuentas de usuario y base de datos en la nube, configura ',
+    localModeEnd: ' en las variables del servidor.',
+    seeInstructions: 'Ver instrucciones',
+    ownAccountStrong: 'Estudia con tu propia cuenta:',
+    ownAccountText: ' inicia sesión con Google para tener tu LogBook individual de 192 pasos, horas y borradores de ADR/RFC guardados en la nube.',
+    signInGoogle: 'Entrar con Google',
+    connectedAs: 'Conectado como ',
+    synced: 'Tu plan de estudio y tu LogBook están sincronizados en la base de datos.',
+    pending: 'Cuenta pendiente de aprobación del administrador.',
+    restricted: 'Acceso restringido por el administrador.',
+    myLogbook: 'Mi LogBook',
+    accountAccess: 'Cuenta y acceso',
+    searchPlaceholder: 'Buscar conceptos (ej.: LoRA, HNSW, OEC)...',
+    searchAria: 'Buscar conceptos en las 32 semanas',
+    clearSearch: 'Borrar búsqueda',
+    searching: 'Buscando en las 32 lecturas de conceptos...',
+    found: (n: number, q: string) => `${n} semana(s) encontrada(s) para "${q}"`,
+    noHits: 'No se encontró ningún fragmento. Prueba términos técnicos en inglés (ej.: attention, gradient, NDCG, spillover).',
+    week: 'Semana',
+    phase: 'Fase',
+    occurrences: (n: number) => `${n} coincidencia(s)`,
+    doneCount: (done: number, total: number) => `${done}/${total} completadas`,
+    unmark: (w: number) => `Desmarcar la semana ${w} como completada`,
+    mark: (w: number) => `Marcar la semana ${w} como completada`,
+    steps: (n: number) => `${n}/6 pasos`,
+    done: 'Completada',
+    concept: 'Concepto',
+  },
+});
 
 export default function CurriculumView({
   phases,
@@ -70,6 +165,8 @@ export default function CurriculumView({
   onOpenLab,
   onOpenLogbook,
 }: CurriculumViewProps) {
+  const lang = useLang();
+  const tx = TEXT[lang];
   const [activeTrack, setActiveTrack] = useState<TrackFilter>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [searchHits, setSearchHits] = useState<SearchHit[]>([]);
@@ -90,7 +187,7 @@ export default function CurriculumView({
     setIsSearching(true);
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}`, {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(trimmed)}&lang=${lang}`, {
           signal: controller.signal,
         });
         if (res.ok) {
@@ -108,7 +205,7 @@ export default function CurriculumView({
       clearTimeout(timer);
       controller.abort();
     };
-  }, [searchQuery]);
+  }, [searchQuery, lang]);
 
   const filteredWeeks = currentTrack.weeks
     ? weeks.filter((w) => currentTrack.weeks!.has(w.week))
@@ -127,15 +224,13 @@ export default function CurriculumView({
         <div className="lg:col-span-7 flex flex-col justify-between bg-white border border-slate-200 rounded-xl p-8">
           <div className="space-y-4">
             <p className="text-xs font-medium text-slate-500 tabular-nums">
-              32 semanas · 4 ciclos integradores · Open-weight models · Google Colab T4 &amp; CPU
+              {tx.heroKicker}
             </p>
             <h1 className="text-3xl sm:text-4xl font-bold tracking-tight text-tinta [text-wrap:balance]">
               Enterprise AI Architect — Foundations
             </h1>
             <p className="text-base leading-relaxed text-slate-600 max-w-2xl">
-              Da matemática clássica e pipelines orientados a custo até Self-Attention, RAG com
-              controle de acesso, LoRA/QLoRA, FinOps, Inferência Causal e Governança em produção.
-              Acompanhe todos os passos da sua jornada pelo LogBook integrado.
+              {tx.heroText}
             </p>
           </div>
 
@@ -143,14 +238,14 @@ export default function CurriculumView({
             <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 tabular-nums">
               <div>
                 <span className="font-semibold text-tinta">{completedSet.size}/32</span>{' '}
-                <span>semanas</span>
+                <span>{tx.weeksWord}</span>
               </div>
               <span aria-hidden="true" className="text-slate-300">·</span>
               <div>
                 <span className="font-semibold text-tinta">
                   {totalStepsDone}/{weeks.length * WEEKLY_STEPS.length}
                 </span>{' '}
-                <span>passos ({progressPct}%)</span>
+                <span>{tx.stepsPct(progressPct)}</span>
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
@@ -159,7 +254,7 @@ export default function CurriculumView({
                 onClick={() => onOpenWeek(1, 'concept')}
                 className="px-4 py-2 text-sm font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Abrir Semana 1
+                {tx.openWeek1}
               </button>
               <button
                 type="button"
@@ -167,7 +262,7 @@ export default function CurriculumView({
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <ClipboardList className="w-4 h-4" />
-                <span>Abrir LogBook</span>
+                <span>{tx.openLogbook}</span>
               </button>
             </div>
           </div>
@@ -177,9 +272,9 @@ export default function CurriculumView({
         <div className="lg:col-span-5 bg-tinta text-papel rounded-xl p-7 flex flex-col justify-between">
           <div className="flex items-baseline justify-between gap-4">
             <div>
-              <h2 className="text-base font-semibold text-white">Matriz de Progresso</h2>
+              <h2 className="text-base font-semibold text-white">{tx.matrixTitle}</h2>
               <p className="text-xs text-slate-300 mt-1">
-                Clique em qualquer semana para ler o conceito ou acompanhar passos.
+                {tx.matrixHint}
               </p>
             </div>
             <span className="text-xs font-mono text-marca-texto tabular-nums whitespace-nowrap shrink-0">
@@ -187,7 +282,7 @@ export default function CurriculumView({
             </span>
           </div>
 
-          <div className="grid grid-cols-8 gap-2 my-6" role="grid" aria-label="Matriz de 32 semanas">
+          <div className="grid grid-cols-8 gap-2 my-6" role="grid" aria-label={tx.matrixAria}>
             {weeks.map((w) => {
               const isDone = completedSet.has(w.week);
               const stepsDone = countCompletedSteps(weekLogs[w.week]);
@@ -198,7 +293,7 @@ export default function CurriculumView({
                   key={w.week}
                   type="button"
                   onClick={() => onOpenWeek(w.week, 'concept')}
-                  title={`Semana ${w.week}: ${w.title} (${stepsDone}/6 passos)`}
+                  title={tx.matrixCellTitle(w.week, w.title, stepsDone)}
                   className={`aspect-square rounded border text-xs font-mono tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
                     isDone
                       ? 'bg-marca-texto border-marca-texto text-tinta font-semibold'
@@ -216,9 +311,9 @@ export default function CurriculumView({
           </div>
 
           <div className="flex items-center justify-between text-xs text-slate-300 border-t border-tinta-3 pt-4">
-            <span>Amarelo: concluída</span>
-            <span>Azul: em andamento</span>
-            <span className="tabular-nums">~14h / semana</span>
+            <span>{tx.legendDone}</span>
+            <span>{tx.legendProgress}</span>
+            <span className="tabular-nums">{tx.perWeek}</span>
           </div>
         </div>
       </section>
@@ -230,7 +325,7 @@ export default function CurriculumView({
             <div className="flex items-start sm:items-center gap-3 text-sm text-slate-700">
               <Cloud className="w-4 h-4 text-slate-500 shrink-0 mt-0.5 sm:mt-0" />
               <span>
-                <strong>Modo estudo local ativo:</strong> para habilitar contas de usuários e banco na nuvem, configure <code className="font-mono text-xs bg-slate-100 px-1 rounded">FIREBASE_CONFIG_JSON</code> nas variáveis do servidor.
+                <strong>{tx.localModeStrong}</strong>{tx.localModeText}<code className="font-mono text-xs bg-slate-100 px-1 rounded">FIREBASE_CONFIG_JSON</code>{tx.localModeEnd}
               </span>
             </div>
             <button
@@ -238,7 +333,7 @@ export default function CurriculumView({
               onClick={onOpenAccess}
               className="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
             >
-              Ver Instruções
+              {tx.seeInstructions}
             </button>
           </>
         ) : !user ? (
@@ -246,7 +341,7 @@ export default function CurriculumView({
             <div className="flex items-start sm:items-center gap-3 text-sm text-slate-700">
               <Cloud className="w-4 h-4 text-sinapse shrink-0 mt-0.5 sm:mt-0" />
               <span>
-                <strong>Estude com sua própria conta:</strong> faça login com o Google para ter seu LogBook individual de 192 passos, horas e rascunhos ADR/RFC salvos na nuvem.
+                <strong>{tx.ownAccountStrong}</strong>{tx.ownAccountText}
               </span>
             </div>
             <button
@@ -255,7 +350,7 @@ export default function CurriculumView({
               className="inline-flex items-center gap-2 px-4 py-2 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer self-start sm:self-auto"
             >
               <LogIn className="w-3.5 h-3.5" />
-              <span>Entrar com Google</span>
+              <span>{tx.signInGoogle}</span>
             </button>
           </>
         ) : (
@@ -263,13 +358,13 @@ export default function CurriculumView({
             <div className="flex items-start sm:items-center gap-3 text-sm text-slate-700">
               <Cloud className="w-4 h-4 text-[#059669] shrink-0 mt-0.5 sm:mt-0" />
               <span>
-                Conectado como <strong>{profile?.displayName || user.email}</strong>
+                {tx.connectedAs}<strong>{profile?.displayName || user.email}</strong>
                 {' · '}
                 {profile?.status === 'approved'
-                  ? 'Seu plano de estudos e LogBook estão sincronizados no banco de dados.'
+                  ? tx.synced
                   : profile?.status === 'pending'
-                    ? 'Conta aguardando liberação do administrador.'
-                    : 'Acesso restrito pelo administrador.'}
+                    ? tx.pending
+                    : tx.restricted}
               </span>
             </div>
             <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
@@ -279,7 +374,7 @@ export default function CurriculumView({
                   onClick={onOpenLogbook}
                   className="px-3.5 py-1.5 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 whitespace-nowrap cursor-pointer"
                 >
-                  Meu LogBook
+                  {tx.myLogbook}
                 </button>
               )}
               <button
@@ -287,7 +382,7 @@ export default function CurriculumView({
                 onClick={onOpenAccess}
                 className="px-3.5 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-lg whitespace-nowrap cursor-pointer"
               >
-                Conta &amp; Acesso
+                {tx.accountAccess}
               </button>
             </div>
           </>
@@ -296,32 +391,7 @@ export default function CurriculumView({
 
       {/* Recommended 4-Cycle Milestones Overview */}
       <section className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        {[
-          {
-            title: 'Ciclo 1 · Base Matemática',
-            weeksLabel: 'Semanas 1–4',
-            milestone: 'Marco: Busca vetorial em NumPy + análise financeira de threshold.',
-            targetWeek: 1,
-          },
-          {
-            title: 'Ciclo 2 · Anatomia LLMs',
-            weeksLabel: 'Semanas 5–10',
-            milestone: 'Marco: Shapes de Attention, Mini-GPT e Encoder sem leakage.',
-            targetWeek: 5,
-          },
-          {
-            title: 'Ciclo 3 · RAG & PEFT',
-            weeksLabel: 'Semanas 11–22',
-            milestone: 'Marco: ADR comparando RAG vs. Fine-Tuning com NDCG e custo.',
-            targetWeek: 11,
-          },
-          {
-            title: 'Ciclo 4 · Produção & Causal',
-            weeksLabel: 'Semanas 23–32',
-            milestone: 'Marco: Capstone reproduzível com FinOps, Guardrails e OEC.',
-            targetWeek: 23,
-          },
-        ].map((cycle) => (
+        {tx.cycles.map((c, i) => ({ ...c, targetWeek: CYCLE_TARGET_WEEKS[i] })).map((cycle) => (
           <button
             key={cycle.title}
             type="button"
@@ -353,7 +423,7 @@ export default function CurriculumView({
                       : 'text-slate-600 hover:text-tinta'
                   }`}
                 >
-                  {track.label}
+                  {tx.tracks[track.id].label}
                 </button>
               );
             })}
@@ -366,15 +436,15 @@ export default function CurriculumView({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="Buscar conceitos (ex: LoRA, HNSW, OEC)..."
-              aria-label="Buscar conceitos nas 32 semanas"
+              placeholder={tx.searchPlaceholder}
+              aria-label={tx.searchAria}
               className="w-full pl-9 pr-8 py-2 text-sm bg-white border border-slate-200 rounded-lg text-tinta placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-sinapse"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                aria-label="Limpar busca"
+                aria-label={tx.clearSearch}
                 className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
               >
                 <X className="w-4 h-4" />
@@ -383,7 +453,7 @@ export default function CurriculumView({
           </div>
         </div>
 
-        <p className="text-sm text-slate-600">{currentTrack.description}</p>
+        <p className="text-sm text-slate-600">{tx.tracks[currentTrack.id].description}</p>
 
         {/* Search Results Panel */}
         {searchQuery.trim().length >= 2 && (
@@ -391,13 +461,13 @@ export default function CurriculumView({
             <div className="flex items-center justify-between text-xs text-slate-500">
               <span>
                 {isSearching
-                  ? 'Buscando nas 32 leituras de conceito...'
-                  : `${searchHits.length} semana(s) encontrada(s) para "${searchQuery.trim()}"`}
+                  ? tx.searching
+                  : tx.found(searchHits.length, searchQuery.trim())}
               </span>
             </div>
             {!isSearching && searchHits.length === 0 && (
               <p className="text-sm text-slate-600">
-                Nenhum trecho encontrado. Tente termos técnicos em inglês (ex: attention, gradient, NDCG, spillover).
+                {tx.noHits}
               </p>
             )}
             <div className="divide-y divide-slate-100">
@@ -410,10 +480,10 @@ export default function CurriculumView({
                 >
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-sm font-semibold text-tinta">
-                      Semana {String(hit.week).padStart(2, '0')} — {hit.title}
+                      {tx.week} {String(hit.week).padStart(2, '0')} — {hit.title}
                     </span>
                     <span className="text-xs text-slate-500 tabular-nums whitespace-nowrap shrink-0">
-                      Fase {hit.phase} · {hit.matchCount} ocorrência(s)
+                      {tx.phase} {hit.phase} · {tx.occurrences(hit.matchCount)}
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 mt-1 line-clamp-2">{hit.snippet}</p>
@@ -440,13 +510,13 @@ export default function CurriculumView({
               <div className="px-6 py-5 bg-slate-50/70 border-b border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div>
                   <div className="text-xs text-slate-500 tabular-nums">
-                    Fase {phase.id} · {phase.weeksRange}
+                    {tx.phase} {phase.id} · {phase.weeksRange}
                   </div>
                   <h2 className="text-lg font-semibold text-tinta mt-0.5">{phase.title}</h2>
                   <p className="text-sm text-slate-600 mt-0.5">{phase.subtitle}</p>
                 </div>
                 <div className="text-xs font-mono text-slate-600 tabular-nums whitespace-nowrap shrink-0">
-                  {doneInPhase}/{phaseWeeks.length} concluídas
+                  {tx.doneCount(doneInPhase, phaseWeeks.length)}
                 </div>
               </div>
 
@@ -465,8 +535,8 @@ export default function CurriculumView({
                           onClick={() => onToggleComplete(week.week)}
                           aria-label={
                             isDone
-                              ? `Desmarcar semana ${week.week} como concluída`
-                              : `Marcar semana ${week.week} como concluída`
+                              ? tx.unmark(week.week)
+                              : tx.mark(week.week)
                           }
                           className={`mt-0.5 w-6 h-6 rounded border flex items-center justify-center shrink-0 transition-colors cursor-pointer ${
                             isDone
@@ -480,7 +550,7 @@ export default function CurriculumView({
                         <div className="min-w-0">
                           <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs text-slate-500 tabular-nums">
                             <span className="font-mono font-medium text-slate-700">
-                              Semana {String(week.week).padStart(2, '0')}
+                              {tx.week} {String(week.week).padStart(2, '0')}
                             </span>
                             <span aria-hidden="true">·</span>
                             <span>{week.environment}</span>
@@ -488,12 +558,12 @@ export default function CurriculumView({
                             <span>{week.validationStatus}</span>
                             <span aria-hidden="true">·</span>
                             <span className={stepsDone > 0 ? 'text-sinapse font-medium' : ''}>
-                              {stepsDone}/6 passos
+                              {tx.steps(stepsDone)}
                             </span>
                             {isDone && (
                               <>
                                 <span aria-hidden="true">·</span>
-                                <span className="text-[#059669] font-medium">Concluída</span>
+                                <span className="text-[#059669] font-medium">{tx.done}</span>
                               </>
                             )}
                           </div>
@@ -524,7 +594,7 @@ export default function CurriculumView({
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <BookOpen className="w-3.5 h-3.5" />
-                          <span>Conceito</span>
+                          <span>{tx.concept}</span>
                         </button>
                         <button
                           type="button"

@@ -8,6 +8,8 @@ Este projeto cumpre dois papéis simultâneos:
 
 > **English speakers:** this is a free, self-paced 32-week study track and interactive workbench from Data Science to Enterprise AI Architecture. Explanations are written in Portuguese, with technical terms, function names, and libraries kept in English. Notebooks run on Google Colab.
 
+> **Español:** toda la ruta y el sitio están disponibles en español. Empieza por el [README.es.md](README.es.md) y el [PLANO_DE_ESTUDO.es.md](PLANO_DE_ESTUDO.es.md).
+
 [![Começar pela Semana 1](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/01-sklearn-pipelines/notebooks/semana_01_exercicio.ipynb)
 
 ## Portfólio de Entregáveis & Decisões de Arquitetura

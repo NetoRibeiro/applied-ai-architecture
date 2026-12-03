@@ -1,6 +1,6 @@
 # Fase 3 — Advanced RAG, Search e Reranking
 
-**Semanas 11 a 16** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md)
+**Semanas 11 a 16** · [Plano de Estudo completo](../PLANO_DE_ESTUDO.md) · [Versión en español](README.es.md)
 
 ## Objetivo
 
