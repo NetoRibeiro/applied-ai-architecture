@@ -1,8 +1,10 @@
 """Gera o livro da Fase 1 em PDF e EPUB a partir das leituras e dos gabaritos.
 
 Uso (a partir da raiz do repositório):
-    book/.venv/Scripts/python book/build.py
+    book/.venv/Scripts/python book/build.py            # português
+    book/.venv/Scripts/python book/build.py --lang es  # espanhol (arquivos .es)
 """
+import argparse
 import json
 import posixpath
 import re
@@ -26,9 +28,57 @@ WEEKS = {
     3: "03-calculus-gradient",
     4: "04-pytorch-tensors",
 }
-SLUG = "fase-1"
-BOOK_TITLE = "Do Analista ou Cientista de Dados ao Arquiteto de IA com Google Colab"
-TITLE = "Math Foundations e ML Core"
+# Textos e arquivos que mudam com o idioma. `suffix` é o sufixo dos arquivos do
+# repositório (".es" para Semana-01-Conceitos.es.md, semana_01_gabarito.es.ipynb...).
+LANGS = {
+    "pt": {
+        "suffix": "", "slug": "fase-1", "html_lang": "pt-BR",
+        "book_title": "Do Analista ou Cientista de Dados ao Arquiteto de IA com Google Colab",
+        "title": "Math Foundations e ML Core",
+        "phase": "Fase 1", "weeks": "Semanas 1 a 4",
+        "series": "Enterprise AI Architect · Trilha de 32 semanas",
+        "subtitle_marker": "Leitura de conceito", "plan_link": "[Plano de Estudo",
+        "practice_heading": "## Prática da semana",
+        "exercises": "Exercícios", "solution": "Gabarito", "opens": "abre no Colab",
+        "solution_appendix": "o código também está no [apêndice]",
+        "solution_chapter": "Gabarito da Semana", "original": "Notebook original",
+        "reading": "Leitura de conceito",
+        "appendix": "# Apêndice: gabaritos {#apendice .unnumbered .part}\n\n"
+                    "O código resolvido de cada semana, para conferir **depois** de tentar o "
+                    "notebook de exercícios. Os gráficos e as saídas aparecem quando você "
+                    "executa o notebook no Colab.",
+        "toc": "Sumário",
+    },
+    "es": {
+        "suffix": ".es", "slug": "fase-1-es", "html_lang": "es",
+        "book_title": "Del Analista o Científico de Datos al Arquitecto de IA con Google Colab",
+        "title": "Math Foundations y ML Core",
+        "phase": "Fase 1", "weeks": "Semanas 1 a 4",
+        "series": "Enterprise AI Architect · Ruta de 32 semanas",
+        "subtitle_marker": "Lectura de conceptos", "plan_link": "[Plan de estudio",
+        "practice_heading": "## Práctica de la semana",
+        "exercises": "Ejercicios", "solution": "Solucionario", "opens": "se abre en Colab",
+        "solution_appendix": "el código también está en el [apéndice]",
+        "solution_chapter": "Solucionario de la Semana", "original": "Notebook original",
+        "reading": "Lectura de conceptos",
+        "appendix": "# Apéndice: solucionarios {#apendice .unnumbered .part}\n\n"
+                    "El código resuelto de cada semana, para comparar **después** de intentar el "
+                    "notebook de ejercicios. Los gráficos y las salidas aparecen cuando "
+                    "ejecutas el notebook en Colab.",
+        "toc": "Índice",
+    },
+}
+L = LANGS["pt"]
+SLUG = L["slug"]
+BOOK_TITLE = L["book_title"]
+TITLE = L["title"]
+
+
+def set_lang(lang):
+    global L, SLUG, BOOK_TITLE, TITLE, IN_BOOK
+    L = LANGS[lang]
+    SLUG, BOOK_TITLE, TITLE = L["slug"], L["book_title"], L["title"]
+    IN_BOOK = {reading_path(n): f"#semana-{n:02d}" for n in WEEKS}
 
 PDF_MARGIN = {"top": "0.75in", "bottom": "0.8in", "left": "0.7in", "right": "0.7in"}
 FOOTER = ('<div style="width:100%;font-size:8px;font-family:Georgia,serif;'
@@ -38,11 +88,11 @@ PANDOC_FROM = "gfm+attributes"
 
 
 def reading_path(n):
-    return f"{PHASE_DIR}/{WEEKS[n]}/docs/Semana-{n:02d}-Conceitos.md"
+    return f"{PHASE_DIR}/{WEEKS[n]}/docs/Semana-{n:02d}-Conceitos{L['suffix']}.md"
 
 
 def notebook_path(n, kind):
-    return f"{PHASE_DIR}/{WEEKS[n]}/notebooks/semana_{n:02d}_{kind}.ipynb"
+    return f"{PHASE_DIR}/{WEEKS[n]}/notebooks/semana_{n:02d}_{kind}{L['suffix']}.ipynb"
 
 
 IN_BOOK = {reading_path(n): f"#semana-{n:02d}" for n in WEEKS}
@@ -64,12 +114,13 @@ def rewrite_link(target, source):
     return GITHUB + resolved + (f"#{frag}" if frag else "")
 
 
-BADGE = re.compile(r"\[!\[Abrir no Colab\]\([^)]*\)\]\(([^)]*)\)")
+BADGE = re.compile(r"\[!\[Abrir (?:no|en) Colab\]\([^)]*\)\]\(([^)]*)\)")
 LINK = re.compile(r"(?<!!)\[([^\]]*)\]\(([^)\s]+)\)")
 
 
 def fix_links(text, source):
-    text = BADGE.sub(r"[Abrir no Colab](\1)", text)
+    label = "Abrir en Colab" if L["suffix"] == ".es" else "Abrir no Colab"
+    text = BADGE.sub(lambda m: f"[{label}]({m.group(1)})", text)
     return LINK.sub(lambda m: f"[{m.group(1)}]({rewrite_link(m.group(2), source)})", text)
 
 
@@ -81,9 +132,9 @@ def reading_chapter(n):
         if i == 0 and line.startswith("# "):
             out.append(f"{line} {{#semana-{n:02d}}}")
             continue
-        if line.startswith("**Fase ") and "Leitura de conceito" in line:
+        if line.startswith("**Fase ") and L["subtitle_marker"] in line:
             continue  # subtítulo de navegação do repositório
-        if line.startswith("[← Semana") or line.startswith("[Plano de Estudo"):
+        if line.startswith("[← Semana") or line.startswith(L["plan_link"]):
             continue  # barra de navegação entre arquivos
         out.append(line)
     text = "\n".join(out)
@@ -93,16 +144,16 @@ def reading_chapter(n):
         lambda m: practice_list(n),
         text,
     )
-    text = text.replace("\n---\n\n## Prática da semana", "\n\n## Prática da semana")
+    text = text.replace(f"\n---\n\n{L['practice_heading']}", f"\n\n{L['practice_heading']}")
     return fix_links(text, src)
 
 
 def practice_list(n):
     ex, gab = notebook_path(n, "exercicio"), notebook_path(n, "gabarito")
     return (
-        f"- **Exercícios:** [`{Path(ex).name}`]({COLAB}{ex}) (abre no Colab)\n"
-        f"- **Gabarito:** [`{Path(gab).name}`]({COLAB}{gab}) (abre no Colab); "
-        f"o código também está no [apêndice](#gabarito-{n:02d}).\n"
+        f"- **{L['exercises']}:** [`{Path(ex).name}`]({COLAB}{ex}) ({L['opens']})\n"
+        f"- **{L['solution']}:** [`{Path(gab).name}`]({COLAB}{gab}) ({L['opens']}); "
+        f"{L['solution_appendix']}(#gabarito-{n:02d}).\n"
     )
 
 
@@ -113,9 +164,9 @@ def notebook_chapter(n):
     title = "".join(cells[0]["source"]).splitlines()[0].lstrip("# ").strip()
     title = title.replace(f"Semana {n} — ", "")
     parts = [
-        f"# Gabarito da Semana {n} {{#gabarito-{n:02d}}}",
-        f"*{title}*. Notebook original: [`{Path(src).name}`]({COLAB}{src}). "
-        f"Leitura de conceito: [Semana {n}](#semana-{n:02d}).",
+        f"# {L['solution_chapter']} {n} {{#gabarito-{n:02d}}}",
+        f"*{title}*. {L['original']}: [`{Path(src).name}`]({COLAB}{src}). "
+        f"{L['reading']}: [Semana {n}](#semana-{n:02d}).",
     ]
     for cell in cells[1:]:
         body = "".join(cell["source"]).strip()
@@ -130,12 +181,9 @@ def notebook_chapter(n):
 
 
 def assemble():
-    chunks = [(BOOK / SLUG / "apresentacao.md").read_text(encoding="utf-8")]
+    chunks = [(BOOK / "fase-1" / f"apresentacao{L['suffix']}.md").read_text(encoding="utf-8")]
     chunks += [reading_chapter(n) for n in WEEKS]
-    chunks.append("# Apêndice: gabaritos {#apendice .unnumbered .part}\n\n"
-                  "O código resolvido de cada semana, para conferir **depois** de tentar o "
-                  "notebook de exercícios. Os gráficos e as saídas aparecem quando você "
-                  "executa o notebook no Colab.")
+    chunks.append(L["appendix"])
     chunks += [notebook_chapter(n) for n in WEEKS]
     md = "\n\n".join(chunks) + "\n"
     OUT.mkdir(exist_ok=True)
@@ -152,10 +200,10 @@ def build_html(md_path):
         str(md_path), "html5", format=PANDOC_FROM, outputfile=str(path),
         extra_args=[
             "--standalone", "--toc", "--toc-depth=1", "--section-divs",
-            f"--metadata-file={BOOK / SLUG / 'metadata.yaml'}",
+            f"--metadata-file={BOOK / 'fase-1' / ('metadata' + L['suffix'] + '.yaml')}",
             f"--css={ASSETS / 'book.css'}", "--embed-resources",
             "--syntax-highlighting=tango",
-            f"--variable=toc-title:Sumário",
+            f"--variable=toc-title:{L['toc']}",
         ],
     )
     return path
@@ -164,8 +212,9 @@ def build_html(md_path):
 def cover_html():
     tpl = (ASSETS / "cover.html").read_text(encoding="utf-8")
     page = OUT / "cover.html"
-    page.write_text(tpl.replace("{{LIVRO}}", BOOK_TITLE).replace("{{FASE}}", "Fase 1")
-                    .replace("{{TITULO}}", TITLE).replace("{{SEMANAS}}", "Semanas 1 a 4"),
+    page.write_text(tpl.replace("{{LIVRO}}", BOOK_TITLE).replace("{{FASE}}", L["phase"])
+                    .replace("{{TITULO}}", TITLE).replace("{{SEMANAS}}", L["weeks"])
+                    .replace("{{SERIE}}", L["series"]).replace("{{LANG}}", L["html_lang"]),
                     encoding="utf-8")
     return page
 
@@ -235,7 +284,7 @@ def render(body_html, cover_page):
     writer = PdfWriter()
     for part in ("cover.pdf", "body.pdf"):
         writer.append(str(OUT / part))
-    writer.add_metadata({"/Title": f"{BOOK_TITLE} — Fase 1: {TITLE}",
+    writer.add_metadata({"/Title": f"{BOOK_TITLE} — {L['phase']}: {TITLE}",
                          "/Author": "Neto Ribeiro"})
     with open(OUT / f"{SLUG}.pdf", "wb") as fh:
         writer.write(fh)
@@ -248,7 +297,7 @@ def build_epub(md_path):
         str(md_path), "epub3", format=PANDOC_FROM, outputfile=str(OUT / f"{SLUG}.epub"),
         extra_args=[
             "--toc", "--toc-depth=2", "--split-level=1",
-            f"--metadata-file={BOOK / SLUG / 'metadata.yaml'}",
+            f"--metadata-file={BOOK / 'fase-1' / ('metadata' + L['suffix'] + '.yaml')}",
             f"--css={ASSETS / 'epub.css'}",
             f"--epub-cover-image={OUT / 'cover.png'}",
             "--syntax-highlighting=tango",
@@ -257,6 +306,9 @@ def build_epub(md_path):
 
 
 def main():
+    ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    ap.add_argument("--lang", choices=sorted(LANGS), default="pt")
+    set_lang(ap.parse_args().lang)
     md = assemble()
     body = build_html(md)
     render(body, cover_html())
