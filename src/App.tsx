@@ -11,6 +11,7 @@ import InteractiveLabsView from './components/InteractiveLabsView';
 import LandingView from './components/LandingView';
 import PrivacyView from './components/PrivacyView';
 import SiteMapView from './components/SiteMapView';
+import NotFoundView from './components/NotFoundView';
 import LogbookView, {
   WEEKLY_STEPS,
   countCompletedSteps,
@@ -45,6 +46,7 @@ import {
   pathFor,
   translatePath,
   type Lang,
+  type ParsedLocation,
   type ViewMode,
 } from './i18n';
 import type {
@@ -111,6 +113,7 @@ const TEXT = defineText({
       access: 'Conta | EstudIAr',
       privacy: 'Privacidade | EstudIAr',
       sitemap: 'Mapa do site | EstudIAr',
+      notfound: 'Página não encontrada · Página no encontrada | EstudIAr',
     },
     week: 'Semana',
     curriculumLoadFailed: 'Não foi possível carregar a trilha de estudos.',
@@ -150,6 +153,7 @@ const TEXT = defineText({
       access: 'Cuenta | EstudIAr',
       privacy: 'Privacidad | EstudIAr',
       sitemap: 'Mapa del sitio | EstudIAr',
+      notfound: 'Página no encontrada · Página não encontrada | EstudIAr',
     },
     week: 'Semana',
     curriculumLoadFailed: 'No fue posible cargar la ruta de estudio.',
@@ -198,11 +202,16 @@ function initialLang(pathname: string): Lang {
   return 'pt';
 }
 
+/** Tela do app; `notfound` é a 404 (não tem URL própria: mantém a digitada). */
+type AppView = ViewMode | 'notfound';
+
+const viewOf = (loc: ParsedLocation): AppView => (loc.known ? loc.view : 'notfound');
+
 export default function App() {
   const initialLocation = useMemo(() => parsePath(window.location.pathname), []);
   const [lang, setLang] = useState<Lang>(() => initialLang(window.location.pathname));
   const tx = TEXT[lang];
-  const [view, setView] = useState<ViewMode>(initialLocation.view);
+  const [view, setView] = useState<AppView>(viewOf(initialLocation));
   const [phases, setPhases] = useState<PhaseInfo[]>([]);
   const [weeks, setWeeks] = useState<WeekMeta[]>([]);
   const [loading, setLoading] = useState(true);
@@ -213,11 +222,15 @@ export default function App() {
   // Estado → URL: cada mudança de tela ou de semana vira uma entrada no
   // histórico, para o botão Voltar funcionar e cada leitura ter link próprio.
   useEffect(() => {
+    document.documentElement.lang = lang === 'es' ? 'es' : 'pt-BR';
+    if (view === 'notfound') {
+      document.title = tx.viewTitles.notfound;
+      return;
+    }
     const target = pathFor(view, lang, selectedWeek);
     if (window.location.pathname !== target) {
       window.history.pushState(null, '', target);
     }
-    document.documentElement.lang = lang === 'es' ? 'es' : 'pt-BR';
     if (view === 'reader') {
       const meta = weeks.find((w) => w.week === selectedWeek);
       const pad = String(selectedWeek).padStart(2, '0');
@@ -236,7 +249,7 @@ export default function App() {
       // storage indisponível
     }
     if (next === lang) return;
-    window.history.pushState(null, '', translatePath(window.location.pathname, next));
+    if (view !== 'notfound') window.history.pushState(null, '', translatePath(window.location.pathname, next));
     setLang(next);
   };
 
@@ -245,7 +258,7 @@ export default function App() {
     const onPop = () => {
       const next = parsePath(window.location.pathname);
       setLang(next.lang);
-      setView(next.view);
+      setView(viewOf(next));
       if (next.week) setSelectedWeek(next.week);
     };
     window.addEventListener('popstate', onPop);
@@ -1109,6 +1122,22 @@ export default function App() {
                 weeks={weeks}
                 onOpenWeek={(w) => openWeek(w, 'concept')}
                 onOpenPath={(path) => setView(parsePath(path).view)}
+              />
+            )}
+
+            {view === 'notfound' && (
+              <NotFoundView
+                onGoHome={(target) => {
+                  if (target !== lang) {
+                    try {
+                      localStorage.setItem(LANG_STORAGE_KEY, target);
+                    } catch {
+                      // storage indisponível
+                    }
+                    setLang(target);
+                  }
+                  setView('landing');
+                }}
               />
             )}
 

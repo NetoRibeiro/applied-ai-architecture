@@ -459,8 +459,21 @@ export async function renderRoute(opts: {
       description: t.notFoundDescription,
       canonicalPath: viewPath('landing', lang),
       noindex: true,
+      // A 404 aparece nos dois idiomas (o atual primeiro), como no app.
       bodyHtml:
-        `<main><h1>${t.notFoundHeading}</h1><p><a href="${viewPath('landing', lang)}">${t.backHome}</a> · <a href="${viewPath('curriculum', lang)}">${t.curriculum}</a></p></main>`,
+        '<main><p>404</p>' +
+        (lang === 'es' ? (['es', 'pt'] as Lang[]) : (['pt', 'es'] as Lang[]))
+          .map((code, i) => {
+            const tc = TEXT[code];
+            const tag = i === 0 ? 'h1' : 'h2';
+            return (
+              `<section lang="${HTML_LANG[code]}"><${tag}>${tc.notFoundHeading}</${tag}>` +
+              `<p><a href="${viewPath('landing', code)}">${tc.backHome}</a> · ` +
+              `<a href="${viewPath('curriculum', code)}">${tc.curriculum}</a></p></section>`
+            );
+          })
+          .join('') +
+        '</main>',
     }),
   };
 }

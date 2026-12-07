@@ -18,6 +18,7 @@
   --color-sinapse-2: #1F4CC4;
   --color-grafite: #475467;      /* texto secundário */
   --color-papel: #F4F6F9;        /* fundo de páginas e leitura */
+  --color-laranja: #FFB067;      /* grifo da página 404: sempre com texto tinta por cima */
 }
 
 @layer base {
@@ -40,6 +41,13 @@
 /* O gesto da marca: grifo de marca-texto na metade de baixo do texto */
 .grifo {
   background-image: linear-gradient(transparent 58%, var(--color-marca-texto) 58%);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* Variante laranja do grifo: usada só na página 404 */
+.grifo-laranja {
+  background-image: linear-gradient(transparent 58%, var(--color-laranja) 58%);
   box-decoration-break: clone;
   -webkit-box-decoration-break: clone;
 }
