@@ -21,7 +21,8 @@ import {
   Trash2,
 } from 'lucide-react';
 import { countCompletedSteps, createEmptyWeekLog, useWeeklySteps } from './LogbookView';
-import { defineText, useLang } from '../i18n';
+import { IRL_TEXT, irlModulesForWeek } from '../data/irl';
+import { defineText, useLang, viewPath } from '../i18n';
 import WeekTimeTrack from './WeekTimeTrack';
 import type {
   LogbookEntry,
@@ -330,6 +331,7 @@ interface ConceptReaderViewProps {
   onOpenGovernance: () => void;
   onSignIn: () => Promise<void>;
   onOpenAccess: () => void;
+  onOpenIrl: (moduleId: string) => void;
 }
 
 export default function ConceptReaderView({
@@ -356,9 +358,12 @@ export default function ConceptReaderView({
   onOpenGovernance,
   onSignIn,
   onOpenAccess,
+  onOpenIrl,
 }: ConceptReaderViewProps) {
   const lang = useLang();
   const tx = TEXT[lang];
+  const irl = IRL_TEXT[lang];
+  const irlModules = irlModulesForWeek(selectedWeek);
   const steps = useWeeklySteps();
   const [tab, setTab] = useState<'concept' | 'notebook'>(initialTab);
   const [detail, setDetail] = useState<WeekDetail | null>(null);
@@ -836,6 +841,40 @@ export default function ConceptReaderView({
                     {parsedConcept.before}
                   </ReactMarkdown>
                 </div>
+
+                {irlModules.length > 0 && (
+                  <aside
+                    aria-labelledby="irl-aviso"
+                    className="mx-auto max-w-[70ch] border border-slate-200 rounded-xl p-5 space-y-3"
+                  >
+                    <div>
+                      <h2 id="irl-aviso" className="text-base font-semibold text-tinta">
+                        {irl.readerHeading}
+                      </h2>
+                      <p className="text-sm text-slate-600">{irl.readerIntro}</p>
+                    </div>
+                    <ul className="space-y-2 text-sm">
+                      {irlModules.map(({ project, module }) => (
+                        <li key={module.id}>
+                          <a
+                            href={`${viewPath('irl', lang)}#${module.id}`}
+                            onClick={(event) => {
+                              if (event.metaKey || event.ctrlKey || event.shiftKey || event.button !== 0) return;
+                              event.preventDefault();
+                              onOpenIrl(module.id);
+                            }}
+                            className="font-medium text-sinapse hover:underline"
+                          >
+                            {module.text[lang].question}
+                          </a>
+                          <span className="block text-slate-600">
+                            {module.text[lang].title} · {project.name}
+                          </span>
+                        </li>
+                      ))}
+                    </ul>
+                  </aside>
+                )}
 
                 {(() => {
                   if (!detail) return null;

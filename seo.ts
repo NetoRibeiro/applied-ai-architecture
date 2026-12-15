@@ -22,6 +22,7 @@ import {
   type StaticView,
   type ViewMode,
 } from './src/i18n/routes.js';
+import { IRL_PROJECTS, IRL_TEXT } from './src/data/irl.js';
 import type { PhaseInfo, WeekMeta } from './src/types.js';
 
 const GITHUB_BLOB = 'https://github.com/NetoRibeiro/applied-ai-architecture/blob/main/';
@@ -67,6 +68,7 @@ const TEXT = {
     routes: [
       { view: 'curriculum', title: 'Currículo das 32 semanas | EstudIAr', description: 'As 7 fases da trilha: ML core, Deep Learning, RAG, fine-tuning com LoRA/QLoRA, MLOps e agents, inferência causal e governança.', inSitemap: true },
       { view: 'labs', title: 'Labs Interativos | EstudIAr', description: 'Simuladores no navegador: threshold e custo, cosine similarity, gradient descent, Recall@K/MRR/NDCG e LLM serving com KV cache.', inSitemap: true },
+      { view: 'irl', title: 'IRL: a trilha na vida real | EstudIAr', description: 'Dois projetos públicos que usam a trilha em problemas de negócio: inferência causal, forecasting e um copiloto de IA, com teste, resultado e limite.', inSitemap: true },
       { view: 'sitemap', title: 'Mapa do site | EstudIAr', description: 'Todas as páginas do EstudIAr: as 32 semanas da trilha, organizadas por fase.', inSitemap: true },
       { view: 'privacy', title: 'Privacidade | EstudIAr', description: 'Como o EstudIAr trata seus dados pessoais, de acordo com a LGPD.', inSitemap: true },
       { view: 'logbook', title: 'LogBook | EstudIAr', description: 'Controle dos 6 passos semanais e diário de estudo da trilha.', inSitemap: false, noindex: true },
@@ -100,6 +102,7 @@ const TEXT = {
     routes: [
       { view: 'curriculum', title: 'Currículo de las 32 semanas | EstudIAr', description: 'Las 7 fases de la ruta: ML core, Deep Learning, RAG, fine-tuning con LoRA/QLoRA, MLOps y agents, inferencia causal y gobernanza.', inSitemap: true },
       { view: 'labs', title: 'Labs Interactivos | EstudIAr', description: 'Simuladores en el navegador: threshold y costo, cosine similarity, gradient descent, Recall@K/MRR/NDCG y LLM serving con KV cache.', inSitemap: true },
+      { view: 'irl', title: 'IRL: la ruta en la vida real | EstudIAr', description: 'Dos proyectos públicos que usan la ruta en problemas de negocio: inferencia causal, forecasting y un copiloto de IA, con prueba, resultado y límite.', inSitemap: true },
       { view: 'sitemap', title: 'Mapa del sitio | EstudIAr', description: 'Todas las páginas de EstudIAr: las 32 semanas de la ruta, organizadas por fase.', inSitemap: true },
       { view: 'privacy', title: 'Privacidad | EstudIAr', description: 'Cómo EstudIAr trata tus datos personales, de acuerdo con el RGPD y las leyes de protección de datos de América Latina.', inSitemap: true },
       { view: 'logbook', title: 'LogBook | EstudIAr', description: 'Control de los 6 pasos semanales y diario de estudio de la ruta.', inSitemap: false, noindex: true },
@@ -272,6 +275,57 @@ function weekListHtml(lang: Lang, phases: PhaseInfo[], weeks: WeekMeta[]): strin
     .join('');
 }
 
+/** Texto da página IRL no HTML do servidor (mesmo conteúdo do IrlView). */
+function irlHtml(lang: Lang, weeks: WeekMeta[]): string {
+  const x = IRL_TEXT[lang];
+  const weekLinks = (nums: number[]) =>
+    nums
+      .map((n) => {
+        const title = weeks.find((w) => w.week === n)?.title ?? '';
+        return `<li><a href="${weekPath(n, lang)}">${x.week} ${pad(n)} — ${escapeHtml(title)}</a></li>`;
+      })
+      .join('');
+  const projects = IRL_PROJECTS.map((project) => {
+    const modules = project.modules
+      .map((m) => {
+        const t = m.text[lang];
+        const rows = [
+          [x.test, t.test],
+          [x.result, t.result],
+          [x.limit, t.limit],
+          [x.beyond, t.beyond],
+        ]
+          .filter(([, value]) => value)
+          .map(([label, value]) => `<p>${label}: ${escapeHtml(value!)}</p>`)
+          .join('');
+        const links = [
+          m.exerciseColabUrl ? `<a href="${m.exerciseColabUrl}">${x.exercise}</a>` : '',
+          m.notebookUrl ? `<a href="${m.notebookUrl}">${x.notebook}</a>` : '',
+        ]
+          .filter(Boolean)
+          .join(' · ');
+        return (
+          `<article id="${m.id}"><h3>${escapeHtml(t.question)}</h3>` +
+          `<p>${m.number} · ${escapeHtml(t.title)}${m.status === 'planned' ? ` (${x.plannedNote})` : ''}</p>` +
+          rows +
+          (links ? `<p>${links}</p>` : '') +
+          (m.weeks.length ? `<p>${x.inTrack}:</p><ul>${weekLinks(m.weeks)}</ul>` : '') +
+          '</article>'
+        );
+      })
+      .join('');
+    const t = project.text[lang];
+    return (
+      `<section id="${project.id}"><h2>${project.name}</h2><p>${escapeHtml(t.summary)}</p>` +
+      `<p>${escapeHtml(t.data)}</p><p><a href="${project.repoUrl}">${x.repo}</a></p>${modules}</section>`
+    );
+  }).join('');
+  return (
+    `<main><h1>${escapeHtml(x.heading)}</h1><p>${escapeHtml(x.intro)}</p>` +
+    `<p>${escapeHtml(x.honesty)}</p>${projects}</main>`
+  );
+}
+
 /** Reescreve links relativos da leitura para URLs que funcionam no site. */
 function rewriteReadingLinks(html: string, markdownRelPath: string, lang: Lang): string {
   const baseDir = path.posix.dirname(markdownRelPath);
@@ -432,7 +486,9 @@ export async function renderRoute(opts: {
     const showWeeks =
       route.view === 'landing' || route.view === 'curriculum' || route.view === 'sitemap';
     const body =
-      `<main><h1>${escapeHtml(route.title.replace(/ \| EstudIAr$/, ''))}</h1>` +
+      route.view === 'irl'
+        ? irlHtml(lang, weeks)
+        : `<main><h1>${escapeHtml(route.title.replace(/ \| EstudIAr$/, ''))}</h1>` +
       `<p>${escapeHtml(route.description)}</p>` +
       (showWeeks ? weekListHtml(lang, phases, weeks) : '') +
       '</main>';

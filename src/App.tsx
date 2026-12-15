@@ -7,6 +7,7 @@ import AccessControlView from './components/AccessControlView';
 import ConceptReaderView from './components/ConceptReaderView';
 import CurriculumView from './components/CurriculumView';
 import GovernanceView from './components/GovernanceView';
+import IrlView from './components/IrlView';
 import InteractiveLabsView from './components/InteractiveLabsView';
 import LandingView from './components/LandingView';
 import PrivacyView from './components/PrivacyView';
@@ -108,6 +109,7 @@ const TEXT = defineText({
       landing: 'EstudIAr — Estude Inteligência Artificial',
       curriculum: 'Currículo das 32 semanas | EstudIAr',
       labs: 'Labs Interativos | EstudIAr',
+      irl: 'IRL: a trilha na vida real | EstudIAr',
       logbook: 'LogBook | EstudIAr',
       governance: 'Governança: ADR e RFC | EstudIAr',
       access: 'Conta | EstudIAr',
@@ -130,6 +132,7 @@ const TEXT = defineText({
     navCurriculum: 'Currículo',
     navReader: 'Leitura & Notebooks',
     navLabs: 'Labs Interativos',
+    navIrlTitle: 'IRL: in real life, projetos na vida real',
     navLogbook: 'LogBook',
     navGovernance: 'Governança',
     navAccess: 'Acesso',
@@ -148,6 +151,7 @@ const TEXT = defineText({
       landing: 'EstudIAr — Estudia Inteligencia Artificial',
       curriculum: 'Currículo de las 32 semanas | EstudIAr',
       labs: 'Labs Interactivos | EstudIAr',
+      irl: 'IRL: la ruta en la vida real | EstudIAr',
       logbook: 'LogBook | EstudIAr',
       governance: 'Gobernanza: ADR y RFC | EstudIAr',
       access: 'Cuenta | EstudIAr',
@@ -170,6 +174,7 @@ const TEXT = defineText({
     navCurriculum: 'Currículo',
     navReader: 'Lectura y Notebooks',
     navLabs: 'Labs Interactivos',
+    navIrlTitle: 'IRL: in real life, proyectos en la vida real',
     navLogbook: 'LogBook',
     navGovernance: 'Gobernanza',
     navAccess: 'Acceso',
@@ -267,6 +272,10 @@ export default function App() {
   const [readerTab, setReaderTab] = useState<'concept' | 'notebook'>('concept');
   const [logbookSubTab, setLogbookSubTab] = useState<'steps' | 'journal'>('steps');
   const [activeLabId, setActiveLabId] = useState('threshold-cost');
+  // Lido antes de qualquer troca de URL: o redirecionamento de idioma descarta a âncora.
+  const [irlTarget, setIrlTarget] = useState<string | null>(() =>
+    initialLocation.view === 'irl' ? window.location.hash.slice(1) || null : null,
+  );
 
   // Local guest state (also used as migration source if local progress exists)
   const [localWeekLogs, setLocalWeekLogs] = useState<Record<number, WeekLogState>>(loadInitialWeekLogs);
@@ -725,6 +734,13 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
+  /** Sem módulo, abre a página IRL do começo; com módulo, rola até ele. */
+  const openIrl = (moduleId: string | null = null) => {
+    setIrlTarget(moduleId);
+    setView('irl');
+    if (!moduleId) window.scrollTo({ top: 0, behavior: 'smooth' });
+  };
+
   const accountButtonLabel = !firebaseReady
     ? tx.configureFirebase
     : !user
@@ -766,7 +782,7 @@ export default function App() {
     <div className="min-h-screen flex flex-col bg-papel text-tinta">
       {/* Strict 3-Zone Top Bar Contract */}
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
-        <div className="mx-auto max-w-[1320px] px-6 py-3.5 flex items-center justify-between gap-8">
+        <div className="mx-auto max-w-[1320px] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Single text element wordmark */}
           <button
             type="button"
@@ -778,7 +794,7 @@ export default function App() {
           </button>
 
           {/* Zone 2: Concise single-line nav links */}
-          <nav className="hidden md:flex items-center gap-5 text-sm font-medium text-slate-600">
+          <nav className="hidden xl:flex items-center gap-5 text-sm font-medium text-slate-600">
             <button
               type="button"
               onClick={() => setView('landing')}
@@ -800,6 +816,20 @@ export default function App() {
               }`}
             >
               {tx.navCurriculum}
+            </button>
+            <button
+              type="button"
+              onClick={() => openIrl()}
+              title={tx.navIrlTitle}
+              aria-label={tx.navIrlTitle}
+              aria-current={view === 'irl' ? 'page' : undefined}
+              className={`px-2.5 py-1 rounded-lg font-semibold transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                view === 'irl'
+                  ? 'bg-tinta text-white'
+                  : 'bg-marca-texto text-tinta hover:bg-marca-texto-2'
+              }`}
+            >
+              IRL
             </button>
             <button
               type="button"
@@ -848,7 +878,7 @@ export default function App() {
           </nav>
 
           {/* Zone 3: idioma + 1 primary action */}
-          <div className="shrink-0 flex items-center gap-3">
+          <div className="shrink-0 flex items-center gap-2 sm:gap-3">
             {langSwitch}
             <button
               type="button"
@@ -859,7 +889,7 @@ export default function App() {
                   void handleSignIn();
                 }
               }}
-              className="px-4 py-2 text-xs font-medium text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              className="px-3 sm:px-4 py-2 text-xs font-medium text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               {authLoading ? tx.loading : accountButtonLabel}
             </button>
@@ -867,7 +897,7 @@ export default function App() {
         </div>
 
         {/* Mobile navigation row */}
-        <div className="md:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs font-medium text-slate-600">
+        <div className="xl:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs font-medium text-slate-600">
           <button
             type="button"
             onClick={() => setView('landing')}
@@ -881,6 +911,15 @@ export default function App() {
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'curriculum' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navCurriculum}
+          </button>
+          <button
+            type="button"
+            onClick={() => openIrl()}
+            aria-label={tx.navIrlTitle}
+            aria-current={view === 'irl' ? 'page' : undefined}
+            className={`whitespace-nowrap shrink-0 px-2 py-1 rounded-md font-semibold ${view === 'irl' ? 'bg-tinta text-white' : 'bg-marca-texto text-tinta'}`}
+          >
+            IRL
           </button>
           <button
             type="button"
@@ -1050,7 +1089,12 @@ export default function App() {
                 }}
                 onSignIn={handleSignIn}
                 onOpenAccess={() => setView('access')}
+                onOpenIrl={openIrl}
               />
+            )}
+
+            {view === 'irl' && (
+              <IrlView weeks={weeks} targetId={irlTarget} onOpenWeek={(w) => openWeek(w, 'concept')} />
             )}
 
             {view === 'labs' && (

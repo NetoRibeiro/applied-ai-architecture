@@ -60,6 +60,10 @@ Facts in "No mundo real" callouts must be verifiable; don't invent figures.
 
 `book/` turns Phase 1 into a PDF and EPUB: `book/.venv/Scripts/python book/build.py` (setup in `book/README.md`; output in the git-ignored `book/_output/`). It assembles `book/fase-1/apresentacao.md`, the four readings and the gabarito notebooks, rewrites repo links (readings → internal anchors, notebooks → Colab, rest → GitHub), converts with Pandoc (`gfm+attributes`) and prints the PDF with the installed Chrome via Playwright, in two passes: the first finds each chapter's start page, the second prints the TOC with those page numbers (the build fails if the numbers shift). `--lang es` builds the Spanish edition (`fase-1-es.*`) from the `.es` readings/notebooks plus `apresentacao.es.md` and `metadata.es.yaml`. Book titles and per-language labels live in the `LANGS` dict in `build.py` and in `book/fase-1/metadata{,.es}.yaml`. Let Pandoc write output files itself (`convert_file` with `outputfile`): round-tripping text through Python on Windows produces `\r\r\n` and doubles every line in code blocks.
 
+## IRL section
+
+`/irl` (and `/es/irl`) presents the author's public projects (`fotosfy-growth-lab`, `fotosfy-copilot`) and links each module to the weeks it uses; readings of those weeks show a "Veja na vida real" box. All content is in `src/data/irl.ts` (PT and ES), read by `IrlView`, `ConceptReaderView` and `seo.ts` (the Dockerfile copies it). When a module is finished in a project, switch it from `planned` to `done` there, using only numbers published in that project's README. Fotosfy data is always labelled as simulated.
+
 ## Logbook
 
 `LOGBOOK.md` is the learner's personal log; the site reads it (`LogbookView`, `server.ts`) and the Dockerfile copies it. Draft files from the early 5-phase plan were removed; `PLANO_DE_ESTUDO.md` is authoritative (its section "Onde entrou cada ideia do seu rascunho" maps draft ideas to weeks).

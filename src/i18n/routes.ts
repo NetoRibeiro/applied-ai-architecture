@@ -20,6 +20,7 @@ export type StaticView =
   | 'landing'
   | 'curriculum'
   | 'labs'
+  | 'irl'
   | 'logbook'
   | 'governance'
   | 'access'
@@ -32,6 +33,7 @@ export const VIEW_SLUGS: Record<StaticView, Record<Lang, string>> = {
   landing: { pt: '', es: '' },
   curriculum: { pt: 'curriculo', es: 'curriculo' },
   labs: { pt: 'labs', es: 'labs' },
+  irl: { pt: 'irl', es: 'irl' },
   logbook: { pt: 'logbook', es: 'logbook' },
   governance: { pt: 'governanca', es: 'gobernanza' },
   access: { pt: 'conta', es: 'cuenta' },

@@ -9,7 +9,7 @@ interface SiteMapViewProps {
   onOpenPath: (path: string) => void;
 }
 
-const PAGE_VIEWS: StaticView[] = ['landing', 'curriculum', 'labs', 'logbook', 'governance', 'privacy'];
+const PAGE_VIEWS: StaticView[] = ['landing', 'curriculum', 'labs', 'irl', 'logbook', 'governance', 'privacy'];
 
 const TEXT = defineText({
   pt: {
@@ -17,6 +17,7 @@ const TEXT = defineText({
       landing: { title: 'Início', description: 'Apresentação da trilha EstudIAr.' },
       curriculum: { title: 'Currículo', description: 'Matriz das 32 semanas e busca nas leituras.' },
       labs: { title: 'Labs Interativos', description: 'Simuladores no navegador.' },
+      irl: { title: 'IRL', description: 'A trilha em projetos da vida real.' },
       logbook: { title: 'LogBook', description: 'Seus 6 passos semanais e diário de estudo.' },
       governance: { title: 'Governança', description: 'Editores de ADR e RFC.' },
       privacy: { title: 'Privacidade', description: 'Como tratamos seus dados (LGPD).' },
@@ -32,6 +33,7 @@ const TEXT = defineText({
       landing: { title: 'Inicio', description: 'Presentación de la ruta EstudIAr.' },
       curriculum: { title: 'Currículo', description: 'Matriz de las 32 semanas y búsqueda en las lecturas.' },
       labs: { title: 'Labs Interactivos', description: 'Simuladores en el navegador.' },
+      irl: { title: 'IRL', description: 'La ruta en proyectos de la vida real.' },
       logbook: { title: 'LogBook', description: 'Tus 6 pasos semanales y diario de estudio.' },
       governance: { title: 'Gobernanza', description: 'Editores de ADR y RFC.' },
       privacy: { title: 'Privacidad', description: 'Cómo tratamos tus datos (RGPD y leyes de América Latina).' },
