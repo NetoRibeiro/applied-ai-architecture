@@ -330,11 +330,24 @@ export const IRL_PROJECTS: IrlProject[] = [
       {
         id: 'copilot-04',
         number: '04',
-        status: 'planned',
+        status: 'done',
         weeks: [26],
+        ...copilotLinks('04_agent_text_to_sql'),
         text: {
-          pt: { title: 'Agent de text-to-SQL', question: 'Como deixar um agent consultar dados com segurança?' },
-          es: { title: 'Agent de text-to-SQL', question: '¿Cómo dejar que un agent consulte datos de forma segura?' },
+          pt: {
+            title: 'Agent de text-to-SQL',
+            question: 'Como deixar um agent consultar dados com segurança?',
+            test: 'Trancar o banco e comparar, com o mesmo LLM, só o schema, schema com contexto e tabelas preparadas, em 39 perguntas de teste com resposta nos dados e 20 vagas ou sem resposta.',
+            result: 'As tabelas preparadas acertaram 64%, contra 28% com só o schema. O LLM chegou a escrever DELETE, DROP e UPDATE, e o validador com a conexão trancada impediu a execução.',
+            limit: 'Ainda não serve para o time: das 37 perguntas que respondeu, errou 12 sem avisar, e só pediu esclarecimento em 3 das 12 vagas. A vantagem sobre o prompt com contexto (49%) não é conclusiva. As perguntas são sintéticas.',
+          },
+          es: {
+            title: 'Agent de text-to-SQL',
+            question: '¿Cómo dejar que un agent consulte datos de forma segura?',
+            test: 'Blindar la base de datos y comparar, con el mismo LLM, solo el schema, schema con contexto y tablas preparadas, en 39 preguntas de prueba con respuesta en los datos y 20 vagas o sin respuesta.',
+            result: 'Las tablas preparadas acertaron el 64%, frente al 28% con solo el schema. El LLM llegó a escribir DELETE, DROP y UPDATE, y el validador con la conexión blindada impidió la ejecución.',
+            limit: 'Todavía no sirve para el equipo: de las 37 preguntas que respondió, falló 12 sin avisar, y solo pidió una aclaración en 3 de las 12 vagas. La ventaja sobre el prompt con contexto (49%) no es concluyente. Las preguntas son sintéticas.',
+          },
         },
       },
       {
