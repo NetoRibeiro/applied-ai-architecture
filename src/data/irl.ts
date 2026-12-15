@@ -224,12 +224,12 @@ export const IRL_PROJECTS: IrlProject[] = [
       pt: {
         summary:
           'Um copiloto de IA para um app de fotos, módulo a módulo: do problema de negócio ao serviço no ar. Cada módulo tem leitura, exercício com correção automática e perguntas de entrevista.',
-        data: 'Os dados do Fotosfy são simulados. Ainda não há modelo de IA publicado no projeto: ele começa no módulo 02.',
+        data: 'Os dados do Fotosfy são simulados. O módulo 02 usa o Banking77, com perguntas reais de clientes de um banco, em inglês. Por enquanto, o único modelo do projeto é o classificador desse módulo.',
       },
       es: {
         summary:
           'Un copiloto de IA para una app de fotos, módulo a módulo: del problema de negocio al servicio en producción. Cada módulo tiene lectura, ejercicio con corrección automática y preguntas de entrevista, en portugués.',
-        data: 'Los datos de Fotosfy son simulados. Todavía no hay un modelo de IA publicado en el proyecto: empieza en el módulo 02.',
+        data: 'Los datos de Fotosfy son simulados. El módulo 02 usa Banking77, con preguntas reales de clientes de un banco, en inglés. Por ahora, el único modelo del proyecto es el clasificador de ese módulo.',
       },
     },
     modules: [
@@ -284,11 +284,24 @@ export const IRL_PROJECTS: IrlProject[] = [
       {
         id: 'copilot-02',
         number: '02',
-        status: 'planned',
+        status: 'done',
         weeks: [9, 10],
+        ...copilotLinks('02_classificador_de_intencao'),
         text: {
-          pt: { title: 'Classificador de intenção', question: 'Quando um Transformer compensa frente a um baseline simples?' },
-          es: { title: 'Clasificador de intención', question: '¿Cuándo compensa un Transformer frente a un baseline simple?' },
+          pt: {
+            title: 'Classificador de intenção',
+            question: 'Quando um Transformer compensa frente a um baseline simples?',
+            test: 'Ajustar o DistilBERT em PyTorch e compará-lo com TF-IDF + regressão logística em 3.080 perguntas de teste, com 77 intenções.',
+            result: 'O Transformer acertou 92,0%, contra 88,4% do baseline: +3,5 pontos (IC 95%: +2,5 a +4,6). Com só 10 exemplos por intenção, a vantagem na validação foi de 13 pontos.',
+            limit: 'Um único treino (uma seed), com perguntas de banco em inglês. O resultado não se transfere para perguntas em português sobre um app de fotos.',
+          },
+          es: {
+            title: 'Clasificador de intención',
+            question: '¿Cuándo compensa un Transformer frente a un baseline simple?',
+            test: 'Ajustar DistilBERT en PyTorch y compararlo con TF-IDF + regresión logística en 3.080 preguntas de prueba, con 77 intenciones.',
+            result: 'El Transformer acertó el 92,0%, frente al 88,4% del baseline: +3,5 puntos (IC 95%: +2,5 a +4,6). Con solo 10 ejemplos por intención, la ventaja en la validación fue de 13 puntos.',
+            limit: 'Un único entrenamiento (una seed), con preguntas de banco en inglés. El resultado no se transfiere a preguntas en portugués sobre una app de fotos.',
+          },
         },
       },
       {
