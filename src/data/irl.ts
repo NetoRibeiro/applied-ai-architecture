@@ -224,12 +224,12 @@ export const IRL_PROJECTS: IrlProject[] = [
       pt: {
         summary:
           'Um copiloto de IA para um app de fotos, módulo a módulo: do problema de negócio ao serviço no ar. Cada módulo tem leitura, exercício com correção automática e perguntas de entrevista.',
-        data: 'Os dados do Fotosfy são simulados. O módulo 02 usa o Banking77, com perguntas reais de clientes de um banco, em inglês. Por enquanto, o único modelo do projeto é o classificador desse módulo.',
+        data: 'Os dados do Fotosfy são simulados. O módulo 02 usa o Banking77, com perguntas reais de clientes de um banco, em inglês. A central de ajuda e as perguntas do módulo 03 são sintéticas.',
       },
       es: {
         summary:
           'Un copiloto de IA para una app de fotos, módulo a módulo: del problema de negocio al servicio en producción. Cada módulo tiene lectura, ejercicio con corrección automática y preguntas de entrevista, en portugués.',
-        data: 'Los datos de Fotosfy son simulados. El módulo 02 usa Banking77, con preguntas reales de clientes de un banco, en inglés. Por ahora, el único modelo del proyecto es el clasificador de ese módulo.',
+        data: 'Los datos de Fotosfy son simulados. El módulo 02 usa Banking77, con preguntas reales de clientes de un banco, en inglés. El centro de ayuda y las preguntas del módulo 03 son sintéticos.',
       },
     },
     modules: [
@@ -307,11 +307,24 @@ export const IRL_PROJECTS: IrlProject[] = [
       {
         id: 'copilot-03',
         number: '03',
-        status: 'planned',
+        status: 'done',
         weeks: [13, 14, 16],
+        ...copilotLinks('03_rag_suporte'),
         text: {
-          pt: { title: 'RAG para o suporte', question: 'Como responder citando a fonte e recusar quando ela não existe?' },
-          es: { title: 'RAG para soporte', question: '¿Cómo responder citando la fuente y negarse cuando no existe?' },
+          pt: {
+            title: 'RAG para o suporte',
+            question: 'Como responder citando a fonte e recusar quando ela não existe?',
+            test: 'Comparar BM25, busca semântica e busca híbrida com reranking, e medir respostas e recusas em 52 perguntas de teste, 16 delas sem resposta na central.',
+            result: 'Com reranking, o trecho certo ficou entre os 3 primeiros em 83% das perguntas, contra 50% do BM25. O limiar barrou as 16 sem resposta; sem ele, o LLM afirmou algo sem apoio em 10 delas.',
+            limit: 'Ainda não serve para usuários: recusou 24 das 36 perguntas que tinham resposta e, das 10 que respondeu, 8 estavam certas. A central e as perguntas são sintéticas.',
+          },
+          es: {
+            title: 'RAG para soporte',
+            question: '¿Cómo responder citando la fuente y negarse cuando no existe?',
+            test: 'Comparar BM25, búsqueda semántica y búsqueda híbrida con reranking, y medir respuestas y negativas en 52 preguntas de prueba, 16 de ellas sin respuesta en el centro de ayuda.',
+            result: 'Con reranking, el fragmento correcto quedó entre los 3 primeros en el 83% de las preguntas, frente al 50% de BM25. El umbral bloqueó las 16 sin respuesta; sin él, el LLM afirmó algo sin respaldo en 10 de ellas.',
+            limit: 'Todavía no sirve para usuarios: rechazó 24 de las 36 preguntas que tenían respuesta y, de las 10 que respondió, 8 eran correctas. El centro de ayuda y las preguntas son sintéticos.',
+          },
         },
       },
       {
