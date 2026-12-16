@@ -388,8 +388,8 @@ const PT = {
   kicker: 'IRL · In Real Life',
   heading: 'Onde o estudo vira decisão',
   intro:
-    'A trilha ensina o conceito. Aqui ele é usado em um problema de negócio: uma pergunta, um teste, um resultado e o limite do que dá para concluir. O cenário é o Fotosfy, um app de fotos que ainda vou lançar.',
-  honesty: 'Os números do Fotosfy são simulados. Eles mostram como medir e decidir, não resultados de uma empresa.',
+    'A trilha ensina o conceito. Aqui ele é usado em um problema de negócio: uma pergunta, um teste, um resultado e o limite do que dá para concluir. O cenário é inspirado no Fotosfy, meu app de fotos, que já está no ar.',
+  honesty: 'Os números daqui são simulados e não vêm do app real. Eles mostram como medir e decidir, não resultados de uma empresa.',
   counts: (done: number, planned: number) =>
     planned ? `${done} módulos prontos, ${planned} planejados` : `${done} módulos prontos`,
   repo: 'Ver no GitHub',
@@ -415,8 +415,8 @@ export const IRL_TEXT: Record<Lang, typeof PT> = {
     kicker: 'IRL · In Real Life',
     heading: 'Donde el estudio se vuelve decisión',
     intro:
-      'La ruta enseña el concepto. Aquí se usa en un problema de negocio: una pregunta, una prueba, un resultado y el límite de lo que se puede concluir. El escenario es Fotosfy, una app de fotos que todavía voy a lanzar.',
-    honesty: 'Los números de Fotosfy son simulados. Muestran cómo medir y decidir, no resultados de una empresa.',
+      'La ruta enseña el concepto. Aquí se usa en un problema de negocio: una pregunta, una prueba, un resultado y el límite de lo que se puede concluir. El escenario se inspira en Fotosfy, mi app de fotos, que ya está en línea.',
+    honesty: 'Los números de aquí son simulados y no vienen de la app real. Muestran cómo medir y decidir, no resultados de una empresa.',
     counts: (done, planned) =>
       planned ? `${done} módulos listos, ${planned} planificados` : `${done} módulos listos`,
     repo: 'Ver en GitHub',
