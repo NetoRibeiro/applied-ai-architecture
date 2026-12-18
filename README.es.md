@@ -79,7 +79,7 @@ docker compose up -d --build
 | Matemática | Nivel de secundaria; la Fase 1 reconstruye álgebra lineal y cálculo desde cero |
 | Inglés | Lectura técnica (los términos y las referencias están en inglés) |
 
-¿No sabes si tienes el nivel? Haz la [prueba de nivelación](01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/teste_nivelamento.es.ipynb) (unos 45 minutos, autocorregida). Si algún punto está flojo, la [Semana 0 de nivelación](01-Phase-1-Math-and-ML-Core/00-nivelamento/docs/Semana-00-Conceitos.es.md), opcional, repasa Python, pandas, NumPy y el primer modelo con scikit-learn antes de la Semana 1. Si nunca programaste, empieza por un curso introductorio de Python; la lectura de la Semana 0 indica dos gratuitos.
+¿No sabes si tienes el nivel? Haz la [prueba de nivelación](00-Phase-0-Nivelamento/notebooks/teste_nivelamento.es.ipynb) (unos 45 minutos, autocorregida). Si algún punto está flojo, la [Fase 0 de nivelación](00-Phase-0-Nivelamento/README.es.md), opcional, repasa Python, pandas, NumPy y el primer modelo con scikit-learn antes de la Semana 1. Si nunca programaste, empieza por un curso introductorio de Python; la lectura de la Semana 0 indica dos gratuitos.
 
 ### Lo que necesitas tener
 
@@ -148,6 +148,7 @@ El ciclo:
 
 | Fase | Semanas | Lo que construyes |
 |---|---|---|
+| [0. Nivelación: Conocimientos Mínimos](00-Phase-0-Nivelamento/README.es.md) *(opcional)* | 0 | Si no estás seguro de aprovechar bien este curso, empieza por la Fase 0: prueba de nivelación, Python, pandas y el primer modelo |
 | [1. Math Foundations y ML Core](01-Phase-1-Math-and-ML-Core/README.es.md) | 1–4 | Pipeline con análisis de costo por threshold; mini vector database en NumPy; gradient descent a mano; training loop en PyTorch |
 | [2. Deep Learning y el Ecosistema Hugging Face](02-Phase-2-Deep-Learning/README.es.md) | 5–10 | MLP, bigram language model, self-attention desde cero, un mini-GPT y el fine-tuning de un encoder |
 | [3. Advanced RAG, Search y Reranking](03-Phase-3-Advanced-RAG/README.es.md) | 11–16 | Semantic search con HNSW, vector database con filtros, RAG pipeline, hybrid search con reranking y evaluación con NDCG y faithfulness |
@@ -158,6 +159,7 @@ El ciclo:
 
 ```mermaid
 flowchart LR
+    F0[0. Nivelación, opcional] -.-> F1
     F1[1. Math y ML Core] --> F2[2. Deep Learning]
     F2 --> F3[3. RAG y Search]
     F2 --> F4[4. Fine-Tuning]
@@ -201,6 +203,7 @@ applied-ai-architecture/
 ├── LOGBOOK(.es).md              # registro cronológico de comandos y estudio
 ├── server.ts                    # servidor Express + API del currículo/notebooks
 ├── src/                         # aplicación web interactiva (React + TypeScript + Tailwind)
+├── 00-Phase-0-Nivelamento/      # opcional: prueba de nivelación y Semana 0
 ├── 01-Phase-1-Math-and-ML-Core/
 │   ├── README.md / README.es.md # índice de la fase
 │   └── 01-sklearn-pipelines/    # en la Fase 1, una subcarpeta por semana

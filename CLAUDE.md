@@ -34,6 +34,7 @@ Every week N has exactly three files that must stay in sync:
 Layout differs by phase:
 - **Phase 1** (`01-Phase-1-Math-and-ML-Core/`): one subfolder per week (`01-sklearn-pipelines/`, `02-linear-algebra-numpy/`, ...), each with its own `docs/` and `notebooks/`.
 - **Phases 2–7**: `docs/` and `notebooks/` sit directly in the phase folder.
+- **Phase 0** (`00-Phase-0-Nivelamento/`, optional): Week 0 plus a self-grading entry test (`teste_nivelamento{,.es}.ipynb`, not a triad file, so `check:i18n` does not compare it). It does not change the track order; on the site it is flagged `optional` in `curriculum.ts`, and progress counters, the 32-cell matrix and the full book export count only weeks 1–32.
 - Each phase folder has a `README.md` index. ADR/RFC templates live in `07-Phase-7-Governance-and-Scale/docs/templates/`.
 
 Exercise and gabarito notebooks share the same cell sequence (same markdown, same setup cells, same "Passo N" steps); only the solution cells differ. When changing one, mirror the change in the other. Notebooks are committed **without outputs**.

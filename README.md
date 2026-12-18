@@ -79,7 +79,7 @@ docker compose up -d --build
 | Matemática | Ensino médio; a Fase 1 reconstrói álgebra linear e cálculo do zero |
 | Inglês | Leitura técnica (os termos e as referências estão em inglês) |
 
-Não sabe se está no nível? Faça o [teste de nivelamento](01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/teste_nivelamento.ipynb) (cerca de 45 minutos, autocorrigido). Se algum item estiver fraco, a [Semana 0 de nivelamento](01-Phase-1-Math-and-ML-Core/00-nivelamento/docs/Semana-00-Conceitos.md), opcional, revisa Python, pandas, NumPy e o primeiro modelo com scikit-learn antes da Semana 1. Se você nunca programou, comece por um curso introdutório de Python; a leitura da Semana 0 indica dois gratuitos.
+Não sabe se está no nível? Faça o [teste de nivelamento](00-Phase-0-Nivelamento/notebooks/teste_nivelamento.ipynb) (cerca de 45 minutos, autocorrigido). Se algum item estiver fraco, a [Fase 0 de nivelamento](00-Phase-0-Nivelamento/README.md), opcional, revisa Python, pandas, NumPy e o primeiro modelo com scikit-learn antes da Semana 1. Se você nunca programou, comece por um curso introdutório de Python; a leitura da Semana 0 indica dois gratuitos.
 
 ### O que você precisa ter
 
@@ -148,6 +148,7 @@ O ciclo:
 
 | Fase | Semanas | O que você constrói |
 |---|---|---|
+| [0. Nivelamento: Conhecimento Mínimo](00-Phase-0-Nivelamento/README.md) *(opcional)* | 0 | Se não tem certeza de que fará um bom aproveitamento deste curso, comece pela Fase 0: teste de nivelamento, Python, pandas e o primeiro modelo |
 | [1. Math Foundations e ML Core](01-Phase-1-Math-and-ML-Core/README.md) | 1–4 | Pipeline com análise de custo por threshold; mini vector database em NumPy; gradient descent à mão; training loop em PyTorch |
 | [2. Deep Learning e o Ecossistema Hugging Face](02-Phase-2-Deep-Learning/README.md) | 5–10 | MLP, bigram language model, self-attention do zero, um mini-GPT e o fine-tuning de um encoder |
 | [3. Advanced RAG, Search e Reranking](03-Phase-3-Advanced-RAG/README.md) | 11–16 | Semantic search com HNSW, vector database com filtros, RAG pipeline, hybrid search com reranking e avaliação com NDCG e faithfulness |
@@ -158,6 +159,7 @@ O ciclo:
 
 ```mermaid
 flowchart LR
+    F0[0. Nivelamento, opcional] -.-> F1
     F1[1. Math e ML Core] --> F2[2. Deep Learning]
     F2 --> F3[3. RAG e Search]
     F2 --> F4[4. Fine-Tuning]
@@ -201,6 +203,7 @@ applied-ai-architecture/
 ├── LOGBOOK.md                   # registro cronológico de comandos e estudo
 ├── server.ts                    # servidor Express + API do currículo/notebooks
 ├── src/                         # aplicação web interativa (React + TypeScript + Tailwind)
+├── 00-Phase-0-Nivelamento/      # opcional: teste de nivelamento e Semana 0
 ├── 01-Phase-1-Math-and-ML-Core/
 │   ├── README.md                # índice da fase
 │   └── 01-sklearn-pipelines/    # na Fase 1, uma subpasta por semana

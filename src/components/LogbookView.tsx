@@ -406,12 +406,14 @@ export default function LogbookView({
     );
   }
 
-  const totalSteps = weeks.length * WEEKLY_STEPS.length;
-  const completedStepsCount = weeks.reduce(
+  // A Fase 0 é opcional: o progresso conta só as 32 semanas da trilha.
+  const coreWeeks = weeks.filter((w) => !w.optional);
+  const totalSteps = coreWeeks.length * WEEKLY_STEPS.length;
+  const completedStepsCount = coreWeeks.reduce(
     (sum, w) => sum + countCompletedSteps(weekLogs[w.week]),
     0,
   );
-  const completedWeeksCount = weeks.filter(
+  const completedWeeksCount = coreWeeks.filter(
     (w) => countCompletedSteps(weekLogs[w.week]) === WEEKLY_STEPS.length,
   ).length;
   const totalHoursFromWeeks = weeks.reduce(

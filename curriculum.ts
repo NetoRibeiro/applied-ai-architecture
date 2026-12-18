@@ -17,9 +17,21 @@ interface RawPhase {
   title: L;
   subtitle: L;
   weeksRange: L;
+  optional?: boolean;
 }
 
 const RAW_PHASES: RawPhase[] = [
+  {
+    id: 0,
+    slug: '00-Phase-0-Nivelamento',
+    title: { pt: 'Nivelamento: Conhecimento Mínimo', es: 'Nivelación: Conocimientos Mínimos' },
+    subtitle: {
+      pt: 'Se não tem certeza de que fará um bom aproveitamento deste curso, comece pela Fase 0.',
+      es: 'Si no estás seguro de aprovechar bien este curso, empieza por la Fase 0.',
+    },
+    weeksRange: { pt: 'Semana 0 · opcional', es: 'Semana 0 · opcional' },
+    optional: true,
+  },
   {
     id: 1,
     slug: '01-Phase-1-Math-and-ML-Core',
@@ -120,6 +132,7 @@ interface RawWeekDef {
 const w = (pt: string, es: string): L => ({ pt, es });
 
 const WEEK_DEFS: RawWeekDef[] = [
+  { week: 0, phase: 0, title: w('Nivelamento: Python, pandas e o Primeiro Modelo', 'Nivelación: Python, pandas y el Primer Modelo'), environment: 'CPU' },
   { week: 1, phase: 1, title: w('Scikit-Learn Pipelines e o Accuracy Paradox', 'Scikit-Learn Pipelines y la Accuracy Paradox'), environment: 'CPU', subFolder: '01-sklearn-pipelines', labId: 'threshold-cost', labTitle: 'Accuracy Paradox & Cost-Sensitive Thresholding' },
   { week: 2, phase: 1, title: w('A Geometria dos Dados: Linear Algebra com NumPy', 'La Geometría de los Datos: Linear Algebra con NumPy'), environment: 'CPU', subFolder: '02-linear-algebra-numpy', labId: 'vector-cosine', labTitle: 'Vector Geometry & Cosine Similarity' },
   { week: 3, phase: 1, title: w('O Motor do Aprendizado: Calculus e Gradient Descent', 'El Motor del Aprendizaje: Calculus y Gradient Descent'), environment: 'CPU', subFolder: '03-calculus-gradient', labId: 'gradient-descent', labTitle: 'Gradient Descent & Learning Rate Stability' },
@@ -198,6 +211,7 @@ function buildPhases(lang: Lang): PhaseInfo[] {
     title: p.title[lang],
     subtitle: p.subtitle[lang],
     weeksRange: p.weeksRange[lang],
+    optional: p.optional,
   }));
 }
 
@@ -226,6 +240,7 @@ function buildWeekMeta(def: RawWeekDef, lang: Lang): WeekMeta {
     hasInteractiveLab: Boolean(def.labId),
     labId: def.labId,
     labTitle: def.labTitle,
+    optional: phase.optional,
   };
 }
 

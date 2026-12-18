@@ -98,7 +98,7 @@ const TEXT = defineText({
       'Você pode seguir as 32 semanas em ordem ou usar os filtros do Currículo para focar em RAG, Fine-Tuning, Produção/FinOps ou antecipar Inferência Causal após o Ciclo 1.',
     seeAllWeeks: 'Ver todas as semanas',
     cycle: 'Ciclo',
-    weeksInCycle: (n: number) => `${n} semanas neste ciclo`,
+    weeksInCycle: (n: number) => (n === 1 ? '1 semana neste ciclo' : `${n} semanas neste ciclo`),
     accountTitle: 'Crie sua conta para não perder seu LogBook e seu andamento',
     accountText:
       'Sem login, suas marcações ficam presas ao armazenamento temporário do navegador atual. Ao entrar com sua conta Google, todo o seu histórico fica salvo e acessível de qualquer dispositivo.',
@@ -186,7 +186,7 @@ const TEXT = defineText({
       'Puedes seguir las 32 semanas en orden o usar los filtros del Currículo para centrarte en RAG, Fine-Tuning, Producción/FinOps o adelantar la Inferencia Causal después del Ciclo 1.',
     seeAllWeeks: 'Ver todas las semanas',
     cycle: 'Ciclo',
-    weeksInCycle: (n: number) => `${n} semanas en este ciclo`,
+    weeksInCycle: (n: number) => (n === 1 ? '1 semana en este ciclo' : `${n} semanas en este ciclo`),
     accountTitle: 'Crea tu cuenta para no perder tu LogBook ni tu avance',
     accountText:
       'Sin iniciar sesión, tus marcas quedan atadas al almacenamiento temporal del navegador actual. Al entrar con tu cuenta de Google, todo tu historial queda guardado y disponible desde cualquier dispositivo.',
@@ -236,8 +236,12 @@ export default function LandingView({
     index: String(i + 1).padStart(2, '0'),
     target: PILLAR_TARGETS[i],
   }));
-  const totalWeeks = weeks.length || 32;
-  const totalStepsDone = weeks.reduce(
+  // A Fase 0 é opcional: contagens e progresso usam só as 32 semanas da trilha.
+  const coreWeeks = weeks.filter((w) => !w.optional);
+  const corePhases = phases.filter((p) => !p.optional);
+  const coreDone = completedWeeks.filter((n) => coreWeeks.some((w) => w.week === n)).length;
+  const totalWeeks = coreWeeks.length || 32;
+  const totalStepsDone = coreWeeks.reduce(
     (sum, w) => sum + countCompletedSteps(weekLogs[w.week]),
     0,
   );
@@ -275,7 +279,7 @@ export default function LandingView({
         <div className="lg:col-span-7 flex flex-col justify-between bg-white border border-slate-200 rounded-xl p-8 sm:p-10">
           <div className="space-y-5">
             <p className="text-xs font-medium text-slate-500 tabular-nums">
-              {tx.heroKicker(totalWeeks, phases.length || 7)}
+              {tx.heroKicker(totalWeeks, corePhases.length || 7)}
             </p>
             <div className="space-y-2.5">
               <h1 className="text-3xl sm:text-5xl font-bold tracking-tight text-tinta leading-[1.08] [text-wrap:balance]">
@@ -379,7 +383,7 @@ export default function LandingView({
             <div>
               <p className="text-xs text-slate-500">{tx.weeks}</p>
               <p className="text-lg font-bold text-tinta font-mono tabular-nums">
-                {completedWeeks.length}/{totalWeeks}
+                {coreDone}/{totalWeeks}
               </p>
             </div>
             <div>
@@ -553,7 +557,7 @@ export default function LandingView({
             </p>
             <p className="text-xs text-slate-500">
               {user
-                ? tx.readyText(completedWeeks.length, logEntriesCount)
+                ? tx.readyText(coreDone, logEntriesCount)
                 : tx.instantText}
             </p>
           </div>

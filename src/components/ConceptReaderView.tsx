@@ -434,6 +434,8 @@ export default function ConceptReaderView({
   }, [selectedWeek, lang]);
 
   const completedSet = new Set(completedWeeks);
+  const coreWeeks = weeks.filter((w) => !w.optional);
+  const coreDone = coreWeeks.filter((w) => completedSet.has(w.week)).length;
   const isCompleted = completedSet.has(selectedWeek);
   const currentLog = weekLogs[selectedWeek] ?? createEmptyWeekLog();
   const doneSteps = countCompletedSteps(currentLog);
@@ -607,6 +609,25 @@ export default function ConceptReaderView({
           );
         }
 
+        // Outros notebooks do repositório (ex.: o teste de nivelamento da Fase 0):
+        // resolve o caminho relativo à leitura e abre no Colab.
+        if (/\.ipynb$/i.test(targetHref) && !/^https?:/i.test(targetHref) && detail) {
+          const colabBase = detail.colabExerciseUrl.slice(
+            0,
+            detail.colabExerciseUrl.length - detail.exerciseRelativePath.length,
+          );
+          const parts = detail.conceptRelativePath.split('/').slice(0, -1);
+          for (const seg of targetHref.split('/')) {
+            if (seg === '..') parts.pop();
+            else if (seg && seg !== '.') parts.push(seg);
+          }
+          return (
+            <a href={colabBase + parts.join('/')} target="_blank" rel="noreferrer" {...props}>
+              {children}
+            </a>
+          );
+        }
+
         return (
           <a href={targetHref} target="_blank" rel="noreferrer" {...props}>
             {children}
@@ -614,7 +635,7 @@ export default function ConceptReaderView({
         );
       },
     }),
-    [selectedWeek, onSelectWeek, onOpenCurriculum, onOpenGovernance],
+    [selectedWeek, onSelectWeek, onOpenCurriculum, onOpenGovernance, detail],
   );
 
   return (
@@ -624,7 +645,7 @@ export default function ConceptReaderView({
         <div className="pb-3 mb-3 border-b border-slate-200 flex items-center justify-between">
           <h2 className="text-xs font-semibold text-slate-700">{tx.trackIndex}</h2>
           <span className="text-xs font-mono text-slate-500 tabular-nums">
-            {completedSet.size}/32
+            {coreDone}/{coreWeeks.length || 32}
           </span>
         </div>
 
@@ -1355,7 +1376,7 @@ export default function ConceptReaderView({
             <div className="flex items-center justify-between pt-2">
               <button
                 type="button"
-                disabled={selectedWeek <= 1}
+                disabled={selectedWeek <= (weeks[0]?.week ?? 1)}
                 onClick={() => onSelectWeek(selectedWeek - 1)}
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
               >

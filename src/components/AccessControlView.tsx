@@ -944,7 +944,7 @@ export default function AccessControlView({
                 {exportScope === 'full' && (
                   <div className="px-3.5 py-2.5 bg-slate-50 border border-slate-200 rounded-lg text-xs text-slate-700">
                     <span className="font-semibold text-tinta">{tx.fullEdition}</span>{' '}
-                    {tx.fullEditionText(phases.length, weeks.length)}
+                    {tx.fullEditionText(phases.filter((p) => !p.optional).length, weeks.filter((w) => !w.optional).length)}
                   </div>
                 )}
               </div>

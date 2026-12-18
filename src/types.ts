@@ -28,6 +28,8 @@ export interface PhaseInfo {
   title: string;
   subtitle: string;
   weeksRange: string;
+  /** Fase opcional (Fase 0): não entra na contagem de progresso das 32 semanas. */
+  optional?: boolean;
 }
 
 export interface WeekMeta {
@@ -46,6 +48,8 @@ export interface WeekMeta {
   hasInteractiveLab?: boolean;
   labId?: string;
   labTitle?: string;
+  /** Semana de uma fase opcional (Semana 0). */
+  optional?: boolean;
 }
 
 export interface NotebookCell {

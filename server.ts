@@ -24,7 +24,7 @@ function langOf(req: Request): Lang {
 
 const MSG = {
   pt: {
-    invalidWeek: 'Semana inválida. Escolha entre 1 e 32.',
+    invalidWeek: 'Semana inválida. Escolha entre 0 e 32.',
     weekNotFound: 'Semana não encontrada.',
     weekLoadFailed: 'Não foi possível carregar os arquivos desta semana.',
     templatesFailed: 'Erro ao carregar templates.',
@@ -34,7 +34,7 @@ const MSG = {
     epubFailed: 'Não foi possível gerar o arquivo EPUB.',
   },
   es: {
-    invalidWeek: 'Semana no válida. Elige entre 1 y 32.',
+    invalidWeek: 'Semana no válida. Elige entre 0 y 32.',
     weekNotFound: 'Semana no encontrada.',
     weekLoadFailed: 'No fue posible cargar los archivos de esta semana.',
     templatesFailed: 'Error al cargar las plantillas.',
@@ -179,7 +179,7 @@ async function startServer() {
   app.get('/api/week/:num', async (req, res) => {
     const lang = langOf(req);
     const num = Number.parseInt(req.params.num, 10);
-    if (!Number.isInteger(num) || num < 1 || num > 32) {
+    if (!Number.isInteger(num) || num < 0 || num > 32) {
       res.status(400).json({ error: MSG[lang].invalidWeek });
       return;
     }
@@ -294,11 +294,11 @@ async function startServer() {
       return { error: MSG[lang].invalidScope };
     }
     const phase = Number.parseInt(String(query.phase ?? '1'), 10);
-    if (rawScope === 'phase' && (!Number.isInteger(phase) || phase < 1 || phase > 7)) {
+    if (rawScope === 'phase' && (!Number.isInteger(phase) || phase < 0 || phase > 7)) {
       return { error: MSG[lang].invalidPhase };
     }
     const week = Number.parseInt(String(query.week ?? '1'), 10);
-    if (rawScope === 'week' && (!Number.isInteger(week) || week < 1 || week > 32)) {
+    if (rawScope === 'week' && (!Number.isInteger(week) || week < 0 || week > 32)) {
       return { error: MSG[lang].invalidWeek };
     }
     const includeNotebooks = String(query.includeNotebooks ?? 'true') !== 'false';

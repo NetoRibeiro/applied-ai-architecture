@@ -80,7 +80,7 @@ export function parsePath(pathname: string): ParsedLocation {
   const weekMatch = clean.match(new RegExp(`^/${WEEK_SLUG[lang]}/(\\d{1,2})$`));
   if (weekMatch) {
     const week = Number(weekMatch[1]);
-    if (week >= 1 && week <= 32) return { lang, view: 'reader', week, known: true };
+    if (week >= 0 && week <= 32) return { lang, view: 'reader', week, known: true };
   }
 
   const slug = clean.replace(/^\//, '');

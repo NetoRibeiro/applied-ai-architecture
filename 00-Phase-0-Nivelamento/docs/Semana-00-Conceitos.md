@@ -1,6 +1,6 @@
 # Semana 0 — Nivelamento: Python, pandas e o Primeiro Modelo
 
-**Fase 1: Math Foundations e ML Core** · Leitura de conceito (fim de semana, sem código) · termos técnicos mantidos em inglês · semana opcional
+**Fase 0: Nivelamento — Conhecimento Mínimo** · Leitura de conceito (fim de semana, sem código) · termos técnicos mantidos em inglês · semana opcional
 
 ## Objetivo
 
@@ -208,8 +208,8 @@ Notebook resolvido no seu fork e um parágrafo em `docs/primeiro-modelo.md` expl
 
 | Notebook | Abrir |
 |---|---|
-| Teste de nivelamento | [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/teste_nivelamento.ipynb) · [`teste_nivelamento.ipynb`](../notebooks/teste_nivelamento.ipynb) |
-| Exercícios | [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/semana_00_exercicio.ipynb) · [`semana_00_exercicio.ipynb`](../notebooks/semana_00_exercicio.ipynb) |
-| Gabarito | [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/semana_00_gabarito.ipynb) · [`semana_00_gabarito.ipynb`](../notebooks/semana_00_gabarito.ipynb) |
+| Teste de nivelamento | [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/00-Phase-0-Nivelamento/notebooks/teste_nivelamento.ipynb) · [`teste_nivelamento.ipynb`](../notebooks/teste_nivelamento.ipynb) |
+| Exercícios | [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/00-Phase-0-Nivelamento/notebooks/semana_00_exercicio.ipynb) · [`semana_00_exercicio.ipynb`](../notebooks/semana_00_exercicio.ipynb) |
+| Gabarito | [![Abrir no Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/00-Phase-0-Nivelamento/notebooks/semana_00_gabarito.ipynb) · [`semana_00_gabarito.ipynb`](../notebooks/semana_00_gabarito.ipynb) |
 
 [Plano de Estudo](/PLANO_DE_ESTUDO.md) · [Semana 1 →](/01-Phase-1-Math-and-ML-Core/01-sklearn-pipelines/docs/Semana-01-Conceitos.md)

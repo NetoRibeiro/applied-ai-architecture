@@ -32,10 +32,11 @@ Os selos "Open in Colab" abrem o arquivo direto do GitHub (`NetoRibeiro/applied-
 
 A coluna **Ambiente** indica se a semana precisa de GPU. Quando indicar T4, selecione *Ambiente de execução → Alterar o tipo de ambiente de execução → T4 GPU* antes de executar.
 
-## As sete fases
+## As sete fases (e a Fase 0, opcional)
 
 | Fase | Semanas | Objetivo |
 |---|---|---|
+| [0. Nivelamento: Conhecimento Mínimo](00-Phase-0-Nivelamento/README.md) *(opcional)* | 0 | Se não tem certeza de que fará um bom aproveitamento deste curso, comece pela Fase 0: Python, NumPy, pandas e o primeiro modelo com scikit-learn, com um teste de nivelamento na entrada. |
 | [1. Math Foundations e ML Core](01-Phase-1-Math-and-ML-Core/README.md) | 1–4 | Recalibrar o ML clássico e construir a base matemática (vectors, gradients, tensors) sobre a qual todo o resto se apoia. |
 | [2. Deep Learning e o Ecossistema Hugging Face](02-Phase-2-Deep-Learning/README.md) | 5–10 | Abrir a black box: treinar redes, implementar attention e um mini-GPT, e operar modelos reais pela biblioteca `transformers`. |
 | [3. Advanced RAG, Search e Reranking](03-Phase-3-Advanced-RAG/README.md) | 11–16 | Projetar e avaliar retrieval systems: embeddings, vector databases, hybrid search, reranking, ranking metrics e RAG evaluation. |
@@ -46,6 +47,7 @@ A coluna **Ambiente** indica se a semana precisa de GPU. Quando indicar T4, sele
 
 ```mermaid
 flowchart LR
+    F0[0. Nivelamento, opcional] -.-> F1
     F1[1. Math e ML Core] --> F2[2. Deep Learning]
     F2 --> F3[3. RAG e Search]
     F2 --> F4[4. Fine-Tuning]
@@ -79,11 +81,18 @@ Para evitar fadiga em 32 semanas lineares e consolidar a visão de arquitetura e
 
 ## Cronograma semana a semana
 
+### Fase 0 — Nivelamento: Conhecimento Mínimo (opcional)
+
+Se não tem certeza de que fará um bom aproveitamento deste curso, comece pela Fase 0. Ela não muda a ordem da trilha: quem já tem a base vai direto para a Fase 1.
+
+| Semana | Tema | Conceito | Exercício | Gabarito | Ambiente |
+|---|---|---|---|---|---|
+| 0 | Nivelamento: Python, pandas e o Primeiro Modelo ([teste de nivelamento](00-Phase-0-Nivelamento/notebooks/teste_nivelamento.ipynb)) | [leitura](00-Phase-0-Nivelamento/docs/Semana-00-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/00-Phase-0-Nivelamento/notebooks/semana_00_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/00-Phase-0-Nivelamento/notebooks/semana_00_gabarito.ipynb) | CPU |
+
 ### Fase 1 — Math Foundations e ML Core
 
 | Semana | Tema | Conceito | Exercício | Gabarito | Ambiente |
 |---|---|---|---|---|---|
-| 0 (opcional) | Nivelamento: Python, pandas e o Primeiro Modelo ([teste de nivelamento](01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/teste_nivelamento.ipynb)) | [leitura](01-Phase-1-Math-and-ML-Core/00-nivelamento/docs/Semana-00-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/semana_00_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/semana_00_gabarito.ipynb) | CPU |
 | 1 | Scikit-Learn Pipelines e o Accuracy Paradox | [leitura](01-Phase-1-Math-and-ML-Core/01-sklearn-pipelines/docs/Semana-01-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/01-sklearn-pipelines/notebooks/semana_01_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/01-sklearn-pipelines/notebooks/semana_01_gabarito.ipynb) | CPU |
 | 2 | A Geometria dos Dados: Linear Algebra com NumPy | [leitura](01-Phase-1-Math-and-ML-Core/02-linear-algebra-numpy/docs/Semana-02-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/02-linear-algebra-numpy/notebooks/semana_02_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/02-linear-algebra-numpy/notebooks/semana_02_gabarito.ipynb) | CPU |
 | 3 | O Motor do Aprendizado: Calculus e Gradient Descent | [leitura](01-Phase-1-Math-and-ML-Core/03-calculus-gradient/docs/Semana-03-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/03-calculus-gradient/notebooks/semana_03_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/03-calculus-gradient/notebooks/semana_03_gabarito.ipynb) | CPU |

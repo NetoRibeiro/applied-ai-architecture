@@ -215,7 +215,10 @@ export default function CurriculumView({
     (sum, w) => sum + countCompletedSteps(weekLogs[w.week]),
     0,
   );
-  const progressPct = Math.round((completedSet.size / Math.max(weeks.length, 1)) * 100);
+  // A Fase 0 é opcional: o progresso conta só as 32 semanas da trilha.
+  const coreWeeks = weeks.filter((w) => !w.optional);
+  const coreDone = coreWeeks.filter((w) => completedSet.has(w.week)).length;
+  const progressPct = Math.round((coreDone / Math.max(coreWeeks.length, 1)) * 100);
 
   return (
     <div className="mx-auto max-w-[1200px] px-6 py-10 space-y-12">
@@ -237,7 +240,7 @@ export default function CurriculumView({
           <div className="mt-8 pt-6 border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
             <div className="flex flex-wrap items-center gap-4 text-sm text-slate-600 tabular-nums">
               <div>
-                <span className="font-semibold text-tinta">{completedSet.size}/32</span>{' '}
+                <span className="font-semibold text-tinta">{coreDone}/{coreWeeks.length || 32}</span>{' '}
                 <span>{tx.weeksWord}</span>
               </div>
               <span aria-hidden="true" className="text-slate-300">·</span>
@@ -278,12 +281,12 @@ export default function CurriculumView({
               </p>
             </div>
             <span className="text-xs font-mono text-marca-texto tabular-nums whitespace-nowrap shrink-0">
-              {completedSet.size} / 32
+              {coreDone} / {coreWeeks.length || 32}
             </span>
           </div>
 
           <div className="grid grid-cols-8 gap-2 my-6" role="grid" aria-label={tx.matrixAria}>
-            {weeks.map((w) => {
+            {coreWeeks.map((w) => {
               const isDone = completedSet.has(w.week);
               const stepsDone = countCompletedSteps(weekLogs[w.week]);
               const isInProgress = !isDone && stepsDone > 0;

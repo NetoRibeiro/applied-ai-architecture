@@ -449,7 +449,8 @@ export async function buildExportBundle(
     weeksRange = selectedPhase.weeksRange;
     subtitle = selectedPhase.title;
   } else {
-    selectedWeeks = [...weeksMeta];
+    // A edição completa reúne as 32 semanas; a Fase 0 (opcional) sai por fase ou por semana.
+    selectedWeeks = weeksMeta.filter((w) => !w.optional);
     scopeLabel = tx.fullScope;
     weeksRange = tx.fullRange;
     subtitle = tx.fullSubtitle;
