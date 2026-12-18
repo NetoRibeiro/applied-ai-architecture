@@ -83,6 +83,7 @@ Para evitar fadiga em 32 semanas lineares e consolidar a visão de arquitetura e
 
 | Semana | Tema | Conceito | Exercício | Gabarito | Ambiente |
 |---|---|---|---|---|---|
+| 0 (opcional) | Nivelamento: Python, pandas e o Primeiro Modelo ([teste de nivelamento](01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/teste_nivelamento.ipynb)) | [leitura](01-Phase-1-Math-and-ML-Core/00-nivelamento/docs/Semana-00-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/semana_00_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/semana_00_gabarito.ipynb) | CPU |
 | 1 | Scikit-Learn Pipelines e o Accuracy Paradox | [leitura](01-Phase-1-Math-and-ML-Core/01-sklearn-pipelines/docs/Semana-01-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/01-sklearn-pipelines/notebooks/semana_01_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/01-sklearn-pipelines/notebooks/semana_01_gabarito.ipynb) | CPU |
 | 2 | A Geometria dos Dados: Linear Algebra com NumPy | [leitura](01-Phase-1-Math-and-ML-Core/02-linear-algebra-numpy/docs/Semana-02-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/02-linear-algebra-numpy/notebooks/semana_02_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/02-linear-algebra-numpy/notebooks/semana_02_gabarito.ipynb) | CPU |
 | 3 | O Motor do Aprendizado: Calculus e Gradient Descent | [leitura](01-Phase-1-Math-and-ML-Core/03-calculus-gradient/docs/Semana-03-Conceitos.md) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/03-calculus-gradient/notebooks/semana_03_exercicio.ipynb) | [![Colab](https://colab.research.google.com/assets/colab-badge.svg)](https://colab.research.google.com/github/NetoRibeiro/applied-ai-architecture/blob/main/01-Phase-1-Math-and-ML-Core/03-calculus-gradient/notebooks/semana_03_gabarito.ipynb) | CPU |
@@ -181,7 +182,7 @@ Para trocar por um modelo maior (por exemplo, quando tiver uma A100), altere a c
 
 ## Estado de validação dos notebooks
 
-- **Executados de ponta a ponta** (gabarito): Semanas 1 a 8, 12 (exceto a célula opcional de pgvector), 15, 17, 18, 24 a 32.
+- **Executados de ponta a ponta** (gabarito): Semana 0 e o teste de nivelamento (resolvido), Semanas 1 a 8, 12 (exceto a célula opcional de pgvector), 15, 17, 18, 24 a 32.
 - **Executados com modelos mínimos substitutos**, o que valida o código mas não a qualidade dos resultados: Semanas 9, 11, 13, 14, 16, 19, 21, 22 e 23. Na primeira execução real na T4, tempos e números serão diferentes dos esperados em um modelo de brinquedo; se alguma célula falhar por mudança de versão de biblioteca, o ajuste costuma ser pontual.
 - **Somente verificação de sintaxe:** Semana 10 (depende do download do dataset AG News) e a Parte B da Semana 20 (QLoRA com `bitsandbytes`, que exige GPU CUDA).
 - **Versão em espanhol:** os notebooks `.es.ipynb` têm exatamente o mesmo código dos originais (verificado com `npm run check:i18n`, que compara o código célula a célula sem strings e comentários). Só mudam textos e mensagens, então o estado de validação acima vale para os dois idiomas.
@@ -203,6 +204,7 @@ Na Fase 1, `docs/` e `notebooks/` ficam dentro da subpasta de cada semana, como 
 
 ## Acompanhamento
 
+- [ ] Semana 0 (opcional) — Nivelamento: Python, pandas e o Primeiro Modelo
 - [ ] Semana 1 — Scikit-Learn Pipelines e o Accuracy Paradox
 - [ ] Semana 2 — A Geometria dos Dados: Linear Algebra com NumPy
 - [ ] Semana 3 — O Motor do Aprendizado: Calculus e Gradient Descent

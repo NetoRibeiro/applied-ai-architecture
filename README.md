@@ -79,7 +79,7 @@ docker compose up -d --build
 | Matemática | Ensino médio; a Fase 1 reconstrói álgebra linear e cálculo do zero |
 | Inglês | Leitura técnica (os termos e as referências estão em inglês) |
 
-Se algum item estiver fraco, comece mesmo assim: a Semana 1 é uma revisão de ML clássico.
+Não sabe se está no nível? Faça o [teste de nivelamento](01-Phase-1-Math-and-ML-Core/00-nivelamento/notebooks/teste_nivelamento.ipynb) (cerca de 45 minutos, autocorrigido). Se algum item estiver fraco, a [Semana 0 de nivelamento](01-Phase-1-Math-and-ML-Core/00-nivelamento/docs/Semana-00-Conceitos.md), opcional, revisa Python, pandas, NumPy e o primeiro modelo com scikit-learn antes da Semana 1. Se você nunca programou, comece por um curso introdutório de Python; a leitura da Semana 0 indica dois gratuitos.
 
 ### O que você precisa ter
 
