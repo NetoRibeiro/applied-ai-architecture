@@ -14,6 +14,7 @@ import { marked } from 'marked';
 import {
   HTML_LANG,
   LANGS,
+  VIEW_TITLES,
   parsePath,
   pathFor,
   viewPath,
@@ -33,17 +34,19 @@ export const SITE_NAME = 'EstudIAr';
 
 type Curricula = Record<Lang, { phases: PhaseInfo[]; weeks: WeekMeta[] }>;
 
-interface StaticRoute {
+interface RouteText {
   view: StaticView;
-  title: string;
   description: string;
   inSitemap: boolean;
   noindex?: boolean;
 }
 
+interface StaticRoute extends RouteText {
+  title: string;
+}
+
 const TEXT = {
   pt: {
-    defaultTitle: 'EstudIAr — Estude Inteligência Artificial',
     defaultDescription:
       'Trilha aberta e gratuita de 32 semanas, do Data Science à Arquitetura de IA: leituras de conceitos, notebooks no Colab e labs interativos.',
     courseName: 'EstudIAr — do Data Science à Arquitetura de IA',
@@ -54,7 +57,7 @@ const TEXT = {
     phase: 'Fase',
     curriculum: 'Currículo',
     reading: 'Leitura',
-    notebooksInColab: 'Notebooks no Colab',
+    notebooksInColab: 'Notebooks em Python no Colab',
     exercise: 'exercício',
     gabarito: 'gabarito',
     weekFallbackDescription: (m: WeekMeta) =>
@@ -66,18 +69,17 @@ const TEXT = {
     backHome: 'Voltar ao início',
     planFile: 'PLANO_DE_ESTUDO.md',
     routes: [
-      { view: 'curriculum', title: 'Currículo das 32 semanas | EstudIAr', description: 'As 7 fases da trilha: ML core, Deep Learning, RAG, fine-tuning com LoRA/QLoRA, MLOps e agents, inferência causal e governança.', inSitemap: true },
-      { view: 'labs', title: 'Labs Interativos | EstudIAr', description: 'Simuladores no navegador: threshold e custo, cosine similarity, gradient descent, Recall@K/MRR/NDCG e LLM serving com KV cache.', inSitemap: true },
-      { view: 'irl', title: 'IRL: a trilha na vida real | EstudIAr', description: 'Dois projetos públicos que usam a trilha em problemas de negócio: inferência causal, forecasting e um copiloto de IA, com teste, resultado e limite.', inSitemap: true },
-      { view: 'sitemap', title: 'Mapa do site | EstudIAr', description: 'Todas as páginas do EstudIAr: as 32 semanas da trilha, organizadas por fase.', inSitemap: true },
-      { view: 'privacy', title: 'Privacidade | EstudIAr', description: 'Como o EstudIAr trata seus dados pessoais, de acordo com a LGPD.', inSitemap: true },
-      { view: 'logbook', title: 'LogBook | EstudIAr', description: 'Controle dos 6 passos semanais e diário de estudo da trilha.', inSitemap: false, noindex: true },
-      { view: 'governance', title: 'Governança: ADR e RFC | EstudIAr', description: 'Editores de ADR e RFC baseados nos templates da Fase 7.', inSitemap: false, noindex: true },
-      { view: 'access', title: 'Conta | EstudIAr', description: 'Login e controle de acesso.', inSitemap: false, noindex: true },
-    ] as StaticRoute[],
+      { view: 'curriculum', description: 'As 7 fases da trilha: ML core, Deep Learning, RAG, fine-tuning com LoRA/QLoRA, MLOps e agents, inferência causal e governança.', inSitemap: true },
+      { view: 'labs', description: 'Simuladores no navegador: threshold e custo, cosine similarity, gradient descent, Recall@K/MRR/NDCG e LLM serving com KV cache.', inSitemap: true },
+      { view: 'irl', description: 'Dois projetos públicos que usam a trilha em problemas de negócio: inferência causal, forecasting e um copiloto de IA, com teste, resultado e limite.', inSitemap: true },
+      { view: 'sitemap', description: 'Todas as páginas do EstudIAr: as 32 semanas da trilha, organizadas por fase.', inSitemap: true },
+      { view: 'privacy', description: 'Como o EstudIAr trata seus dados pessoais, de acordo com a LGPD.', inSitemap: true },
+      { view: 'logbook', description: 'Controle dos 6 passos semanais e diário de estudo da trilha.', inSitemap: false, noindex: true },
+      { view: 'governance', description: 'Editores de ADR e RFC baseados nos templates da Fase 7.', inSitemap: false, noindex: true },
+      { view: 'access', description: 'Login e controle de acesso.', inSitemap: false, noindex: true },
+    ] as RouteText[],
   },
   es: {
-    defaultTitle: 'EstudIAr — Estudia Inteligencia Artificial',
     defaultDescription:
       'Ruta abierta y gratuita de 32 semanas, del Data Science a la Arquitectura de IA: lecturas de conceptos, notebooks en Colab y labs interactivos.',
     courseName: 'EstudIAr — del Data Science a la Arquitectura de IA',
@@ -88,7 +90,7 @@ const TEXT = {
     phase: 'Fase',
     curriculum: 'Currículo',
     reading: 'Lectura',
-    notebooksInColab: 'Notebooks en Colab',
+    notebooksInColab: 'Notebooks en Python en Colab',
     exercise: 'ejercicios',
     gabarito: 'solucionario',
     weekFallbackDescription: (m: WeekMeta) =>
@@ -100,28 +102,29 @@ const TEXT = {
     backHome: 'Volver al inicio',
     planFile: 'PLANO_DE_ESTUDO.es.md',
     routes: [
-      { view: 'curriculum', title: 'Currículo de las 32 semanas | EstudIAr', description: 'Las 7 fases de la ruta: ML core, Deep Learning, RAG, fine-tuning con LoRA/QLoRA, MLOps y agents, inferencia causal y gobernanza.', inSitemap: true },
-      { view: 'labs', title: 'Labs Interactivos | EstudIAr', description: 'Simuladores en el navegador: threshold y costo, cosine similarity, gradient descent, Recall@K/MRR/NDCG y LLM serving con KV cache.', inSitemap: true },
-      { view: 'irl', title: 'IRL: la ruta en la vida real | EstudIAr', description: 'Dos proyectos públicos que usan la ruta en problemas de negocio: inferencia causal, forecasting y un copiloto de IA, con prueba, resultado y límite.', inSitemap: true },
-      { view: 'sitemap', title: 'Mapa del sitio | EstudIAr', description: 'Todas las páginas de EstudIAr: las 32 semanas de la ruta, organizadas por fase.', inSitemap: true },
-      { view: 'privacy', title: 'Privacidad | EstudIAr', description: 'Cómo EstudIAr trata tus datos personales, de acuerdo con el RGPD y las leyes de protección de datos de América Latina.', inSitemap: true },
-      { view: 'logbook', title: 'LogBook | EstudIAr', description: 'Control de los 6 pasos semanales y diario de estudio de la ruta.', inSitemap: false, noindex: true },
-      { view: 'governance', title: 'Gobernanza: ADR y RFC | EstudIAr', description: 'Editores de ADR y RFC basados en las plantillas de la Fase 7.', inSitemap: false, noindex: true },
-      { view: 'access', title: 'Cuenta | EstudIAr', description: 'Inicio de sesión y control de acceso.', inSitemap: false, noindex: true },
-    ] as StaticRoute[],
+      { view: 'curriculum', description: 'Las 7 fases de la ruta: ML core, Deep Learning, RAG, fine-tuning con LoRA/QLoRA, MLOps y agents, inferencia causal y gobernanza.', inSitemap: true },
+      { view: 'labs', description: 'Simuladores en el navegador: threshold y costo, cosine similarity, gradient descent, Recall@K/MRR/NDCG y LLM serving con KV cache.', inSitemap: true },
+      { view: 'irl', description: 'Dos proyectos públicos que usan la ruta en problemas de negocio: inferencia causal, forecasting y un copiloto de IA, con prueba, resultado y límite.', inSitemap: true },
+      { view: 'sitemap', description: 'Todas las páginas de EstudIAr: las 32 semanas de la ruta, organizadas por fase.', inSitemap: true },
+      { view: 'privacy', description: 'Cómo EstudIAr trata tus datos personales, de acuerdo con el RGPD y las leyes de protección de datos de América Latina.', inSitemap: true },
+      { view: 'logbook', description: 'Control de los 6 pasos semanales y diario de estudio de la ruta.', inSitemap: false, noindex: true },
+      { view: 'governance', description: 'Editores de ADR y RFC basados en las plantillas de la Fase 7.', inSitemap: false, noindex: true },
+      { view: 'access', description: 'Inicio de sesión y control de acceso.', inSitemap: false, noindex: true },
+    ] as RouteText[],
   },
 };
 
 /** Rotas fixas de um idioma (a página inicial primeiro). */
 export function staticRoutes(lang: Lang): StaticRoute[] {
   const t = TEXT[lang];
-  return [
-    { view: 'landing', title: t.defaultTitle, description: t.defaultDescription, inSitemap: true },
+  const routes: RouteText[] = [
+    { view: 'landing', description: t.defaultDescription, inSitemap: true },
     ...t.routes,
   ];
+  return routes.map((r) => ({ ...r, title: VIEW_TITLES[r.view][lang] }));
 }
 
-export const DEFAULT_TITLE = TEXT.pt.defaultTitle;
+export const DEFAULT_TITLE = VIEW_TITLES.landing.pt;
 export const DEFAULT_DESCRIPTION = TEXT.pt.defaultDescription;
 
 const LANG_NAME: Record<Lang, string> = { pt: 'Português', es: 'Español' };
@@ -373,7 +376,6 @@ async function weekPage(
   const t = TEXT[lang];
   const markdown = await readContent(meta.conceptRelativePath);
   const html = rewriteReadingLinks(await marked.parse(markdown), meta.conceptRelativePath, lang);
-  const title = `${t.week} ${pad(meta.week)} — ${meta.title} | EstudIAr`;
   const description = extractDescription(markdown, t.weekFallbackDescription(meta));
   const prev = weeks.find((w) => w.week === meta.week - 1);
   const next = weeks.find((w) => w.week === meta.week + 1);
@@ -387,7 +389,7 @@ async function weekPage(
 
   return {
     lang,
-    title,
+    title: meta.seoTitle,
     description,
     canonicalPath: weekPath(meta.week, lang),
     alternate: { view: 'reader', week: meta.week },

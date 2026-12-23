@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Medir o efeito de uma intervenção quando existe **uma única** unidade tratada (um país, uma cidade, um produto) e nenhum grupo de controle natural. O Synthetic Control Method constrói esse controle como uma combinação ponderada de unidades não tratadas e fornece inferência por placebo tests.
+Medir o efeito de uma intervenção quando existe **uma única** unidade tratada (um país, uma cidade, um produto) e nenhum grupo de controle natural. O Synthetic Control Method (método do controle sintético) constrói esse controle como uma combinação ponderada de unidades não tratadas e fornece inferência por placebo tests.
 
 ## Por que isso importa para um AI Architect
 

@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Estimar el efecto de una intervención cuando no hay sorteo, usando Difference-in-Differences (DiD): comparar el cambio en el grupo tratado con el cambio en el grupo de control. Aplicarás el método, pondrás a prueba su hipótesis central (parallel trends) y verás qué le hace el spillover a la estimación.
+Estimar el efecto de una intervención cuando no hay sorteo, usando Difference-in-Differences (DiD, o diferencias en diferencias): comparar el cambio en el grupo tratado con el cambio en el grupo de control. Aplicarás el método, pondrás a prueba su hipótesis central (parallel trends) y verás qué le hace el spillover a la estimación.
 
 ## Por qué esto importa para un AI Architect
 

@@ -41,6 +41,19 @@ export const VIEW_SLUGS: Record<StaticView, Record<Lang, string>> = {
   sitemap: { pt: 'mapa-do-site', es: 'mapa-del-sitio' },
 };
 
+/** Título da aba e do Google em cada tela; o servidor e o React usam o mesmo. */
+export const VIEW_TITLES: Record<StaticView, Record<Lang, string>> = {
+  landing: { pt: 'Curso gratuito de Engenharia e Arquitetura de IA | EstudIAr', es: 'Curso gratis de Ingeniería y Arquitectura de IA | EstudIAr' },
+  curriculum: { pt: 'Trilha de IA: currículo das 32 semanas | EstudIAr', es: 'Ruta de IA: currículo de las 32 semanas | EstudIAr' },
+  labs: { pt: 'Simuladores de Machine Learning, RAG e LLM | EstudIAr', es: 'Simuladores de Machine Learning, RAG y LLM | EstudIAr' },
+  irl: { pt: 'Projetos de IA e inferência causal com código | EstudIAr', es: 'Proyectos de IA e inferencia causal con código | EstudIAr' },
+  logbook: { pt: 'LogBook | EstudIAr', es: 'LogBook | EstudIAr' },
+  governance: { pt: 'Governança: ADR e RFC | EstudIAr', es: 'Gobernanza: ADR y RFC | EstudIAr' },
+  access: { pt: 'Conta | EstudIAr', es: 'Cuenta | EstudIAr' },
+  privacy: { pt: 'Privacidade | EstudIAr', es: 'Privacidad | EstudIAr' },
+  sitemap: { pt: 'Mapa do site | EstudIAr', es: 'Mapa del sitio | EstudIAr' },
+};
+
 const WEEK_SLUG: Record<Lang, string> = { pt: 'semana', es: 'semana' };
 
 const prefix = (lang: Lang) => (lang === 'pt' ? '' : `/${lang}`);

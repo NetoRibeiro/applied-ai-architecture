@@ -37,6 +37,8 @@ export interface WeekMeta {
   phase: number;
   phaseTitle: string;
   title: string;
+  /** Título da aba e do resultado no Google. */
+  seoTitle: string;
   environment: EnvironmentType;
   validationStatus: ValidationStatus;
   validationNote?: string;

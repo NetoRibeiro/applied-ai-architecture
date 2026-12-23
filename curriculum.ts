@@ -167,6 +167,47 @@ const WEEK_DEFS: RawWeekDef[] = [
   { week: 32, phase: 7, title: w('OEC: a Métrica Certa e o Capstone Final', 'OEC: la Métrica Correcta y el Capstone Final'), environment: 'CPU' },
 ];
 
+/**
+ * Título de busca de cada semana (<title> e Open Graph): começa pelo termo que
+ * as pessoas pesquisam e cabe em ~60 caracteres com " | EstudIAr". O nome da
+ * semana dentro do site continua sendo `title`.
+ */
+const SEO_TITLES: Record<number, L> = {
+  0: w('Python e pandas para Machine Learning: comece aqui', 'Python y pandas para Machine Learning: empieza aquí'),
+  1: w('Accuracy paradox e pipelines no scikit-learn', 'Accuracy paradox y pipelines en scikit-learn'),
+  2: w('Álgebra linear com NumPy para Machine Learning', 'Álgebra lineal con NumPy para Machine Learning'),
+  3: w('Gradient descent e backpropagation explicados', 'Gradient descent y backpropagation explicados'),
+  4: w('PyTorch: tensors, autograd e GPU na prática', 'PyTorch: tensors, autograd y GPU en la práctica'),
+  5: w('Training loop no PyTorch: DataLoader e MLP', 'Training loop en PyTorch: DataLoader y MLP'),
+  6: w('Tokenization e embeddings: como o LLM lê texto', 'Tokenization y embeddings: cómo lee texto un LLM'),
+  7: w('Self-attention do zero: Query, Key e Value', 'Self-attention desde cero: Query, Key y Value'),
+  8: w('Mini-GPT do zero: como montar um Transformer', 'Mini-GPT desde cero: cómo montar un Transformer'),
+  9: w('Hugging Face Transformers: tokenizers e generation', 'Hugging Face Transformers: tokenizers y generation'),
+  10: w('Fine-tuning de um encoder com PyTorch na prática', 'Fine-tuning de un encoder con PyTorch paso a paso'),
+  11: w('Semantic search com embeddings e HNSW', 'Semantic search con embeddings y HNSW'),
+  12: w('Qdrant ou pgvector? Bancos de dados vetoriais', '¿Qdrant o pgvector? Bases de datos vectoriales'),
+  13: w('RAG na prática: chunking e primeiro pipeline', 'RAG en la práctica: chunking y primer pipeline'),
+  14: w('Hybrid search no RAG: BM25, fusion e reranking', 'Hybrid search en RAG: BM25, fusion y reranking'),
+  15: w('NDCG, MRR e Recall@K: métricas de ranking', 'NDCG, MRR y Recall@K: métricas de ranking'),
+  16: w('Como avaliar RAG: faithfulness e golden set', 'Cómo evaluar RAG: faithfulness y golden set'),
+  17: w('Dataset para fine-tuning de LLM em JSONL', 'Dataset para fine-tuning de LLM en JSONL'),
+  18: w('LoRA do zero: a matemática explicada', 'LoRA desde cero: la matemática explicada'),
+  19: w('Fine-tuning de LLM com LoRA e PEFT', 'Fine-tuning de LLM con LoRA y PEFT'),
+  20: w('QLoRA: o que é e como funciona em 4-bit', 'QLoRA: qué es y cómo funciona en 4-bit'),
+  21: w('Como avaliar um LLM depois do fine-tuning', 'Cómo evaluar un LLM después del fine-tuning'),
+  22: w('DPO do zero: o que é e a diferença para RLHF', 'DPO desde cero: qué es y su diferencia con RLHF'),
+  23: w('LLM em produção: latency, KV cache e batching', 'LLM en producción: latency, KV cache y batching'),
+  24: w('MLflow na prática: tracking e model registry', 'MLflow en la práctica: tracking y model registry'),
+  25: w('Guardrails e observability para LLMs', 'Guardrails y observability para LLMs'),
+  26: w('AI agents: tool calling, MCP e structured outputs', 'AI agents: tool calling, MCP y structured outputs'),
+  27: w('Teste A/B: sample size, power e interference', 'Test A/B: sample size, power e interference'),
+  28: w('Diferenças em Diferenças (DiD) em Python', 'Diferencias en Diferencias (DiD) en Python'),
+  29: w('Propensity Score Matching (PSM) em Python', 'Propensity Score Matching (PSM) en Python'),
+  30: w('Controle Sintético (Synthetic Control) em Python', 'Control Sintético (Synthetic Control) en Python'),
+  31: w('ADR e RFC: como documentar decisões de arquitetura', 'ADR y RFC: cómo documentar decisiones de arquitectura'),
+  32: w('OEC: como escolher a métrica de um experimento', 'OEC: cómo elegir la métrica de un experimento'),
+};
+
 const SUBSTITUTE_WEEKS = new Set([9, 11, 13, 14, 16, 19, 21, 22, 23]);
 const SYNTAX_ONLY_WEEKS = new Set([10, 20]);
 
@@ -229,6 +270,7 @@ function buildWeekMeta(def: RawWeekDef, lang: Lang): WeekMeta {
     phase: def.phase,
     phaseTitle: phase.title[lang],
     title: def.title[lang],
+    seoTitle: `${SEO_TITLES[def.week][lang]} | EstudIAr`,
     environment: def.environment,
     validationStatus: val.status,
     validationNote: val.note,

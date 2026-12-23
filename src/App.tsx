@@ -42,6 +42,7 @@ import {
 import {
   LANG_STORAGE_KEY,
   LangProvider,
+  VIEW_TITLES,
   defineText,
   isLang,
   parsePath,
@@ -106,18 +107,7 @@ function loadInitialWeekLogs(): Record<number, WeekLogState> {
 // ---------------------------------------------------------------------------
 const TEXT = defineText({
   pt: {
-    viewTitles: {
-      landing: 'EstudIAr — Estude Inteligência Artificial',
-      curriculum: 'Currículo das 32 semanas | EstudIAr',
-      labs: 'Labs Interativos | EstudIAr',
-      irl: 'IRL: a trilha na vida real | EstudIAr',
-      logbook: 'LogBook | EstudIAr',
-      governance: 'Governança: ADR e RFC | EstudIAr',
-      access: 'Conta | EstudIAr',
-      privacy: 'Privacidade | EstudIAr',
-      sitemap: 'Mapa do site | EstudIAr',
-      notfound: 'Página não encontrada · Página no encontrada | EstudIAr',
-    },
+    notFoundTitle: 'Página não encontrada · Página no encontrada | EstudIAr',
     week: 'Semana',
     curriculumLoadFailed: 'Não foi possível carregar a trilha de estudos.',
     loadError: 'Erro ao carregar dados.',
@@ -148,18 +138,7 @@ const TEXT = defineText({
     languageLabel: 'Idioma',
   },
   es: {
-    viewTitles: {
-      landing: 'EstudIAr — Estudia Inteligencia Artificial',
-      curriculum: 'Currículo de las 32 semanas | EstudIAr',
-      labs: 'Labs Interactivos | EstudIAr',
-      irl: 'IRL: la ruta en la vida real | EstudIAr',
-      logbook: 'LogBook | EstudIAr',
-      governance: 'Gobernanza: ADR y RFC | EstudIAr',
-      access: 'Cuenta | EstudIAr',
-      privacy: 'Privacidad | EstudIAr',
-      sitemap: 'Mapa del sitio | EstudIAr',
-      notfound: 'Página no encontrada · Página não encontrada | EstudIAr',
-    },
+    notFoundTitle: 'Página no encontrada · Página não encontrada | EstudIAr',
     week: 'Semana',
     curriculumLoadFailed: 'No fue posible cargar la ruta de estudio.',
     loadError: 'Error al cargar los datos.',
@@ -230,7 +209,7 @@ export default function App() {
   useEffect(() => {
     document.documentElement.lang = lang === 'es' ? 'es' : 'pt-BR';
     if (view === 'notfound') {
-      document.title = tx.viewTitles.notfound;
+      document.title = tx.notFoundTitle;
       return;
     }
     const target = pathFor(view, lang, selectedWeek);
@@ -239,12 +218,11 @@ export default function App() {
     }
     if (view === 'reader') {
       const meta = weeks.find((w) => w.week === selectedWeek);
-      const pad = String(selectedWeek).padStart(2, '0');
       // Até o currículo carregar, fica o título completo que o servidor enviou:
       // um título provisório pode ser indexado pelo Google.
-      if (meta) document.title = `${tx.week} ${pad} — ${meta.title} | EstudIAr`;
+      if (meta) document.title = meta.seoTitle;
     } else {
-      document.title = tx.viewTitles[view];
+      document.title = VIEW_TITLES[view][lang];
     }
   }, [view, selectedWeek, weeks, lang, tx]);
 

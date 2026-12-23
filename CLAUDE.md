@@ -19,7 +19,7 @@ Every Portuguese content file has a Spanish twin next to it with an `.es` suffix
 - **Notebook code is identical** to the Portuguese original: only markdown cells, comments, and printed/plot strings are translated. Identifiers and string literals the code depends on (dict keys, column names, data values like `"Espanha"`) stay in Portuguese; explain them in markdown when relevant. When you change a Portuguese notebook or reading, update its `.es` twin in the same commit.
 - `npm run check:i18n` (`scripts/check-i18n.ts`) lists missing `.es` files, translations older than the original, and `.es.ipynb` notebooks whose cells, code skeleton (code without strings/comments), gap count, outputs or header links diverge from the original. It must report "Tudo em dia."
 - `scripts/nb_translate.py` (`extract NN` / `apply NN file`) is the helper used to translate notebooks segment by segment.
-- Site: `/es/...` routes with Spanish slugs (`src/i18n/routes.ts`), UI text via `defineText({pt, es})`, curriculum labels in `curriculum.ts`; `server.ts` serves the `.es` file and falls back to the Portuguese one if it is missing. The user's choice is stored in `localStorage` (`estudiar_lang`).
+- Site: `/es/...` routes with Spanish slugs (`src/i18n/routes.ts`), UI text via `defineText({pt, es})`, curriculum labels in `curriculum.ts` (`title` is the week's name on the site; `SEO_TITLES` holds the search title used in `<title>`, about 60 characters with ` | EstudIAr`, and must only use terms that appear in the reading), static page titles in `VIEW_TITLES` (`routes.ts`); `server.ts` serves the `.es` file and falls back to the Portuguese one if it is missing. The user's choice is stored in `localStorage` (`estudiar_lang`).
 
 ## Structure and the per-week triad
 

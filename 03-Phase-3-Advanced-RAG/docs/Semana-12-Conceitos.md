@@ -4,7 +4,7 @@
 
 ## Objetivo
 
-Passar de um index em memória para um vector database: collections, payloads (metadata), filtering, upsert e delete. A prática usa o Qdrant em local mode; a leitura cobre o `pgvector` em detalhe e os critérios para escolher entre as opções.
+Passar de um index em memória para um vector database (banco de dados vetorial): collections, payloads (metadata), filtering, upsert e delete. A prática usa o Qdrant em local mode; a leitura cobre o `pgvector` em detalhe e os critérios para escolher entre as opções.
 
 ## Por que isso importa para um AI Architect
 
