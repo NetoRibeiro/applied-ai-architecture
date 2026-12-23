@@ -23,7 +23,7 @@ import {
 import { countCompletedSteps, createEmptyWeekLog, useWeeklySteps } from './LogbookView';
 import { IRL_TEXT, irlModulesForWeek } from '../data/irl';
 import AppLink from './AppLink';
-import { defineText, useLang, viewPath, weekPath } from '../i18n';
+import { defineText, labPath, useLang, viewPath, weekPath, type LabId } from '../i18n';
 import WeekTimeTrack from './WeekTimeTrack';
 import type {
   LogbookEntry,
@@ -323,7 +323,7 @@ interface ConceptReaderViewProps {
   onToggleComplete: (week: number) => void;
   onToggleStep: (week: number, step: WeeklyStepId) => void;
   onUpdateWeekLog: (week: number, patch: Partial<WeekLogState>) => void;
-  onOpenLab: (labId: string) => void;
+  onOpenLab: (labId: LabId) => void;
   onAddLogEntry: (entry: Omit<LogbookEntry, 'id'>) => Promise<void> | void;
   onUpdateLogEntry: (id: string, entry: Omit<LogbookEntry, 'id'>) => Promise<void> | void;
   onDeleteLogEntry: (id: string) => void;
@@ -822,14 +822,14 @@ export default function ConceptReaderView({
                     <span>{readerTheme === 'escuro' ? tx.lightMode : tx.darkMode}</span>
                   </button>
                   {detail.hasInteractiveLab && detail.labId && (
-                    <button
-                      type="button"
+                    <AppLink
+                      href={labPath(detail.labId, lang)}
                       onClick={() => onOpenLab(detail.labId!)}
                       className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sinapse bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                     >
                       <FlaskConical className="w-3.5 h-3.5" />
                       <span>{tx.openLab}</span>
-                    </button>
+                    </AppLink>
                   )}
 
                   <a

@@ -1,3 +1,5 @@
+import type { LabId } from './i18n/routes.js';
+
 export type EnvironmentType = 'CPU' | 'T4 GPU';
 
 export type ValidationStatus =
@@ -48,7 +50,7 @@ export interface WeekMeta {
   exerciseRelativePath: string;
   gabaritoRelativePath: string;
   hasInteractiveLab?: boolean;
-  labId?: string;
+  labId?: LabId;
   labTitle?: string;
   /** Semana de uma fase opcional (Semana 0). */
   optional?: boolean;

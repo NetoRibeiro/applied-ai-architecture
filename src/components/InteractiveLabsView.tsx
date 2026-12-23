@@ -1,20 +1,17 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useState, type ReactElement } from 'react';
 import { Pause, Play, RotateCcw, StepForward } from 'lucide-react';
-import { defineText, useText } from '../i18n';
+import AppLink from './AppLink';
+import { LABS, LABS_UI, labPage } from '../data/labs';
+import { defineText, labPath, useLang, useText, viewPath, weekPath, type LabId } from '../i18n';
+import type { WeekMeta } from '../types';
 
 interface InteractiveLabsViewProps {
-  activeLabId: string;
-  onSelectLab: (labId: string) => void;
+  /** null mostra a lista de labs. */
+  activeLabId: LabId | null;
+  weeks: WeekMeta[];
+  onOpenLab: (labId: LabId | null) => void;
   onOpenWeek: (week: number) => void;
 }
-
-const LABS = [
-  { id: 'threshold-cost', week: 1 },
-  { id: 'vector-cosine', week: 2 },
-  { id: 'gradient-descent', week: 3 },
-  { id: 'ranking-metrics', week: 15 },
-  { id: 'llm-serving', week: 23 },
-];
 
 const TEXT = defineText({
   pt: {
@@ -26,7 +23,7 @@ const TEXT = defineText({
       'gradient-descent': 'Semana 3 · Gradient Descent',
       'ranking-metrics': 'Semana 15 · Recall@K, MRR & NDCG',
       'llm-serving': 'Semana 23 · LLM Serving & KV-Cache',
-    } as Record<string, string>,
+    } as Record<LabId, string>,
     // Threshold
     prTitle: 'Curva Precision-Recall & Custo Total de Negócio',
     simulatedBase: (n: string, frauds: number) => `Base simulada de ${n} transações (${frauds} fraudes reais)`,
@@ -108,9 +105,9 @@ const TEXT = defineText({
     batchSize: 'Batch Size (Requisições Simultâneas)',
     contextLength: 'Context Length (Tokens)',
     // Page
+    allLabs: 'Todos os labs',
     heading: 'Laboratórios Interativos',
     intro: 'Simuladores interativos que replicam a matemática e a lógica dos notebooks diretamente no navegador.',
-    seeReading: (w: number) => `Ver Leitura da Semana ${w}`,
   },
   es: {
     locale: 'es',
@@ -121,7 +118,7 @@ const TEXT = defineText({
       'gradient-descent': 'Semana 3 · Gradient Descent',
       'ranking-metrics': 'Semana 15 · Recall@K, MRR y NDCG',
       'llm-serving': 'Semana 23 · LLM Serving y KV-Cache',
-    } as Record<string, string>,
+    } as Record<LabId, string>,
     prTitle: 'Curva Precision-Recall y Costo Total de Negocio',
     simulatedBase: (n: string, frauds: number) => `Base simulada de ${n} transacciones (${frauds} fraudes reales)`,
     naiveBaseline: (acc: string, cost: string) => `Baseline ingenuo (siempre 0): ${acc}% accuracy · ${cost}`,
@@ -197,9 +194,9 @@ const TEXT = defineText({
     quantization: 'Cuantización de los pesos',
     batchSize: 'Batch Size (solicitudes simultáneas)',
     contextLength: 'Context Length (tokens)',
+    allLabs: 'Todos los labs',
     heading: 'Laboratorios Interactivos',
     intro: 'Simuladores interactivos que reproducen la matemática y la lógica de los notebooks directamente en el navegador.',
-    seeReading: (w: number) => `Ver la lectura de la Semana ${w}`,
   },
 });
 
@@ -1207,60 +1204,134 @@ function SliderControl({
   );
 }
 
+const LAB_COMPONENTS: Record<LabId, () => ReactElement> = {
+  'threshold-cost': ThresholdCostLab,
+  'vector-cosine': VectorCosineLab,
+  'gradient-descent': GradientDescentLab,
+  'ranking-metrics': RankingMetricsLab,
+  'llm-serving': LlmServingLab,
+};
+
 export default function InteractiveLabsView({
   activeLabId,
-  onSelectLab,
+  weeks,
+  onOpenLab,
   onOpenWeek,
 }: InteractiveLabsViewProps) {
+  const lang = useLang();
   const tx = useText(TEXT);
-  const currentLab = LABS.find((l) => l.id === activeLabId) ?? LABS[0];
+  const ui = LABS_UI[lang];
+
+  if (!activeLabId) {
+    return (
+      <div className="mx-auto max-w-[1280px] px-6 py-8 space-y-6">
+        <div>
+          <h1 className="text-2xl font-bold text-tinta tracking-tight">{tx.heading}</h1>
+          <p className="text-sm text-slate-600 mt-1">{tx.intro}</p>
+        </div>
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-5">
+          {LABS.map((lab) => (
+            <li key={lab.id}>
+              <AppLink
+                href={labPath(lab.id, lang)}
+                onClick={() => onOpenLab(lab.id)}
+                className="block h-full bg-white border border-slate-200 hover:border-tinta rounded-xl p-6 space-y-2 transition-colors"
+              >
+                <span className="block text-xs text-slate-500">{tx.labs[lab.id]}</span>
+                <h2 className="text-lg font-semibold text-tinta">{lab.text[lang].heading}</h2>
+                <p className="text-sm leading-relaxed text-slate-600">{lab.text[lang].description}</p>
+              </AppLink>
+            </li>
+          ))}
+        </ul>
+      </div>
+    );
+  }
+
+  const page = labPage(activeLabId);
+  const text = page.text[lang];
+  const Lab = LAB_COMPONENTS[activeLabId];
+  const tabClass = 'px-3 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0';
 
   return (
     <div className="mx-auto max-w-[1280px] px-6 py-8 space-y-6">
-      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div>
-          <h1 className="text-2xl font-bold text-tinta tracking-tight">
-            {tx.heading}
-          </h1>
-          <p className="text-sm text-slate-600 mt-1">
-            {tx.intro}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={() => onOpenWeek(currentLab.week)}
-          className="px-4 py-2 text-xs font-medium bg-white border border-slate-200 hover:bg-slate-50 text-tinta rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
-        >
-          {tx.seeReading(currentLab.week)}
-        </button>
+      <div>
+        <h1 className="text-2xl font-bold text-tinta tracking-tight">{text.heading}</h1>
+        <p className="text-sm leading-relaxed text-slate-600 mt-1 max-w-3xl">{text.intro}</p>
       </div>
 
-      {/* Lab Selector Segmented Bar */}
-      <div className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 border border-slate-200 rounded-lg">
+      <nav
+        aria-label={tx.heading}
+        className="flex flex-wrap items-center gap-1 p-1 bg-slate-100 border border-slate-200 rounded-lg"
+      >
+        <AppLink
+          href={viewPath('labs', lang)}
+          onClick={() => onOpenLab(null)}
+          className={`${tabClass} text-slate-600 hover:text-tinta`}
+        >
+          {tx.allLabs}
+        </AppLink>
         {LABS.map((lab) => {
-          const active = lab.id === currentLab.id;
+          const active = lab.id === activeLabId;
           return (
-            <button
+            <AppLink
               key={lab.id}
-              type="button"
-              onClick={() => onSelectLab(lab.id)}
-              className={`px-3 py-2 text-xs font-medium rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
-                active
-                  ? 'bg-white text-tinta shadow-sm'
-                  : 'text-slate-600 hover:text-tinta'
+              href={labPath(lab.id, lang)}
+              onClick={() => onOpenLab(lab.id)}
+              aria-current={active ? 'page' : undefined}
+              className={`${tabClass} ${
+                active ? 'bg-white text-tinta shadow-sm' : 'text-slate-600 hover:text-tinta'
               }`}
             >
               {tx.labs[lab.id]}
-            </button>
+            </AppLink>
           );
         })}
-      </div>
+      </nav>
 
-      {currentLab.id === 'threshold-cost' && <ThresholdCostLab />}
-      {currentLab.id === 'vector-cosine' && <VectorCosineLab />}
-      {currentLab.id === 'gradient-descent' && <GradientDescentLab />}
-      {currentLab.id === 'ranking-metrics' && <RankingMetricsLab />}
-      {currentLab.id === 'llm-serving' && <LlmServingLab />}
+      <Lab />
+
+      <div className="bg-white border border-slate-200 rounded-xl p-6 sm:p-8">
+        <div className="max-w-3xl space-y-7">
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold text-tinta">{ui.howTo}</h2>
+            <ol className="list-decimal pl-5 space-y-1.5 text-sm leading-relaxed text-slate-700">
+              {text.steps.map((step) => (
+                <li key={step}>{step}</li>
+              ))}
+            </ol>
+          </section>
+
+          {text.sections.map((section) => (
+            <section key={section.heading} className="space-y-2">
+              <h2 className="text-lg font-semibold text-tinta">{section.heading}</h2>
+              <p className="text-sm leading-relaxed text-slate-700">{section.text}</p>
+              {section.formula && (
+                <pre className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs font-mono text-tinta whitespace-pre-wrap">
+                  {section.formula}
+                </pre>
+              )}
+            </section>
+          ))}
+
+          <section className="space-y-2">
+            <h2 className="text-lg font-semibold text-tinta">{ui.readings}</h2>
+            <ul className="space-y-1.5 text-sm">
+              {page.weeks.map((week) => (
+                <li key={week}>
+                  <AppLink
+                    href={weekPath(week, lang)}
+                    onClick={() => onOpenWeek(week)}
+                    className="font-medium text-sinapse hover:underline"
+                  >
+                    {ui.week} {String(week).padStart(2, '0')} — {weeks.find((w) => w.week === week)?.title}
+                  </AppLink>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+      </div>
     </div>
   );
 }

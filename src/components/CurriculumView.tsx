@@ -4,7 +4,7 @@ import { BookOpen, Check, ClipboardList, Cloud, Code2, FlaskConical, LogIn, Sear
 import { WEEKLY_STEPS, countCompletedSteps } from './LogbookView';
 import type { PhaseInfo, SearchHit, UserProfile, WeekLogState, WeekMeta } from '../types';
 import AppLink from './AppLink';
-import { defineText, useLang, viewPath, weekPath } from '../i18n';
+import { defineText, labPath, useLang, viewPath, weekPath, type LabId } from '../i18n';
 
 interface CurriculumViewProps {
   phases: PhaseInfo[];
@@ -18,7 +18,7 @@ interface CurriculumViewProps {
   onOpenAccess: () => void;
   onToggleComplete: (week: number) => void;
   onOpenWeek: (week: number, tab?: 'concept' | 'notebook') => void;
-  onOpenLab: (labId: string) => void;
+  onOpenLab: (labId: LabId) => void;
   onOpenLogbook: () => void;
 }
 
@@ -584,7 +584,7 @@ export default function CurriculumView({
                       <div className="flex items-center gap-2 shrink-0 pl-10 md:pl-0">
                         {week.hasInteractiveLab && week.labId && (
                           <AppLink
-                            href={viewPath('labs', lang)}
+                            href={labPath(week.labId, lang)}
                             onClick={() => onOpenLab(week.labId!)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sinapse bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                           >

@@ -65,6 +65,10 @@ Facts in "No mundo real" callouts must be verifiable; don't invent figures.
 
 `/irl` (and `/es/irl`) presents the author's public projects (`fotosfy-growth-lab`, `fotosfy-copilot`) and links each module to the weeks it uses; readings of those weeks show a "Veja na vida real" box. All content is in `src/data/irl.ts` (PT and ES), read by `IrlView`, `ConceptReaderView` and `seo.ts` (the Dockerfile copies it). When a module is finished in a project, switch it from `planned` to `done` there, using only numbers published in that project's README. Fotosfy data is always labelled as simulated.
 
+## Labs pages
+
+`/labs` lists the five interactive labs; each one has its own page (`/labs/<slug>`, slugs in `LAB_SLUGS`, `src/i18n/routes.ts`). Titles, explanations and worked examples (PT and ES) live in `src/data/labs.ts`, read by both `InteractiveLabsView` and `seo.ts`. The worked examples use each simulator's initial values: when changing a default or a formula in `InteractiveLabsView.tsx`, redo the numbers there.
+
 ## Logbook
 
 `LOGBOOK.md` is the learner's personal log; the site reads it (`LogbookView`, `server.ts`) and the Dockerfile copies it. Draft files from the early 5-phase plan were removed; `PLANO_DE_ESTUDO.md` is authoritative (its section "Onde entrou cada ideia do seu rascunho" maps draft ideas to weeks).

@@ -18,11 +18,14 @@ import {
   parsePath,
   pathFor,
   viewPath,
+  labPath,
   weekPath,
+  type LabId,
   type Lang,
   type StaticView,
   type ViewMode,
 } from './src/i18n/routes.js';
+import { LABS, LABS_UI, labPage, type LabPage } from './src/data/labs.js';
 import { IRL_PROJECTS, IRL_TEXT } from './src/data/irl.js';
 import type { PhaseInfo, WeekMeta } from './src/types.js';
 
@@ -164,10 +167,14 @@ export function robotsTxt(siteUrl: string): string {
  */
 export const SITEMAP_NS = 'https://www.estudiar.cloud/ns/sitemap';
 
-function alternateLinks(view: ViewMode, week?: number): Array<{ hreflang: string; path: string }> {
+function alternateLinks(
+  view: ViewMode,
+  week?: number,
+  lab?: LabId,
+): Array<{ hreflang: string; path: string }> {
   return [
-    ...LANGS.map((l) => ({ hreflang: HTML_LANG[l], path: pathFor(view, l, week) })),
-    { hreflang: 'x-default', path: pathFor(view, 'pt', week) },
+    ...LANGS.map((l) => ({ hreflang: HTML_LANG[l], path: pathFor(view, l, week, lab) })),
+    { hreflang: 'x-default', path: pathFor(view, 'pt', week, lab) },
   ];
 }
 
@@ -181,13 +188,23 @@ export function sitemapXml(siteUrl: string, curricula: Curricula): string {
           path: viewPath(r.view, lang),
           view: r.view as ViewMode,
           week: undefined as number | undefined,
+          lab: undefined as LabId | undefined,
           title: r.title.replace(/ \| EstudIAr$/, ''),
           section: t.pagesSection,
         })),
+      ...LABS.map((l) => ({
+        path: labPath(l.id, lang),
+        view: 'labs' as ViewMode,
+        week: undefined as number | undefined,
+        lab: l.id as LabId | undefined,
+        title: l.text[lang].heading,
+        section: 'Labs',
+      })),
       ...curricula[lang].weeks.map((w) => ({
         path: weekPath(w.week, lang),
         view: 'reader' as ViewMode,
         week: w.week as number | undefined,
+        lab: undefined as LabId | undefined,
         title: `${t.week} ${pad(w.week)} — ${w.title}`,
         section: `${t.phase} ${w.phase} — ${w.phaseTitle}`,
       })),
@@ -195,7 +212,7 @@ export function sitemapXml(siteUrl: string, curricula: Curricula): string {
   });
   const body = entries
     .map((e) => {
-      const alternates = alternateLinks(e.view, e.week)
+      const alternates = alternateLinks(e.view, e.week, e.lab)
         .map(
           (a) =>
             `    <xhtml:link rel="alternate" hreflang="${a.hreflang}" href="${escapeHtml(siteUrl + a.path)}" />`,
@@ -228,7 +245,7 @@ interface PageMeta {
   description: string;
   canonicalPath: string;
   /** Página equivalente nos dois idiomas; ausente em 404. */
-  alternate?: { view: ViewMode; week?: number };
+  alternate?: { view: ViewMode; week?: number; lab?: LabId };
   bodyHtml: string;
   jsonLd?: Record<string, unknown>;
   noindex?: boolean;
@@ -331,6 +348,66 @@ function irlHtml(lang: Lang, weeks: WeekMeta[]): string {
   );
 }
 
+/** Lista dos labs com resumo (página /labs) ou só com os links (mapa do site). */
+function labListHtml(lang: Lang, withDescription: boolean): string {
+  return `<ul>${LABS.map((lab) => {
+    const x = lab.text[lang];
+    return (
+      `<li><a href="${labPath(lab.id, lang)}">${escapeHtml(x.heading)}</a>` +
+      `${withDescription ? `<p>${escapeHtml(x.description)}</p>` : ''}</li>`
+    );
+  }).join('')}</ul>`;
+}
+
+/** Página de um lab: o mesmo texto do InteractiveLabsView, sem o simulador. */
+function labPageMeta(siteUrl: string, lang: Lang, weeks: WeekMeta[], lab: LabPage): PageMeta {
+  const t = TEXT[lang];
+  const x = lab.text[lang];
+  const ui = LABS_UI[lang];
+  const sections = x.sections
+    .map(
+      (s) =>
+        `<section><h2>${escapeHtml(s.heading)}</h2><p>${escapeHtml(s.text)}</p>` +
+        `${s.formula ? `<pre>${escapeHtml(s.formula)}</pre>` : ''}</section>`,
+    )
+    .join('');
+  const readings = lab.weeks
+    .map((n) => {
+      const title = weeks.find((w) => w.week === n)?.title ?? '';
+      return `<li><a href="${weekPath(n, lang)}">${t.week} ${pad(n)} — ${escapeHtml(title)}</a></li>`;
+    })
+    .join('');
+  const others = LABS.filter((l) => l.id !== lab.id)
+    .map((l) => `<li><a href="${labPath(l.id, lang)}">${escapeHtml(l.text[lang].heading)}</a></li>`)
+    .join('');
+  return {
+    lang,
+    title: x.title,
+    description: x.description,
+    canonicalPath: labPath(lab.id, lang),
+    alternate: { view: 'labs', lab: lab.id },
+    bodyHtml:
+      `<main><h1>${escapeHtml(x.heading)}</h1><p>${escapeHtml(x.intro)}</p>` +
+      `<section><h2>${ui.howTo}</h2><ol>${x.steps.map((s) => `<li>${escapeHtml(s)}</li>`).join('')}</ol></section>` +
+      sections +
+      `<section><h2>${ui.readings}</h2><ul>${readings}</ul></section>` +
+      `<section><h2>${ui.otherLabs}</h2><ul>${others}</ul></section></main>`,
+    jsonLd: {
+      '@context': 'https://schema.org',
+      '@type': ['WebApplication', 'LearningResource'],
+      name: x.heading,
+      description: x.description,
+      url: siteUrl + labPath(lab.id, lang),
+      inLanguage: HTML_LANG[lang],
+      applicationCategory: 'EducationalApplication',
+      operatingSystem: 'Web',
+      isAccessibleForFree: true,
+      offers: { '@type': 'Offer', price: 0, priceCurrency: t.currency },
+      provider: { '@type': 'Organization', name: SITE_NAME, url: `${siteUrl}/` },
+    },
+  };
+}
+
 /** Reescreve links relativos da leitura para URLs que funcionam no site. */
 function rewriteReadingLinks(html: string, markdownRelPath: string, lang: Lang): string {
   const baseDir = path.posix.dirname(markdownRelPath);
@@ -398,6 +475,9 @@ async function weekPage(
       `<main><nav><a href="${viewPath('landing', lang)}">EstudIAr</a> · ${t.phase} ${meta.phase} — ${escapeHtml(meta.phaseTitle)}</nav>` +
       `<article>${html}</article>` +
       `<p>${t.notebooksInColab}: <a href="${meta.colabExerciseUrl}">${t.exercise}</a> · <a href="${meta.colabGabaritoUrl}">${t.gabarito}</a></p>` +
+      (meta.labId
+        ? `<p>Lab: <a href="${labPath(meta.labId, lang)}">${escapeHtml(labPage(meta.labId).text[lang].heading)}</a></p>`
+        : '') +
       `<nav>${navLinks}</nav></main>`,
     jsonLd: {
       '@context': 'https://schema.org',
@@ -427,7 +507,7 @@ function siteNavHtml(page: PageMeta): string {
     );
   const other = LANGS.filter((l) => l !== page.lang).map((l) => {
     const href = page.alternate
-      ? pathFor(page.alternate.view, l, page.alternate.week)
+      ? pathFor(page.alternate.view, l, page.alternate.week, page.alternate.lab)
       : viewPath('landing', l);
     return `<li><a href="${href}" hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}">${LANG_NAME[l]}</a></li>`;
   });
@@ -439,7 +519,7 @@ function applyMeta(template: string, siteUrl: string, page: PageMeta): string {
   const title = escapeHtml(page.title);
   const description = escapeHtml(page.description);
   const alternates = page.alternate
-    ? alternateLinks(page.alternate.view, page.alternate.week).map(
+    ? alternateLinks(page.alternate.view, page.alternate.week, page.alternate.lab).map(
         (a) => `<link rel="alternate" hreflang="${a.hreflang}" href="${siteUrl}${a.path}" />`,
       )
     : [];
@@ -500,6 +580,11 @@ export async function renderRoute(opts: {
     }
   }
 
+  if (parsed.known && parsed.lab) {
+    const page = labPageMeta(siteUrl, lang, weeks, labPage(parsed.lab));
+    return { status: 200, html: applyMeta(template, siteUrl, page) };
+  }
+
   const route = parsed.known
     ? staticRoutes(lang).find((r) => r.view === parsed.view)
     : undefined;
@@ -511,6 +596,9 @@ export async function renderRoute(opts: {
         ? irlHtml(lang, weeks)
         : `<main><h1>${escapeHtml(route.title.replace(/ \| EstudIAr$/, ''))}</h1>` +
       `<p>${escapeHtml(route.description)}</p>` +
+      (route.view === 'labs' || route.view === 'sitemap'
+        ? labListHtml(lang, route.view === 'labs')
+        : '') +
       (showWeeks ? weekListHtml(lang, phases, weeks) : '') +
       '</main>';
     return {

@@ -54,6 +54,22 @@ export const VIEW_TITLES: Record<StaticView, Record<Lang, string>> = {
   sitemap: { pt: 'Mapa do site | EstudIAr', es: 'Mapa del sitio | EstudIAr' },
 };
 
+export type LabId =
+  | 'threshold-cost'
+  | 'vector-cosine'
+  | 'gradient-descent'
+  | 'ranking-metrics'
+  | 'llm-serving';
+
+/** Cada lab tem página própria em /labs/<slug>; /labs lista todos. */
+export const LAB_SLUGS: Record<LabId, Record<Lang, string>> = {
+  'threshold-cost': { pt: 'simulador-threshold-custo', es: 'simulador-threshold-costo' },
+  'vector-cosine': { pt: 'similaridade-de-cosseno', es: 'similitud-del-coseno' },
+  'gradient-descent': { pt: 'simulador-gradient-descent', es: 'simulador-gradient-descent' },
+  'ranking-metrics': { pt: 'calculadora-ndcg-mrr-recall', es: 'calculadora-ndcg-mrr-recall' },
+  'llm-serving': { pt: 'calculadora-vram-llm', es: 'calculadora-vram-llm' },
+};
+
 const WEEK_SLUG: Record<Lang, string> = { pt: 'semana', es: 'semana' };
 
 const prefix = (lang: Lang) => (lang === 'pt' ? '' : `/${lang}`);
@@ -69,14 +85,22 @@ export function weekPath(week: number, lang: Lang): string {
   return `${prefix(lang)}/${WEEK_SLUG[lang]}/${pad(week)}`;
 }
 
-export function pathFor(view: ViewMode, lang: Lang, week = 1): string {
-  return view === 'reader' ? weekPath(week, lang) : viewPath(view, lang);
+export function labPath(lab: LabId, lang: Lang): string {
+  return `${viewPath('labs', lang)}/${LAB_SLUGS[lab][lang]}`;
+}
+
+export function pathFor(view: ViewMode, lang: Lang, week = 1, lab?: LabId | null): string {
+  if (view === 'reader') return weekPath(week, lang);
+  if (view === 'labs' && lab) return labPath(lab, lang);
+  return viewPath(view, lang);
 }
 
 export interface ParsedLocation {
   lang: Lang;
   view: ViewMode;
   week?: number;
+  /** Lab aberto; ausente na lista de labs. */
+  lab?: LabId;
   /** false quando o caminho não corresponde a nenhuma página. */
   known: boolean;
 }
@@ -97,6 +121,12 @@ export function parsePath(pathname: string): ParsedLocation {
   }
 
   const slug = clean.replace(/^\//, '');
+  const labsPrefix = `${VIEW_SLUGS.labs[lang]}/`;
+  if (slug.startsWith(labsPrefix)) {
+    const labSlug = slug.slice(labsPrefix.length);
+    const lab = (Object.keys(LAB_SLUGS) as LabId[]).find((id) => LAB_SLUGS[id][lang] === labSlug);
+    if (lab) return { lang, view: 'labs', lab, known: true };
+  }
   const found = (Object.keys(VIEW_SLUGS) as StaticView[]).find(
     (key) => VIEW_SLUGS[key][lang] === slug,
   );
@@ -106,7 +136,7 @@ export function parsePath(pathname: string): ParsedLocation {
 /** O mesmo lugar do site no outro idioma. */
 export function translatePath(pathname: string, target: Lang): string {
   const parsed = parsePath(pathname);
-  return pathFor(parsed.view, target, parsed.week);
+  return pathFor(parsed.view, target, parsed.week, parsed.lab);
 }
 
 /** Arquivo de conteúdo no idioma: `x.md` → `x.es.md`, `y.ipynb` → `y.es.ipynb`. */

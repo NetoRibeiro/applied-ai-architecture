@@ -48,10 +48,12 @@ import {
   parsePath,
   pathFor,
   translatePath,
+  type LabId,
   type Lang,
   type ParsedLocation,
   type ViewMode,
 } from './i18n';
+import { labPage } from './data/labs';
 import type {
   LogbookEntry,
   PhaseInfo,
@@ -203,6 +205,8 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
 
   const [selectedWeek, setSelectedWeek] = useState(initialLocation.week ?? 1);
+  /** Lab aberto; null mostra a lista em /labs. */
+  const [activeLabId, setActiveLabId] = useState<LabId | null>(initialLocation.lab ?? null);
 
   // Estado → URL: cada mudança de tela ou de semana vira uma entrada no
   // histórico, para o botão Voltar funcionar e cada leitura ter link próprio.
@@ -212,7 +216,7 @@ export default function App() {
       document.title = tx.notFoundTitle;
       return;
     }
-    const target = pathFor(view, lang, selectedWeek);
+    const target = pathFor(view, lang, selectedWeek, activeLabId);
     if (window.location.pathname !== target) {
       window.history.pushState(null, '', target);
     }
@@ -221,10 +225,12 @@ export default function App() {
       // Até o currículo carregar, fica o título completo que o servidor enviou:
       // um título provisório pode ser indexado pelo Google.
       if (meta) document.title = meta.seoTitle;
+    } else if (view === 'labs' && activeLabId) {
+      document.title = labPage(activeLabId).text[lang].title;
     } else {
       document.title = VIEW_TITLES[view][lang];
     }
-  }, [view, selectedWeek, weeks, lang, tx]);
+  }, [view, selectedWeek, activeLabId, weeks, lang, tx]);
 
   const changeLang = (next: Lang) => {
     try {
@@ -244,13 +250,13 @@ export default function App() {
       setLang(next.lang);
       setView(viewOf(next));
       if (next.week !== undefined) setSelectedWeek(next.week);
+      setActiveLabId(next.lab ?? null);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
   }, []);
   const [readerTab, setReaderTab] = useState<'concept' | 'notebook'>('concept');
   const [logbookSubTab, setLogbookSubTab] = useState<'steps' | 'journal'>('steps');
-  const [activeLabId, setActiveLabId] = useState('threshold-cost');
   // Lido antes de qualquer troca de URL: o redirecionamento de idioma descarta a âncora.
   const [irlTarget, setIrlTarget] = useState<string | null>(() =>
     initialLocation.view === 'irl' ? window.location.hash.slice(1) || null : null,
@@ -707,7 +713,8 @@ export default function App() {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
-  const openLab = (labId: string) => {
+  /** Sem lab, abre a lista em /labs. */
+  const openLab = (labId: LabId | null = null) => {
     setActiveLabId(labId);
     setView('labs');
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -823,7 +830,7 @@ export default function App() {
             </AppLink>
             <AppLink
               href={pathFor('labs', lang)}
-              onClick={() => setView('labs')}
+              onClick={() => openLab()}
               className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'labs'
                   ? 'text-tinta grifo'
@@ -909,7 +916,7 @@ export default function App() {
           </AppLink>
           <AppLink
             href={pathFor('labs', lang)}
-            onClick={() => setView('labs')}
+            onClick={() => openLab()}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'labs' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navLabs}
@@ -1004,10 +1011,7 @@ export default function App() {
                   setView('logbook');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
                 }}
-                onOpenLabs={() => {
-                  setView('labs');
-                  window.scrollTo({ top: 0, behavior: 'smooth' });
-                }}
+                onOpenLabs={() => openLab()}
                 onOpenAccess={() => {
                   setView('access');
                   window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1079,7 +1083,8 @@ export default function App() {
             {view === 'labs' && (
               <InteractiveLabsView
                 activeLabId={activeLabId}
-                onSelectLab={setActiveLabId}
+                onOpenLab={openLab}
+                weeks={weeks}
                 onOpenWeek={(w) => openWeek(w, 'concept')}
               />
             )}
@@ -1144,7 +1149,11 @@ export default function App() {
                 phases={phases}
                 weeks={weeks}
                 onOpenWeek={(w) => openWeek(w, 'concept')}
-                onOpenPath={(path) => setView(parsePath(path).view)}
+                onOpenPath={(path) => {
+                  const next = parsePath(path);
+                  setActiveLabId(next.lab ?? null);
+                  setView(next.view);
+                }}
               />
             )}
 

@@ -1,5 +1,6 @@
 import type { MouseEvent } from 'react';
-import { defineText, pathFor, useLang, viewPath, type StaticView } from '../i18n';
+import { LABS } from '../data/labs';
+import { defineText, labPath, pathFor, useLang, viewPath, type StaticView } from '../i18n';
 import type { PhaseInfo, WeekMeta } from '../types';
 
 interface SiteMapViewProps {
@@ -85,6 +86,26 @@ export default function SiteMapView({ phases, weeks, onOpenWeek, onOpenPath }: S
                   {page.title}
                 </a>
                 <span className="text-slate-500"> — {page.description}</span>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
+
+      <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-3">
+        <h2 className="text-base font-semibold text-tinta">{tx.pages.labs!.title}</h2>
+        <ul className="space-y-1.5 text-sm">
+          {LABS.map((lab) => {
+            const href = labPath(lab.id, lang);
+            return (
+              <li key={lab.id}>
+                <a
+                  href={href}
+                  onClick={(e) => go(e, () => onOpenPath(href))}
+                  className="text-sinapse hover:underline"
+                >
+                  {lab.text[lang].heading}
+                </a>
               </li>
             );
           })}

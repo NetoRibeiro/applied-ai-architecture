@@ -3,7 +3,7 @@
  * um WeekMeta por idioma; os caminhos dos arquivos em espanhol usam o
  * sufixo `.es` (ver localizedFile).
  */
-import { localizedFile, type Lang } from './src/i18n/routes.js';
+import { localizedFile, type LabId, type Lang } from './src/i18n/routes.js';
 import type { EnvironmentType, PhaseInfo, ValidationStatus, WeekMeta } from './src/types.js';
 
 export const GITHUB_COLAB_BASE =
@@ -125,7 +125,7 @@ interface RawWeekDef {
   title: L;
   environment: EnvironmentType;
   subFolder?: string;
-  labId?: string;
+  labId?: LabId;
   labTitle?: string;
 }
 

@@ -24,7 +24,7 @@ COPY server.ts export-builder.ts seo.ts curriculum.ts tsconfig.json LOGBOOK*.md 
 COPY firebase-applet-config*.json ./
 COPY src/types.ts ./src/types.ts
 COPY src/i18n/routes.ts ./src/i18n/routes.ts
-COPY src/data/irl.ts ./src/data/irl.ts
+COPY src/data ./src/data
 COPY 00-Phase-0-Nivelamento ./00-Phase-0-Nivelamento
 COPY 01-Phase-1-Math-and-ML-Core ./01-Phase-1-Math-and-ML-Core
 COPY 02-Phase-2-Deep-Learning ./02-Phase-2-Deep-Learning
