@@ -26,7 +26,7 @@ const TEXT = defineText({
     } as Record<LabId, string>,
     // Threshold
     prTitle: 'Curva Precision-Recall & Custo Total de Negócio',
-    simulatedBase: (n: string, frauds: number) => `Base simulada de ${n} transações (${frauds} fraudes reais)`,
+    simulatedBase: (n: string, frauds: number) => `Base simulada de ${n} transações (${frauds} fraudes reais) · valores esperados, arredondados`,
     naiveBaseline: (acc: string, cost: string) => `Baseline ingênuo (sempre 0): ${acc}% accuracy · ${cost}`,
     recallAxis: 'Recall (Sensibilidade)',
     costByThreshold: (t: string) => `Custo Financeiro por Threshold (Ótimo t* = ${t})`,
@@ -42,8 +42,8 @@ const TEXT = defineText({
     costFP: 'Custo False Positive (Alarme)',
     costFN: 'Custo False Negative (Fraude)',
     whyTitle: 'Por que t = 0,50 raramente é ótimo',
-    whyText: (ratio: number) =>
-      `Quando o False Negative custa ${ratio}x mais que o False Positive, o ponto ótimo se desloca para baixo. Reduzir o threshold captura mais fraudes sem retreinar o modelo.`,
+    whyText: (optimal: string) =>
+      `Com probabilidades calibradas, o threshold de menor custo é FP / (FP + FN) = ${optimal}, usando os custos escolhidos. Só dá 0,50 quando os dois erros custam o mesmo. Mudar o threshold não exige retreinar o modelo.`,
     // Vector
     vectorTitle: 'Espaço Vetorial 2D: Dot Product vs. Cosine Similarity',
     vectorSub: 'Base matemática de embeddings e busca vetorial em RAG',
@@ -120,7 +120,7 @@ const TEXT = defineText({
       'llm-serving': 'Semana 23 · LLM Serving y KV-Cache',
     } as Record<LabId, string>,
     prTitle: 'Curva Precision-Recall y Costo Total de Negocio',
-    simulatedBase: (n: string, frauds: number) => `Base simulada de ${n} transacciones (${frauds} fraudes reales)`,
+    simulatedBase: (n: string, frauds: number) => `Base simulada de ${n} transacciones (${frauds} fraudes reales) · valores esperados, redondeados`,
     naiveBaseline: (acc: string, cost: string) => `Baseline ingenuo (siempre 0): ${acc}% accuracy · ${cost}`,
     recallAxis: 'Recall (Sensibilidad)',
     costByThreshold: (t: string) => `Costo financiero por threshold (Óptimo t* = ${t})`,
@@ -136,8 +136,8 @@ const TEXT = defineText({
     costFP: 'Costo False Positive (Alarma)',
     costFN: 'Costo False Negative (Fraude)',
     whyTitle: 'Por qué t = 0,50 casi nunca es óptimo',
-    whyText: (ratio: number) =>
-      `Cuando el False Negative cuesta ${ratio}x más que el False Positive, el punto óptimo baja. Reducir el threshold captura más fraudes sin reentrenar el modelo.`,
+    whyText: (optimal: string) =>
+      `Con probabilidades calibradas, el threshold de menor costo es FP / (FP + FN) = ${optimal}, con los costos elegidos. Solo da 0,50 cuando los dos errores cuestan lo mismo. Cambiar el threshold no exige reentrenar el modelo.`,
     vectorTitle: 'Espacio Vectorial 2D: Dot Product vs. Cosine Similarity',
     vectorSub: 'Base matemática de los embeddings y de la búsqueda vectorial en RAG',
     similar: 'Similares',
@@ -218,6 +218,9 @@ function logit(p: number): number {
   return Math.log(clamped / (1 - clamped));
 }
 
+const MIN_THRESHOLD = 0.005;
+const THRESHOLD_SPAN = 0.95 - MIN_THRESHOLD;
+
 function ThresholdCostLab() {
   const tx = useText(TEXT);
   const [prevalencePct, setPrevalencePct] = useState(0.5);
@@ -229,14 +232,18 @@ function ThresholdCostLab() {
   const totalSamples = 10000;
 
   const evalAt = (thr: number) => {
-    const zCut = logit(thr) / Math.max(0.5, separation * 0.6) + separation * 0.35;
+    // Score z: N(0,1) nas legítimas e N(d',1) nas fraudes. O modelo devolve a
+    // probabilidade a posteriori, P(fraude | z) = sigmoid(logit(prev) + d'·z − d'²/2),
+    // então o score é calibrado e o ótimo teórico FP/(FP+FN) vale aqui.
+    const zCut = (logit(thr) - logit(prevalencePct / 100) + separation ** 2 / 2) / separation;
     const posTotal = Math.round(totalSamples * (prevalencePct / 100));
     const negTotal = totalSamples - posTotal;
     const tpr = 1 - normCdf(zCut - separation);
     const fpr = 1 - normCdf(zCut);
-    const tp = Math.round(posTotal * tpr);
+    // Valores esperados, sem arredondar: arredondar aqui faria o ótimo oscilar.
+    const tp = posTotal * tpr;
     const fn = posTotal - tp;
-    const fp = Math.round(negTotal * fpr);
+    const fp = negTotal * fpr;
     const tn = negTotal - fp;
     const precision = tp + fp > 0 ? tp / (tp + fp) : 0;
     const recall = posTotal > 0 ? tp / posTotal : 0;
@@ -252,7 +259,7 @@ function ThresholdCostLab() {
 
   const curvePoints = useMemo(() => {
     const pts: Array<{ thr: number; precision: number; recall: number; cost: number }> = [];
-    for (let t = 0.05; t <= 0.951; t += 0.025) {
+    for (let t = MIN_THRESHOLD; t <= 0.951; t += 0.005) {
       const r = evalAt(Number(t.toFixed(3)));
       pts.push({
         thr: Number(t.toFixed(3)),
@@ -264,9 +271,9 @@ function ThresholdCostLab() {
     return pts;
   }, [prevalencePct, separation, costFP, costFN]);
 
-  const optimalPoint = useMemo(() => {
-    return curvePoints.reduce((best, p) => (p.cost < best.cost ? p : best), curvePoints[0]);
-  }, [curvePoints]);
+  // Com probabilidades calibradas, o custo é mínimo em FP / (FP + FN).
+  const optimalThr = costFP / (costFP + costFN);
+  const optimalPoint = { thr: optimalThr, cost: evalAt(optimalThr).totalCost };
 
   const maxCost = Math.max(...curvePoints.map((p) => p.cost), naiveCost, 1);
 
@@ -280,7 +287,7 @@ function ThresholdCostLab() {
 
   const costPath = curvePoints
     .map((p, i) => {
-      const x = 40 + ((p.thr - 0.05) / 0.9) * 250;
+      const x = 40 + ((p.thr - MIN_THRESHOLD) / THRESHOLD_SPAN) * 250;
       const y = 210 - (p.cost / maxCost) * 175;
       return `${i === 0 ? 'M' : 'L'} ${x.toFixed(1)} ${y.toFixed(1)}`;
     })
@@ -288,9 +295,9 @@ function ThresholdCostLab() {
 
   const curPrX = 40 + current.recall * 250;
   const curPrY = 210 - current.precision * 175;
-  const curCostX = 40 + ((threshold - 0.05) / 0.9) * 250;
+  const curCostX = 40 + ((threshold - MIN_THRESHOLD) / THRESHOLD_SPAN) * 250;
   const curCostY = 210 - (current.totalCost / maxCost) * 175;
-  const optCostX = 40 + ((optimalPoint.thr - 0.05) / 0.9) * 250;
+  const optCostX = 40 + ((optimalPoint.thr - MIN_THRESHOLD) / THRESHOLD_SPAN) * 250;
   const optCostY = 210 - (optimalPoint.cost / maxCost) * 175;
 
   return (
@@ -316,7 +323,7 @@ function ThresholdCostLab() {
             {/* Precision-Recall SVG */}
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
               <div className="text-xs font-medium text-slate-700 mb-2">
-                Precision-Recall Curve (Threshold = {threshold.toFixed(2)})
+                Precision-Recall Curve (Threshold = {threshold.toFixed(3)})
               </div>
               <svg viewBox="0 0 320 245" className="w-full h-auto">
                 <line x1="40" y1="35" x2="40" y2="210" stroke="#CBD5E1" strokeWidth="1" />
@@ -347,7 +354,7 @@ function ThresholdCostLab() {
             {/* Cost Curve SVG */}
             <div className="bg-slate-50 border border-slate-200 rounded-lg p-4">
               <div className="text-xs font-medium text-slate-700 mb-2">
-                {tx.costByThreshold(optimalPoint.thr.toFixed(2))}
+                {tx.costByThreshold(optimalPoint.thr.toFixed(3))}
               </div>
               <svg viewBox="0 0 320 245" className="w-full h-auto">
                 <line x1="40" y1="35" x2="40" y2="210" stroke="#CBD5E1" strokeWidth="1" />
@@ -369,7 +376,7 @@ function ThresholdCostLab() {
                 >
                   {tx.totalCostAxis}
                 </text>
-                <text x="40" y="224" textAnchor="start" fontSize="10" fill="#64748B">0.05</text>
+                <text x="40" y="224" textAnchor="start" fontSize="10" fill="#64748B">{MIN_THRESHOLD}</text>
                 <text x="290" y="224" textAnchor="end" fontSize="10" fill="#64748B">0.95</text>
               </svg>
             </div>
@@ -379,31 +386,31 @@ function ThresholdCostLab() {
           <div className="grid grid-cols-1 md:grid-cols-12 gap-6 pt-2">
             <div className="md:col-span-6">
               <h3 className="text-xs font-semibold text-slate-700 mb-3">
-                Confusion Matrix (t = {threshold.toFixed(2)})
+                Confusion Matrix (t = {threshold.toFixed(3)})
               </h3>
               <div className="grid grid-cols-2 gap-2 text-center tabular-nums">
                 <div className="bg-slate-50 border border-slate-200 rounded-lg p-3">
                   <div className="text-xs text-slate-500">True Negative (TN)</div>
                   <div className="text-xl font-bold font-mono text-tinta mt-1">
-                    {current.tn.toLocaleString(tx.locale)}
+                    {Math.round(current.tn).toLocaleString(tx.locale)}
                   </div>
                 </div>
                 <div className="bg-amber-50/70 border border-amber-200 rounded-lg p-3">
                   <div className="text-xs text-amber-800">{tx.fpLabel}</div>
                   <div className="text-xl font-bold font-mono text-amber-900 mt-1">
-                    {current.fp.toLocaleString(tx.locale)}
+                    {Math.round(current.fp).toLocaleString(tx.locale)}
                   </div>
                 </div>
                 <div className="bg-red-50/70 border border-red-200 rounded-lg p-3">
                   <div className="text-xs text-red-800">{tx.fnLabel}</div>
                   <div className="text-xl font-bold font-mono text-red-900 mt-1">
-                    {current.fn.toLocaleString(tx.locale)}
+                    {Math.round(current.fn).toLocaleString(tx.locale)}
                   </div>
                 </div>
                 <div className="bg-emerald-50/70 border border-emerald-200 rounded-lg p-3">
                   <div className="text-xs text-emerald-800">{tx.tpLabel}</div>
                   <div className="text-xl font-bold font-mono text-emerald-900 mt-1">
-                    {current.tp.toLocaleString(tx.locale)}
+                    {Math.round(current.tp).toLocaleString(tx.locale)}
                   </div>
                 </div>
               </div>
@@ -431,7 +438,7 @@ function ThresholdCostLab() {
               <div className="border border-slate-200 rounded-lg p-3.5 bg-slate-50">
                 <div className="text-xs text-slate-500">{tx.totalCost(costFP, costFN)}</div>
                 <div className="text-xl font-bold font-mono text-tinta mt-1">
-                  {tx.money(current.totalCost)}
+                  {tx.money(Math.round(current.totalCost))}
                 </div>
               </div>
             </div>
@@ -448,7 +455,7 @@ function ThresholdCostLab() {
             onClick={() => setThreshold(optimalPoint.thr)}
             className="px-3 py-1.5 text-xs font-medium bg-[#059669] text-white rounded-md hover:bg-emerald-700 transition-colors cursor-pointer"
           >
-            {tx.applyOptimal(optimalPoint.thr.toFixed(2))}
+            {tx.applyOptimal(optimalPoint.thr.toFixed(3))}
           </button>
         </div>
 
@@ -456,10 +463,10 @@ function ThresholdCostLab() {
           <SliderControl
             label="Decision Threshold (t)"
             value={threshold}
-            display={threshold.toFixed(2)}
-            min={0.05}
+            display={threshold.toFixed(3)}
+            min={MIN_THRESHOLD}
             max={0.95}
-            step={0.025}
+            step={0.005}
             onChange={setThreshold}
           />
           <SliderControl
@@ -468,7 +475,7 @@ function ThresholdCostLab() {
             display={`${prevalencePct.toFixed(1)}%`}
             min={0.2}
             max={10}
-            step={0.2}
+            step={0.1}
             onChange={setPrevalencePct}
           />
           <SliderControl
@@ -502,7 +509,7 @@ function ThresholdCostLab() {
 
         <div className="bg-slate-50 border border-slate-200 rounded-lg p-4 text-xs leading-relaxed text-slate-600 space-y-2">
           <p className="font-semibold text-tinta">{tx.whyTitle}</p>
-          <p>{tx.whyText(Math.round(costFN / costFP))}</p>
+          <p>{tx.whyText(optimalPoint.thr.toLocaleString(tx.locale, { maximumFractionDigits: 3 }))}</p>
         </div>
       </div>
     </div>

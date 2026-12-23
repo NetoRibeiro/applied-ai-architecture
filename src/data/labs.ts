@@ -265,7 +265,11 @@ export const LABS: LabPage[] = [
           },
           {
             heading: 'Exemplo com números',
-            text: 'Com custo de R$ 15 por falso positivo e R$ 250 por falso negativo, a fórmula dá 15 / 265, ou cerca de 0,06. Ela vale para probabilidades calibradas. O score deste simulador não é calibrado, então o ponto ótimo do gráfico é outro: por isso vale medir o custo nos seus dados.',
+            text: 'Com custo de R$ 15 por falso positivo e R$ 250 por falso negativo, a fórmula dá 15 / 265, ou cerca de 0,057. No simulador, o threshold 0,5 pega só 6 das 50 fraudes e custa cerca de R$ 11.000. Em 0,057, ele pega 26 e o custo cai para cerca de R$ 7.800, mesmo com 129 alarmes falsos.',
+          },
+          {
+            heading: 'Antes de usar a fórmula nos seus dados',
+            text: 'Aqui o score é calibrado por construção: entre os casos com score 0,8, cerca de 80% são fraude. Modelos reais nem sempre são assim. Verifique a calibration do seu modelo ou procure o threshold de menor custo em dados de validação.',
           },
           {
             heading: 'O accuracy paradox',
@@ -293,7 +297,11 @@ export const LABS: LabPage[] = [
           },
           {
             heading: 'Ejemplo con números',
-            text: 'Con un costo de US$ 15 por falso positivo y US$ 250 por falso negativo, la fórmula da 15 / 265, o cerca de 0,06. Vale para probabilidades calibradas. El score de este simulador no está calibrado, así que el punto óptimo del gráfico es otro: por eso conviene medir el costo en tus datos.',
+            text: 'Con un costo de US$ 15 por falso positivo y US$ 250 por falso negativo, la fórmula da 15 / 265, o cerca de 0,057. En el simulador, el threshold 0,5 detecta solo 6 de los 50 fraudes y cuesta cerca de US$ 11.000. En 0,057, detecta 26 y el costo baja a cerca de US$ 7.800, incluso con 129 falsas alarmas.',
+          },
+          {
+            heading: 'Antes de usar la fórmula con tus datos',
+            text: 'Aquí el score está calibrado por construcción: entre los casos con score 0,8, cerca del 80% son fraude. Los modelos reales no siempre son así. Verifica la calibration de tu modelo o busca el threshold de menor costo en datos de validación.',
           },
           {
             heading: 'La accuracy paradox',
