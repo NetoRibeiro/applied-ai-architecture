@@ -124,6 +124,8 @@ export function staticRoutes(lang: Lang): StaticRoute[] {
 export const DEFAULT_TITLE = TEXT.pt.defaultTitle;
 export const DEFAULT_DESCRIPTION = TEXT.pt.defaultDescription;
 
+const LANG_NAME: Record<Lang, string> = { pt: 'Português', es: 'Español' };
+
 const pad = (n: number) => String(n).padStart(2, '0');
 
 function escapeHtml(value: string): string {
@@ -413,6 +415,23 @@ async function weekPage(
   };
 }
 
+/** Links para as páginas principais e para o outro idioma, em todas as páginas. */
+function siteNavHtml(page: PageMeta): string {
+  const links = staticRoutes(page.lang)
+    .filter((r) => r.inSitemap)
+    .map(
+      (r) =>
+        `<li><a href="${viewPath(r.view, page.lang)}">${escapeHtml(r.title.replace(/ \| EstudIAr$/, ''))}</a></li>`,
+    );
+  const other = LANGS.filter((l) => l !== page.lang).map((l) => {
+    const href = page.alternate
+      ? pathFor(page.alternate.view, l, page.alternate.week)
+      : viewPath('landing', l);
+    return `<li><a href="${href}" hreflang="${HTML_LANG[l]}" lang="${HTML_LANG[l]}">${LANG_NAME[l]}</a></li>`;
+  });
+  return `<footer><nav><ul>${[...links, ...other].join('')}</ul></nav></footer>`;
+}
+
 function applyMeta(template: string, siteUrl: string, page: PageMeta): string {
   const url = siteUrl + (page.canonicalPath === '/' ? '/' : page.canonicalPath);
   const title = escapeHtml(page.title);
@@ -451,7 +470,7 @@ function applyMeta(template: string, siteUrl: string, page: PageMeta): string {
     .replace(/<meta\s+property="og:(?:type|locale|title|description|url)"[\s\S]*?\/>/g, '')
     .replace(/<meta\s+name="twitter:(?:title|description)"[\s\S]*?\/>/g, '')
     .replace('</head>', `    ${head}\n  </head>`)
-    .replace('<div id="root"></div>', `<div id="root">${page.bodyHtml}</div>`);
+    .replace('<div id="root"></div>', `<div id="root">${page.bodyHtml}${siteNavHtml(page)}</div>`);
 }
 
 /**
@@ -471,7 +490,7 @@ export async function renderRoute(opts: {
   const { phases, weeks } = curriculum[lang];
   const t = TEXT[lang];
 
-  if (parsed.known && parsed.view === 'reader' && parsed.week) {
+  if (parsed.known && parsed.view === 'reader' && parsed.week !== undefined) {
     const meta = weeks.find((w) => w.week === parsed.week);
     if (meta) {
       const page = await weekPage(readContent, siteUrl, lang, weeks, meta);

@@ -22,7 +22,8 @@ import {
 } from 'lucide-react';
 import { countCompletedSteps, createEmptyWeekLog, useWeeklySteps } from './LogbookView';
 import { IRL_TEXT, irlModulesForWeek } from '../data/irl';
-import { defineText, useLang, viewPath } from '../i18n';
+import AppLink from './AppLink';
+import { defineText, useLang, viewPath, weekPath } from '../i18n';
 import WeekTimeTrack from './WeekTimeTrack';
 import type {
   LogbookEntry,
@@ -571,8 +572,8 @@ export default function ConceptReaderView({
         if (weekDocMatch && !targetHref.startsWith('http')) {
           const nextWeek = Number(weekDocMatch[1]);
           return (
-            <button
-              type="button"
+            <AppLink
+              href={weekPath(nextWeek, lang)}
               onClick={() => {
                 onSelectWeek(nextWeek);
                 setTab('concept');
@@ -581,19 +582,19 @@ export default function ConceptReaderView({
               className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
             >
               {children}
-            </button>
+            </AppLink>
           );
         }
 
         if (/^\/?PLANO_DE_ESTUDO(?:\.es)?\.md$/.test(targetHref)) {
           return (
-            <button
-              type="button"
+            <AppLink
+              href={viewPath('curriculum', lang)}
               onClick={() => onOpenCurriculum()}
               className="text-sinapse hover:text-sinapse-2 underline underline-offset-2 font-medium cursor-pointer"
             >
               {children}
-            </button>
+            </AppLink>
           );
         }
 
@@ -635,7 +636,7 @@ export default function ConceptReaderView({
         );
       },
     }),
-    [selectedWeek, onSelectWeek, onOpenCurriculum, onOpenGovernance, detail],
+    [selectedWeek, onSelectWeek, onOpenCurriculum, onOpenGovernance, detail, lang],
   );
 
   return (
@@ -661,9 +662,9 @@ export default function ConceptReaderView({
                   const active = w.week === selectedWeek;
                   const done = completedSet.has(w.week);
                   return (
-                    <button
+                    <AppLink
                       key={w.week}
-                      type="button"
+                      href={weekPath(w.week, lang)}
                       onClick={() => onSelectWeek(w.week)}
                       className={`w-full text-left px-2.5 py-2 rounded-lg text-xs flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                         active
@@ -684,7 +685,7 @@ export default function ConceptReaderView({
                           }`}
                         />
                       )}
-                    </button>
+                    </AppLink>
                   );
                 })}
               </div>
@@ -1374,25 +1375,25 @@ export default function ConceptReaderView({
 
             {/* Bottom Week Navigation */}
             <div className="flex items-center justify-between pt-2">
-              <button
-                type="button"
+              <AppLink
+                href={weekPath(selectedWeek - 1, lang)}
                 disabled={selectedWeek <= (weeks[0]?.week ?? 1)}
                 onClick={() => onSelectWeek(selectedWeek - 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 aria-disabled:opacity-40 aria-disabled:pointer-events-none cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4" />
                 <span>{tx.prevWeek}</span>
-              </button>
+              </AppLink>
 
-              <button
-                type="button"
+              <AppLink
+                href={weekPath(selectedWeek + 1, lang)}
                 disabled={selectedWeek >= 32}
                 onClick={() => onSelectWeek(selectedWeek + 1)}
-                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 disabled:opacity-40 disabled:pointer-events-none cursor-pointer"
+                className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-medium bg-white border border-slate-200 rounded-lg text-slate-700 hover:bg-slate-50 aria-disabled:opacity-40 aria-disabled:pointer-events-none cursor-pointer"
               >
                 <span>{tx.nextWeek}</span>
                 <ChevronRight className="w-4 h-4" />
-              </button>
+              </AppLink>
             </div>
           </>
         )}

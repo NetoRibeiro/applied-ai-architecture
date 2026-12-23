@@ -378,7 +378,7 @@ async function startServer() {
     // index: false — a raiz "/" também passa pelo renderRoute (meta e conteúdo).
     app.use(express.static(distDir, { index: false }));
     app.use(async (req, res, next) => {
-      if (req.method !== 'GET' || req.path.startsWith('/api/')) {
+      if ((req.method !== 'GET' && req.method !== 'HEAD') || req.path.startsWith('/api/')) {
         next();
         return;
       }

@@ -12,7 +12,8 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { WEEKLY_STEPS, countCompletedSteps, useWeeklySteps } from './LogbookView';
-import { defineText, useLang } from '../i18n';
+import AppLink from './AppLink';
+import { defineText, useLang, viewPath } from '../i18n';
 import type { PhaseInfo, UserProfile, WeekLogState, WeekMeta, WeeklyStepId } from '../types';
 
 interface LandingViewProps {
@@ -229,7 +230,8 @@ export default function LandingView({
   onOpenLabs,
   onOpenAccess,
 }: LandingViewProps) {
-  const tx = TEXT[useLang()];
+  const lang = useLang();
+  const tx = TEXT[lang];
   const steps = useWeeklySteps();
   const studyPillars = tx.pillars.map((p, i) => ({
     ...p,
@@ -308,32 +310,32 @@ export default function LandingView({
                       ? tx.createAccount
                       : tx.configureCloud}
                   </button>
-                  <button
-                    type="button"
+                  <AppLink
+                    href={viewPath('curriculum', lang)}
                     onClick={onOpenCurriculum}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 hover:text-tinta underline underline-offset-4 decoration-slate-300 hover:decoration-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {tx.exploreFirst}
                     <ArrowRight className="w-4 h-4" />
-                  </button>
+                  </AppLink>
                 </>
               ) : (
                 <>
-                  <button
-                    type="button"
+                  <AppLink
+                    href={viewPath('curriculum', lang)}
                     onClick={onOpenCurriculum}
                     className="inline-flex items-center gap-2 px-5 py-3 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {tx.goCurriculum}
                     <ArrowRight className="w-4 h-4" />
-                  </button>
-                  <button
-                    type="button"
+                  </AppLink>
+                  <AppLink
+                    href={viewPath('logbook', lang)}
                     onClick={onOpenLogbook}
                     className="inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium text-slate-700 hover:text-tinta underline underline-offset-4 decoration-slate-300 hover:decoration-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
                     {tx.openMyLogbook}
-                  </button>
+                  </AppLink>
                 </>
               )}
             </div>
@@ -439,14 +441,14 @@ export default function LandingView({
                 <p className="text-sm leading-relaxed text-slate-600">{pillar.description}</p>
               </div>
               <div>
-                <button
-                  type="button"
+                <AppLink
+                  href={viewPath(pillar.target, lang)}
                   onClick={() => handlePillarAction(pillar.target)}
                   className="inline-flex items-center gap-1.5 text-xs font-semibold text-tinta hover:text-tinta-2 underline underline-offset-4 decoration-slate-300 hover:decoration-tinta transition-colors cursor-pointer"
                 >
                   {pillar.actionLabel}
                   <ArrowRight className="w-3.5 h-3.5" />
-                </button>
+                </AppLink>
               </div>
             </article>
           ))}
@@ -465,14 +467,14 @@ export default function LandingView({
                 {tx.structureText}
               </p>
             </div>
-            <button
-              type="button"
+            <AppLink
+              href={viewPath('curriculum', lang)}
               onClick={onOpenCurriculum}
               className="inline-flex items-center gap-1.5 text-sm font-semibold text-tinta hover:text-tinta-2 underline underline-offset-4 shrink-0 cursor-pointer"
             >
               {tx.seeAllWeeks}
               <ArrowRight className="w-4 h-4" />
-            </button>
+            </AppLink>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
@@ -573,23 +575,23 @@ export default function LandingView({
                 {firebaseConfigured ? tx.createAndSave : tx.accountInstructions}
               </button>
             ) : (
-              <button
-                type="button"
+              <AppLink
+                href={viewPath('curriculum', lang)}
                 onClick={onOpenCurriculum}
                 className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-tinta rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <BookOpen className="w-4 h-4" />
                 {tx.continueCurriculum}
-              </button>
+              </AppLink>
             )}
-            <button
-              type="button"
+            <AppLink
+              href={viewPath('logbook', lang)}
               onClick={onOpenLogbook}
               className="inline-flex items-center gap-1.5 px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-50 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
             >
               <NotebookPen className="w-4 h-4" />
               {tx.openLogbook}
-            </button>
+            </AppLink>
           </div>
         </div>
       </section>
@@ -601,22 +603,22 @@ export default function LandingView({
           <span>{tx.reviewFirst}</span>
         </div>
         <div className="flex items-center gap-5">
-          <button
-            type="button"
+          <AppLink
+            href={viewPath('curriculum', lang)}
             onClick={onOpenCurriculum}
             className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-tinta cursor-pointer"
           >
             <BookOpen className="w-3.5 h-3.5" />
             {tx.curriculum}
-          </button>
-          <button
-            type="button"
+          </AppLink>
+          <AppLink
+            href={viewPath('labs', lang)}
             onClick={onOpenLabs}
             className="inline-flex items-center gap-1 font-medium text-slate-700 hover:text-tinta cursor-pointer"
           >
             <FlaskConical className="w-3.5 h-3.5" />
             {tx.labs}
-          </button>
+          </AppLink>
         </div>
       </section>
     </div>

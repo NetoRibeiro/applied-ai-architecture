@@ -3,7 +3,8 @@ import type { User } from 'firebase/auth';
 import { BookOpen, Check, ClipboardList, Cloud, Code2, FlaskConical, LogIn, Search, X } from 'lucide-react';
 import { WEEKLY_STEPS, countCompletedSteps } from './LogbookView';
 import type { PhaseInfo, SearchHit, UserProfile, WeekLogState, WeekMeta } from '../types';
-import { defineText, useLang } from '../i18n';
+import AppLink from './AppLink';
+import { defineText, useLang, viewPath, weekPath } from '../i18n';
 
 interface CurriculumViewProps {
   phases: PhaseInfo[];
@@ -252,21 +253,21 @@ export default function CurriculumView({
               </div>
             </div>
             <div className="flex flex-wrap items-center gap-2.5">
-              <button
-                type="button"
+              <AppLink
+                href={weekPath(1, lang)}
                 onClick={() => onOpenWeek(1, 'concept')}
                 className="px-4 py-2 text-sm font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 {tx.openWeek1}
-              </button>
-              <button
-                type="button"
+              </AppLink>
+              <AppLink
+                href={viewPath('logbook', lang)}
                 onClick={onOpenLogbook}
                 className="inline-flex items-center gap-1.5 px-4 py-2 text-sm font-medium text-tinta bg-slate-100 hover:bg-slate-200 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
                 <ClipboardList className="w-4 h-4" />
                 <span>{tx.openLogbook}</span>
-              </button>
+              </AppLink>
             </div>
           </div>
         </div>
@@ -292,9 +293,9 @@ export default function CurriculumView({
               const isInProgress = !isDone && stepsDone > 0;
               const isInTrack = !currentTrack.weeks || currentTrack.weeks.has(w.week);
               return (
-                <button
+                <AppLink
                   key={w.week}
-                  type="button"
+                  href={weekPath(w.week, lang)}
                   onClick={() => onOpenWeek(w.week, 'concept')}
                   title={tx.matrixCellTitle(w.week, w.title, stepsDone)}
                   className={`aspect-square rounded border text-xs font-mono tabular-nums flex items-center justify-center transition-colors cursor-pointer ${
@@ -308,7 +309,7 @@ export default function CurriculumView({
                   }`}
                 >
                   {String(w.week).padStart(2, '0')}
-                </button>
+                </AppLink>
               );
             })}
           </div>
@@ -372,13 +373,13 @@ export default function CurriculumView({
             </div>
             <div className="flex items-center gap-2 shrink-0 self-start sm:self-auto">
               {profile?.status === 'approved' && (
-                <button
-                  type="button"
+                <AppLink
+                  href={viewPath('logbook', lang)}
                   onClick={onOpenLogbook}
                   className="px-3.5 py-1.5 text-xs font-medium bg-tinta text-white rounded-lg hover:bg-tinta-2 whitespace-nowrap cursor-pointer"
                 >
                   {tx.myLogbook}
-                </button>
+                </AppLink>
               )}
               <button
                 type="button"
@@ -475,11 +476,11 @@ export default function CurriculumView({
             )}
             <div className="divide-y divide-slate-100">
               {searchHits.map((hit) => (
-                <button
+                <AppLink
                   key={hit.week}
-                  type="button"
+                  href={weekPath(hit.week, lang)}
                   onClick={() => onOpenWeek(hit.week, 'concept')}
-                  className="w-full text-left py-3 hover:bg-slate-50 px-2 rounded-md transition-colors cursor-pointer"
+                  className="block w-full text-left py-3 hover:bg-slate-50 px-2 rounded-md transition-colors cursor-pointer"
                 >
                   <div className="flex items-center justify-between gap-4">
                     <span className="text-sm font-semibold text-tinta">
@@ -490,7 +491,7 @@ export default function CurriculumView({
                     </span>
                   </div>
                   <p className="text-xs text-slate-600 mt-1 line-clamp-2">{hit.snippet}</p>
-                </button>
+                </AppLink>
               ))}
             </div>
           </div>
@@ -570,35 +571,35 @@ export default function CurriculumView({
                               </>
                             )}
                           </div>
-                          <button
-                            type="button"
+                          <AppLink
+                            href={weekPath(week.week, lang)}
                             onClick={() => onOpenWeek(week.week, 'concept')}
-                            className="text-left text-base font-medium text-tinta hover:text-sinapse transition-colors mt-0.5 cursor-pointer"
+                            className="inline-block text-left text-base font-medium text-tinta hover:text-sinapse transition-colors mt-0.5 cursor-pointer"
                           >
                             {week.title}
-                          </button>
+                          </AppLink>
                         </div>
                       </div>
 
                       <div className="flex items-center gap-2 shrink-0 pl-10 md:pl-0">
                         {week.hasInteractiveLab && week.labId && (
-                          <button
-                            type="button"
+                          <AppLink
+                            href={viewPath('labs', lang)}
                             onClick={() => onOpenLab(week.labId!)}
                             className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-sinapse bg-sky-50 hover:bg-sky-100 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                           >
                             <FlaskConical className="w-3.5 h-3.5" />
                             <span>Lab</span>
-                          </button>
+                          </AppLink>
                         )}
-                        <button
-                          type="button"
+                        <AppLink
+                          href={weekPath(week.week, lang)}
                           onClick={() => onOpenWeek(week.week, 'concept')}
                           className="inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-medium text-slate-700 bg-slate-100 hover:bg-slate-200 rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                         >
                           <BookOpen className="w-3.5 h-3.5" />
                           <span>{tx.concept}</span>
-                        </button>
+                        </AppLink>
                         <button
                           type="button"
                           onClick={() => onOpenWeek(week.week, 'notebook')}

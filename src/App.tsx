@@ -3,6 +3,7 @@ import { onAuthStateChanged, type User } from 'firebase/auth';
 import { collection, doc, onSnapshot, query, where } from 'firebase/firestore';
 import { AlertTriangle, X } from 'lucide-react';
 import Logo from './components/Logo';
+import AppLink from './components/AppLink';
 import AccessControlView from './components/AccessControlView';
 import ConceptReaderView from './components/ConceptReaderView';
 import CurriculumView from './components/CurriculumView';
@@ -239,9 +240,9 @@ export default function App() {
     if (view === 'reader') {
       const meta = weeks.find((w) => w.week === selectedWeek);
       const pad = String(selectedWeek).padStart(2, '0');
-      document.title = meta
-        ? `${tx.week} ${pad} — ${meta.title} | EstudIAr`
-        : `${tx.week} ${pad} | EstudIAr`;
+      // Até o currículo carregar, fica o título completo que o servidor enviou:
+      // um título provisório pode ser indexado pelo Google.
+      if (meta) document.title = `${tx.week} ${pad} — ${meta.title} | EstudIAr`;
     } else {
       document.title = tx.viewTitles[view];
     }
@@ -264,7 +265,7 @@ export default function App() {
       const next = parsePath(window.location.pathname);
       setLang(next.lang);
       setView(viewOf(next));
-      if (next.week) setSelectedWeek(next.week);
+      if (next.week !== undefined) setSelectedWeek(next.week);
     };
     window.addEventListener('popstate', onPop);
     return () => window.removeEventListener('popstate', onPop);
@@ -784,19 +785,19 @@ export default function App() {
       <header className="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="mx-auto max-w-[1320px] px-4 sm:px-6 py-3.5 flex items-center justify-between gap-3 sm:gap-8">
           {/* Zone 1: Single text element wordmark */}
-          <button
-            type="button"
+          <AppLink
+            href={pathFor('landing', lang)}
             onClick={() => setView('landing')}
             aria-label={tx.homeAria}
             className="whitespace-nowrap shrink-0 cursor-pointer rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-sinapse"
           >
             <Logo markSize={32} wordmarkClassName="text-xl sm:text-2xl" />
-          </button>
+          </AppLink>
 
           {/* Zone 2: Concise single-line nav links */}
           <nav className="hidden xl:flex items-center gap-5 text-sm font-medium text-slate-600">
-            <button
-              type="button"
+            <AppLink
+              href={pathFor('landing', lang)}
               onClick={() => setView('landing')}
               className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'landing'
@@ -805,9 +806,9 @@ export default function App() {
               }`}
             >
               {tx.navHome}
-            </button>
-            <button
-              type="button"
+            </AppLink>
+            <AppLink
+              href={pathFor('curriculum', lang)}
               onClick={() => setView('curriculum')}
               className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'curriculum'
@@ -816,9 +817,9 @@ export default function App() {
               }`}
             >
               {tx.navCurriculum}
-            </button>
-            <button
-              type="button"
+            </AppLink>
+            <AppLink
+              href={pathFor('irl', lang)}
               onClick={() => openIrl()}
               title={tx.navIrlTitle}
               aria-label={tx.navIrlTitle}
@@ -830,9 +831,9 @@ export default function App() {
               }`}
             >
               IRL
-            </button>
-            <button
-              type="button"
+            </AppLink>
+            <AppLink
+              href={pathFor('reader', lang, selectedWeek)}
               onClick={() => setView('reader')}
               className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'reader'
@@ -841,9 +842,9 @@ export default function App() {
               }`}
             >
               {tx.navReader}
-            </button>
-            <button
-              type="button"
+            </AppLink>
+            <AppLink
+              href={pathFor('labs', lang)}
               onClick={() => setView('labs')}
               className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'labs'
@@ -852,9 +853,9 @@ export default function App() {
               }`}
             >
               {tx.navLabs}
-            </button>
-            <button
-              type="button"
+            </AppLink>
+            <AppLink
+              href={pathFor('logbook', lang)}
               onClick={() => setView('logbook')}
               className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'logbook'
@@ -863,9 +864,9 @@ export default function App() {
               }`}
             >
               {tx.navLogbook}
-            </button>
-            <button
-              type="button"
+            </AppLink>
+            <AppLink
+              href={pathFor('governance', lang)}
               onClick={() => setView('governance')}
               className={`hover:text-tinta transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
                 view === 'governance'
@@ -874,7 +875,7 @@ export default function App() {
               }`}
             >
               {tx.navGovernance}
-            </button>
+            </AppLink>
           </nav>
 
           {/* Zone 3: idioma + 1 primary action */}
@@ -898,64 +899,64 @@ export default function App() {
 
         {/* Mobile navigation row */}
         <div className="xl:hidden border-t border-slate-100 px-4 py-2 flex items-center gap-4 overflow-x-auto text-xs font-medium text-slate-600">
-          <button
-            type="button"
+          <AppLink
+            href={pathFor('landing', lang)}
             onClick={() => setView('landing')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'landing' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navHome}
-          </button>
-          <button
-            type="button"
+          </AppLink>
+          <AppLink
+            href={pathFor('curriculum', lang)}
             onClick={() => setView('curriculum')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'curriculum' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navCurriculum}
-          </button>
-          <button
-            type="button"
+          </AppLink>
+          <AppLink
+            href={pathFor('irl', lang)}
             onClick={() => openIrl()}
             aria-label={tx.navIrlTitle}
             aria-current={view === 'irl' ? 'page' : undefined}
             className={`whitespace-nowrap shrink-0 px-2 py-1 rounded-md font-semibold ${view === 'irl' ? 'bg-tinta text-white' : 'bg-marca-texto text-tinta'}`}
           >
             IRL
-          </button>
-          <button
-            type="button"
+          </AppLink>
+          <AppLink
+            href={pathFor('reader', lang, selectedWeek)}
             onClick={() => setView('reader')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'reader' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navReader}
-          </button>
-          <button
-            type="button"
+          </AppLink>
+          <AppLink
+            href={pathFor('labs', lang)}
             onClick={() => setView('labs')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'labs' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navLabs}
-          </button>
-          <button
-            type="button"
+          </AppLink>
+          <AppLink
+            href={pathFor('logbook', lang)}
             onClick={() => setView('logbook')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'logbook' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navLogbook}
-          </button>
-          <button
-            type="button"
+          </AppLink>
+          <AppLink
+            href={pathFor('governance', lang)}
             onClick={() => setView('governance')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'governance' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navGovernance}
-          </button>
-          <button
-            type="button"
+          </AppLink>
+          <AppLink
+            href={pathFor('access', lang)}
             onClick={() => setView('access')}
             className={`whitespace-nowrap shrink-0 py-1 ${view === 'access' ? 'text-tinta font-semibold' : ''}`}
           >
             {tx.navAccess}
-          </button>
+          </AppLink>
         </div>
       </header>
 
@@ -1205,8 +1206,8 @@ export default function App() {
         <div className="mx-auto max-w-[1320px] px-6 py-6 flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-500">
           <span>{tx.footer}</span>
           <div className="flex items-center gap-4">
-            <button
-              type="button"
+            <AppLink
+              href={pathFor('privacy', lang)}
               onClick={() => {
                 setView('privacy');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -1214,7 +1215,7 @@ export default function App() {
               className="text-slate-600 hover:text-tinta underline underline-offset-2 cursor-pointer"
             >
               {tx.privacy}
-            </button>
+            </AppLink>
             <a
               href={pathFor('sitemap', lang)}
               onClick={(e) => {
